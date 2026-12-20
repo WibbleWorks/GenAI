@@ -11,3 +11,5 @@ package-lock.json
 
 # OS
 .DS_Store
+# Worktrees
+.worktrees/
