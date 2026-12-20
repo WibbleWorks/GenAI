@@ -3165,7 +3165,7 @@ rag_chain = (
 answer = rag_chain.invoke("What is our refund policy for annual plans?")
 print(answer)
             `, 'python', 'Minimal RAG pipeline (LangChain 1.x)')}
-                <p><strong>Legacy note:</strong> imports from <code>langchain_community</code> (Chroma, embeddings) and <code>langchain.text_splitter</code> are pre-1.0 - <code>langchain-community</code> was sunset in May 2026 and cannot co-install with LangChain 1.x. Use the partner packages shown above.</p>
+                <p><strong>Legacy note:</strong> imports from <code>langchain_community</code> (Chroma, embeddings) and <code>langchain.text_splitter</code> are pre-1.0 - <code>langchain-community</code> was sunset in May 2026 (its final 0.4.2 is maintenance-only) and <code>langchain.text_splitter</code> is gone in 1.x. Use the partner packages shown above.</p>
             </div>
 
             <div class="lesson-section">

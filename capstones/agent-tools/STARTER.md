@@ -59,7 +59,7 @@ print(result["messages"][-1].content)
 ```
 
 Give the starter's functions type hints and a one-line docstring first
-(e.g. `def safe_calculate(expr: str) -> str:`) - `create_agent` infers each
+(e.g. `def safe_calculate(expr: str) -> int:`) - `create_agent` infers each
 tool's schema from the signature and docstring.
 
 For approval gates on destructive tools, LangChain 1.x ships

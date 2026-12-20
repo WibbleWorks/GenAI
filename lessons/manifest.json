@@ -90,7 +90,7 @@
       "level": "expert",
       "number": 13,
       "path": "lessons/expert/rag_vector_databases.json",
-      "hash": "75690ca73ccbcb08"
+      "hash": "a928d6729225a21e"
     },
     {
       "id": "fine_tuning_peft",

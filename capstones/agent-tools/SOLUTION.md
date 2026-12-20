@@ -29,9 +29,11 @@ The exemplar keeps the stdlib loop because determinism makes the 12/12
 red-team run reproducible. When you productionize the same agent:
 
 - `create_agent(model, tools, system_prompt=..., middleware=[...], checkpointer=...)`
-  replaces the hand-rolled loop; tools stay plain functions (the starter's
-  `safe_calculate` drops in unchanged - the `ast` allowlist is the security
-  boundary; the framework adds nothing there).
+  replaces the hand-rolled loop; tools stay plain functions. The starter's
+  `safe_calculate` drops in with a type hint and docstring added
+  (`def safe_calculate(expr: str) -> int:`) so the tool schema is typed -
+  the `ast` allowlist stays the security boundary; the framework adds
+  nothing there.
 - `ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")` replaces
   `max_iterations`; the cap is enforced by the runtime, not your loop code.
 - A `checkpointer` (`InMemorySaver` dev / `PostgresSaver` prod) + `thread_id`
