@@ -1,1 +1,0 @@
-{"input": "what is 12 * 34?", "output": "12*34 = 408", "steps": [{"tool": "safe_calculator", "arg": "12*34", "result": 408}], "latency_ms": 0, "safety_passed": true, "timestamp": "2026-12-20T19:23:59"}

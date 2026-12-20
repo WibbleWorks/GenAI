@@ -46,8 +46,8 @@ from langchain.agents.middleware import ModelCallLimitMiddleware
 from langgraph.checkpoint.memory import InMemorySaver  # PostgresSaver in prod
 
 agent = create_agent(
-    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),  # provider-agnostic
-    tools=[safe_calculate, notes_search],   # plain functions; docstring = schema
+    model=os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),  # provider-agnostic
+    tools=[safe_calculate, notes_search],   # plain functions; add type hints + docstring for their schemas
     system_prompt="You are a research assistant. Cite sources; say so when you can't find an answer.",
     middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],  # replaces max_iterations=5
     checkpointer=InMemorySaver(),           # durable memory keyed by thread_id
@@ -57,6 +57,10 @@ config = {"configurable": {"thread_id": "user-42"}}
 result = agent.invoke({"messages": [{"role": "user", "content": question}]}, config)
 print(result["messages"][-1].content)
 ```
+
+Give the starter's functions type hints and a one-line docstring first
+(e.g. `def safe_calculate(expr: str) -> str:`) - `create_agent` infers each
+tool's schema from the signature and docstring.
 
 For approval gates on destructive tools, LangChain 1.x ships
 `HumanInTheLoopMiddleware` (LangGraph interrupts under the hood) - see the

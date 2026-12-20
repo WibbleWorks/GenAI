@@ -188,17 +188,17 @@ def main():
     check("langchain_tavily.TavilySearch importable (capstone 21)",
           lambda: __import__("langchain_tavily", fromlist=["TavilySearch"]).TavilySearch, hard=False)
 
-    def splitter_via_langchain():
-        __import__("langchain.text_splitter",
-                   fromlist=["RecursiveCharacterTextSplitter"]).RecursiveCharacterTextSplitter
-
-    def splitter_via_package():
-        __import__("langchain_text_splitters",
-                   fromlist=["RecursiveCharacterTextSplitter"]).RecursiveCharacterTextSplitter
-
-    if check("langchain.text_splitter still re-exports in 1.x", splitter_via_langchain, hard=False) is None:
-        check("langchain_text_splitters package path (use this in lessons)",
-              splitter_via_package, hard=False)
+    # The old `langchain.text_splitter` re-export is GONE in 1.x - that is
+    # expected, not a failure. The lesson path is the langchain_text_splitters
+    # package, so that one is a hard core check.
+    check("langchain_text_splitters.RecursiveCharacterTextSplitter importable (lessons use this)",
+          lambda: __import__("langchain_text_splitters",
+                             fromlist=["RecursiveCharacterTextSplitter"]).RecursiveCharacterTextSplitter)
+    try:
+        __import__("langchain.text_splitter", fromlist=["RecursiveCharacterTextSplitter"])
+        print("  info: langchain.text_splitter still present in this version (legacy path; lessons use the package)")
+    except Exception:
+        print("  info: langchain.text_splitter absent (expected in 1.x; lessons use langchain_text_splitters)")
 
     check("HumanInTheLoopMiddleware importable (safety reframe / PR3)",
           lambda: __import__("langchain.agents.middleware", fromlist=["HumanInTheLoopMiddleware"]).HumanInTheLoopMiddleware,
@@ -213,8 +213,9 @@ def main():
     print()
     if STRICT and NOTES:
         print(f"STRICT: {len(NOTES)} partner probe(s) failed: {', '.join(NOTES)}")
-    if HARD_FAILURES:
-        print(f"SMOKE FAILED: {len(HARD_FAILURES)} core check(s): {', '.join(HARD_FAILURES)}")
+    if HARD_FAILURES or (STRICT and NOTES):
+        failed = HARD_FAILURES + ([f"partner: {n}" for n in NOTES] if STRICT else [])
+        print(f"SMOKE FAILED: {len(failed)} check(s): {', '.join(failed)}")
         return 1
     print("LANGCHAIN AGENT SMOKE PASSED (core stack; partner probes reported above)")
     return 0

@@ -2818,7 +2818,7 @@ cot = ChatPromptTemplate.from_messages([
 print(zero.invoke({"complaint": "Chest pain and shortness of breath for 30 minutes."}).content)
 print(few.invoke({"input": "My mobile app won't load my dashboard."}).content)
 print(cot.invoke({"problem": "If 3 workers can paint a fence in 8 hours, how long for 4 workers?"}).content)
-            `, 'python', 'Zero-shot, few-shot, and chain-of-thought (LangChain >=0.3)')}
+            `, 'python', 'Zero-shot, few-shot, and chain-of-thought (LangChain 1.x)')}
             </div>
 
             <div class="lesson-section">
@@ -2829,8 +2829,10 @@ print(cot.invoke({"problem": "If 3 workers can paint a fence in 8 hours, how lon
                     <li><strong>Tool / function calling</strong>: the model selects a function and emits its arguments as a structured object. This is the backbone of agents.</li>
                 </ul>
                 ${createCodeBlock(`
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
 from langchain_openai import ChatOpenAI
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field  # pydantic v2 - langchain_core.pydantic_v1 was removed in 1.x
 
 # Define the schema you want back
 class Triage(BaseModel):
@@ -3064,11 +3066,9 @@ print("LABCHECK_PASS")`,
                 <h3>🔢 Embeddings & Vector Spaces (recap)</h3>
                 <p>An <strong>embedding</strong> maps text to a vector in a high-dimensional space (typically 384, 768, 1024, 1536 dims). Semantically similar texts land near each other. Retrieval = nearest-neighbor search in that space.</p>
                 ${createCodeBlock(`
-# pip install "langchain>=1.0,<2" langchain-chroma langchain-text-splitters openai
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0"
 # Last verified: 2026-12
 from langchain_openai import OpenAIEmbeddings
-from langchain_chroma import Chroma
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 emb = OpenAIEmbeddings(model="text-embedding-3-small")  # 1536-dim
 
@@ -3123,7 +3123,7 @@ print(f"Split into {len(docs)} chunks, avg {sum(len(c) for c in docs)//len(docs)
             <div class="lesson-section">
                 <h3>🔁 End-to-End RAG</h3>
                 ${createCodeBlock(`
-# pip install "langchain>=1.0,<2" langchain-chroma langchain-text-splitters openai
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0" langchain-chroma langchain-text-splitters
 # Last verified: 2026-12
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_chroma import Chroma
@@ -3165,6 +3165,7 @@ rag_chain = (
 answer = rag_chain.invoke("What is our refund policy for annual plans?")
 print(answer)
             `, 'python', 'Minimal RAG pipeline (LangChain 1.x)')}
+                <p><strong>Legacy note:</strong> imports from <code>langchain_community</code> (Chroma, embeddings) and <code>langchain.text_splitter</code> are pre-1.0 - <code>langchain-community</code> was sunset in May 2026 and cannot co-install with LangChain 1.x. Use the partner packages shown above.</p>
             </div>
 
             <div class="lesson-section">
@@ -3898,7 +3899,7 @@ def search_web(query: str) -> str:
 
 # Provider-prefixed model string - swap providers without changing code:
 #   "anthropic:claude-sonnet-5", "google_genai:gemini-2.5-flash", "ollama:llama3.2"
-MODEL = os.environ.get("MODEL", "openai:gpt-4o-mini")
+MODEL = os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini")
 
 agent = create_agent(
     model=MODEL,
@@ -3953,7 +3954,7 @@ from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver  # dev; PostgresSaver for prod
 
 agent = create_agent(
-    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),
+    model=os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),
     tools=[],
     checkpointer=InMemorySaver(),  # persists state per thread
 )
@@ -3963,7 +3964,7 @@ r1 = agent.invoke({"messages": [{"role": "user", "content": "Hi, I'm Bob."}]}, c
 r2 = agent.invoke({"messages": [{"role": "user", "content": "What's my name?"}]}, config)
 print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history back
             `, 'python', 'Agent Memory via Checkpointer + thread_id')}
-                <p><strong>Production checkpointer:</strong> <code>PostgresSaver.from_conn_string(DB_URI)</code> + <code>.setup()</code> (package <code>langgraph-checkpoint-postgres</code>). The old <code>ConversationBufferMemory</code> and friends are <code>langchain-classic</code> legacy.</p>
+                <p><strong>Production checkpointer:</strong> <code>from langgraph.checkpoint.postgres import PostgresSaver</code> (package <code>langgraph-checkpoint-postgres</code>) - <code>from_conn_string(DB_URI)</code> is a context manager, so open it with <code>with PostgresSaver.from_conn_string(DB_URI) as saver:</code>, call <code>saver.setup()</code> once to create the tables, then pass <code>checkpointer=saver</code> to <code>create_agent</code>. The old <code>ConversationBufferMemory</code> and friends are <code>langchain-classic</code> legacy.</p>
             </div>
         `,
         
@@ -4269,7 +4270,7 @@ def search_web(query: str) -> str:
     return f"Search results for: {query}"
 
 agent = create_agent(
-    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),  # swap: "anthropic:...", "ollama:..."
+    model=os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),  # swap: "anthropic:...", "ollama:..."
     tools=[get_weather, search_web],
     system_prompt="You are a helpful assistant. Use tools when needed.",
     middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],  # cost/loop guard
@@ -4278,6 +4279,7 @@ agent = create_agent(
 result = agent.invoke({"messages": [{"role": "user", "content": "What's the weather in San Francisco?"}]})
 print(result["messages"][-1].content)
             `, 'python', 'Tool-Calling Agent (LangChain 1.x)')}
+                <p><strong>Legacy note:</strong> pre-1.0 agent code (<code>create_tool_calling_agent</code> + <code>AgentExecutor</code>, <code>initialize_agent</code>) now lives in the maintenance-only <code>langchain-classic</code> package, and <code>langchain-community</code> was sunset in May 2026 - you will still find both in older repos. New code uses <code>create_agent</code>.</p>
             </div>
 
             <div class="lesson-section">
@@ -4302,7 +4304,7 @@ def get_weather(location: str) -> str:
     return f"The weather in {location} is 72F and sunny."
 
 agent = create_agent(
-    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),
+    model=os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),
     tools=[get_weather],
     checkpointer=InMemorySaver(),
 )
@@ -4356,7 +4358,7 @@ print(r2["messages"][-1].content)  # -> "Bob" - state persisted by the checkpoin
 import os
 from langchain.agents import create_agent
 
-MODEL = os.environ.get("MODEL", "openai:gpt-4o-mini")
+MODEL = os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini")
 
 def python_exec(code: str) -> str:
     """Execute Python code (sandboxed in production!) and return the result."""
@@ -4530,7 +4532,7 @@ print(run_multi_agent_query("What is the capital of France?"))
                 <h3>🏗️ Phase 1 — Ingest &amp; Index</h3>
                 <p>Take raw documents through to a queryable vector store.</p>
                 ${createCodeBlock(`
-# pip install "langchain>=1.0,<2" langchain-chroma langchain-huggingface langchain-text-splitters sentence-transformers fastapi uvicorn
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0" langchain-chroma langchain-huggingface langchain-text-splitters sentence-transformers fastapi uvicorn
 # Last verified: 2026-12
 from pathlib import Path
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -4552,7 +4554,7 @@ for d in raw:
 
 # 3. Embed with a local open model (or switch to OpenAIEmbeddings)
 emb = HuggingFaceEmbeddings(model_name="BAAI/bge-small-en-v1.5",
-                            model_kwargs={"normalize_embeddings": True})
+                            encode_kwargs={"normalize_embeddings": True})  # encode_kwargs, not model_kwargs
 
 # 4. Index in Chroma (persist to disk)
 vs = Chroma.from_texts(
@@ -4563,6 +4565,7 @@ vs = Chroma.from_texts(
 )
 print(f"Indexed {len(chunks)} chunks across {len(raw)} documents")
             `, 'python', 'Phase 1: scaffold ingest + index')}
+                <p><strong>Legacy note:</strong> older tutorials import <code>HuggingFaceEmbeddings</code> from <code>langchain_community</code> - that package was sunset in May 2026. The 1.x path is the <code>langchain-huggingface</code> and <code>langchain-chroma</code> partner packages shown above.</p>
             </div>
 
             <div class="lesson-section">
@@ -5228,7 +5231,7 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
 
 agent = create_agent(
-    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),  # swap: "anthropic:...", "ollama:..."
+    model=os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),  # swap: "anthropic:...", "ollama:..."
     tools=tools,   # from Phase 1: [web_search, safe_calculate]
     system_prompt=(
         "You are a research assistant. Answer questions by calling tools to gather "
@@ -5250,6 +5253,7 @@ print(result["messages"][-1].content)
                 <h3>🛡️ Phase 3 — Safety Controls</h3>
                 ${createCodeBlock(`
 import re
+from langchain_core.messages import ToolMessage
 
 # 1. Input validation: reject prompts with injection indicators
 INJECTION_PATTERNS = [
@@ -5271,18 +5275,20 @@ def validate_output(text: str) -> tuple[bool, str]:
     return True, ""
 
 # 3. Wrap the agent with safety checks
-#    (The regex layer below is an ALERTING control, not a security boundary -
-#     the full defense-in-depth reframing lands with the safety lesson update)
+#    (Input regex filters are an alerting layer, not a security boundary -
+#     pair them with least-privilege tools and out-of-model authorization.)
 def safe_invoke(input_text: str, agent) -> dict:
     ok, msg = validate_input(input_text)
     if not ok:
         return {"output": f"Blocked: {msg}", "steps": 0}
     result = agent.invoke({"messages": [{"role": "user", "content": input_text}]})
-    answer = result["messages"][-1].content
+    messages = result["messages"]
+    steps = sum(1 for m in messages if isinstance(m, ToolMessage))  # = number of tool calls
+    answer = messages[-1].content
     ok_out, msg_out = validate_output(answer)
     if not ok_out:
-        return {"output": f"Blocked at output: {msg_out}", "steps": len(result["messages"])}
-    return {"output": answer, "steps": len(result["messages"]), "safety_passed": True}
+        return {"output": f"Blocked at output: {msg_out}", "steps": steps}
+    return {"output": answer, "steps": steps, "safety_passed": True}
 
 result = safe_invoke(
     "What is 2^32? Use the calculator.",

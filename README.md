@@ -59,7 +59,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Practical Examples
 - **Version-pinned code samples**: every `pip install` is enforced by `scripts/lint-version-pinning.js`; each block has a "Last verified: YYYY-MM" stamp.
-- **Modern APIs**: LangChain >=0.3 (LCEL, `langchain_openai`, `invoke`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
+- **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
 - **Cloud guides surfaced**: Colab, SageMaker, Vertex AI, Azure ML, IBM Quantum, Amazon Braket, Google Quantum, Azure Quantum (was dead code in Phase 1; rendered into lessons in Phase 8).
 
 ## Supported Libraries & Frameworks
@@ -69,7 +69,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 - **TensorFlow** >= 2.16 - Deep learning with Keras
 - **PyTorch** - Meta's deep learning framework
 - **HuggingFace Transformers** >= 4.44 - NLP and multimodal models
-- **LangChain** >= 0.3 - LLM application framework (LCEL)
+- **LangChain** >= 1.0 - LLM application framework (LCEL, `create_agent`)
 
 ### Quantum Computing
 - **Qiskit** >= 1.1 - IBM's quantum framework with ML extensions

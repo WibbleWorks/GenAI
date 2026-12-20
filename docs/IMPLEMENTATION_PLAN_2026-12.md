@@ -57,6 +57,8 @@ Fixes the trust problem first. Ships in P0 (A1–A3, A10) and P1 (A4–A9).
 
 **Acceptance:** `grep -r "AgentExecutor" lessons/ capstones/` returns only legacy-note mentions; quiz Q4 correct answer is `create_agent`; CI import-smoke leg green; smoke test passes.
 
+> **Execution note — PR2 (2026-12-20), recorded deviations:** (a) scope extended to Lesson 13 + capstone 19 (`langchain-community` pins `langchain-core<1`, cannot co-install with 1.x; community was sunset 2026-05) — pins/imports migrated to partner packages; (b) the CI smoke leg installs langchain, langgraph, langchain-openai, langchain-chroma, langchain-text-splitters, langchain-huggingface, langchain-tavily and transformers (import-only) but **not** `peft`/`trl` (torch weight; lesson-14 blocks are colab-assert and never executed in CI) — tracked follow-up in P1 (A4/A5), owner sign-off requested if full A1 wording must hold; (c) `ast.Numbers`→`ast.Constant` latent bug fixed in the capstone calculator lesson block; (d) capstone-agent q1/q3 rewritten with the API migration; (e) Phase-3 safety reframing stays PR3 (A2) — only mechanical invoke-shape fixes landed here; (f) capstone "metadata note" carried by lesson content + STARTER/SOLUTION because the `Capstone` schema has `additionalProperties: false` and no note field.
+
 ### A2. Reframe agent safety: defense in depth, not regex  *(P0)*
 
 **Changes:**
