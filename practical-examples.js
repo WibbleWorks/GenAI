@@ -3094,6 +3094,8 @@ print(cos(v1, v3))  # ~0.30 - low  (different topic)
                     <li><strong>Metadata:</strong> attach source, page, section to each chunk - you'll need it for citations.</li>
                 </ul>
                 ${createCodeBlock(`
+# pip install "langchain>=1.0,<2" "langchain-text-splitters>=1.0"
+# Last verified: 2026-12
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 splitter = RecursiveCharacterTextSplitter(
@@ -3123,7 +3125,7 @@ print(f"Split into {len(docs)} chunks, avg {sum(len(c) for c in docs)//len(docs)
             <div class="lesson-section">
                 <h3>🔁 End-to-End RAG</h3>
                 ${createCodeBlock(`
-# pip install "langchain>=1.0,<2" "langchain-openai>=1.0" langchain-chroma langchain-text-splitters
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0" "langchain-chroma>=1.0" "langchain-text-splitters>=1.0"
 # Last verified: 2026-12
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_chroma import Chroma
@@ -4000,7 +4002,7 @@ print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history
                         { text: "By subclassing nn.Module", isCorrect: false },
                         { text: "You can't - chains are gone", isCorrect: false }
                     ],
-                    explanation: "LCEL (LangChain Expression Language) is the modern idiom. LLMChain still exists for backward compat but is deprecated.",
+                    explanation: "LCEL (LangChain Expression Language) is the modern idiom. LLMChain still exists for backward compatibility in the maintenance-only langchain-classic package, but is deprecated.",
                     difficulty: 2,
                     concept: "LCEL"
                 },
@@ -4532,7 +4534,7 @@ print(run_multi_agent_query("What is the capital of France?"))
                 <h3>🏗️ Phase 1 — Ingest &amp; Index</h3>
                 <p>Take raw documents through to a queryable vector store.</p>
                 ${createCodeBlock(`
-# pip install "langchain>=1.0,<2" "langchain-openai>=1.0" langchain-chroma langchain-huggingface langchain-text-splitters sentence-transformers fastapi uvicorn
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0" "langchain-chroma>=1.0" "langchain-huggingface>=1.0" "langchain-text-splitters>=1.0" "sentence-transformers>=3.0" "fastapi>=0.115" "uvicorn>=0.30"
 # Last verified: 2026-12
 from pathlib import Path
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -5247,6 +5249,7 @@ result = agent.invoke({
 })
 print(result["messages"][-1].content)
             `, 'python', 'Phase 2: Wire up create_agent')}
+                <p><strong>Legacy note:</strong> pre-1.0 agent code (<code>create_tool_calling_agent</code> + <code>AgentExecutor</code>, <code>initialize_agent</code>) now lives in the maintenance-only <code>langchain-classic</code> package, and <code>langchain-community</code> was sunset in May 2026 - you will still find both in older repos. New code uses <code>create_agent</code>, as in Phase 2.</p>
             </div>
 
             <div class="lesson-section">

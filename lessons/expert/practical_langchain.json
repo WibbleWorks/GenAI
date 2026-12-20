@@ -72,7 +72,7 @@
             "isCorrect": false
           }
         ],
-        "explanation": "LCEL (LangChain Expression Language) is the modern idiom. LLMChain still exists for backward compat but is deprecated.",
+        "explanation": "LCEL (LangChain Expression Language) is the modern idiom. LLMChain still exists for backward compatibility in the maintenance-only langchain-classic package, but is deprecated.",
         "difficulty": 2,
         "concept": "LCEL"
       },
