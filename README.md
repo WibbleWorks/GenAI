@@ -128,7 +128,7 @@ The course tracks, in `localStorage`:
 
 - **Browser**: Chrome, Firefox, Safari, or Edge (latest versions)
 - **Internet**: Required only for cloud platform links (Colab, IBM Quantum, etc.)
-- **Python**: Recommended for running code locally (Python 3.10+)
+- **Python**: Recommended for running code locally (Python 3.11+ — LangChain 1.x requires it; course CI uses 3.12)
 
 ## Capstone projects
 
