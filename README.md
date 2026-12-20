@@ -134,7 +134,7 @@ The course tracks, in `localStorage`:
 
 The course ships with three end-to-end capstone projects, each with scaffolded code, a rubric, and a "Definition of Done":
 
-| Lesson | Title | вертикаль |
+| Lesson | Title | Vertical |
 |--------|-------|----------|
 | 19 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
 | 20 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
@@ -171,8 +171,8 @@ This course is honest about what it doesn't cover:
 
 - The **Pyodide runtime** supports scikit-learn / numpy / pandas / scipy. Lessons using TensorFlow / PyTorch / Transformers / quantum SDKs / cloud clients fall back to a clearly-labeled simulated preview with "Open in Colab" for real execution.
 - **Server-side progress sync** requires a Supabase project (see `docs/PROGRESS_ARCHITECTURE.md`). Without it, progress is localStorage-only with the export/import bridge.
-- **JSON-backed content** is a proof-of-concept — the validator + extractor + schema are in place, but the runtime loader still reads inline JS. The `lessons/` directory contains extracted JSON files ready for a future loader.
-- See `docs/CONTENT_ROADMAP.md` for future plans.
+- **Content pipeline is dual-source during transition:** `lessons/*.json` + `lessons/manifest.json` are the runtime source of truth (`loader.js` overlays JSON over inline JS; CI hash-gates divergence). Inline JS remains as the offline fallback until full JSON-only authoring lands after PWA caching (decision D6 in `docs/IMPLEMENTATION_PLAN_2026-12.md`).
+- See `docs/IMPLEMENTATION_PLAN_2026-12.md` for the current plan (supersedes `docs/CONTENT_ROADMAP.md` for new work).
 
 ## Documentation
 
@@ -185,6 +185,8 @@ This course is honest about what it doesn't cover:
 | `docs/lesson.schema.json` | JSON Schema validating every lesson's structure |
 | `docs/SUSTAINABILITY_PROCESS.md` | Quarterly audit checklist + CI pipeline + axe-core |
 | `docs/PROGRESS_ARCHITECTURE.md` | Social login + server-side progress (Supabase setup guide) |
+| `docs/COURSE_ANALYSIS_2026-12.md` | December 2026 review vs. the current field: currency gaps, new-module proposals |
+| `docs/IMPLEMENTATION_PLAN_2026-12.md` | Approved 2026-12 refresh plan (decisions D1–D6, phases P0–P4) |
 
 ## Getting Started for Operators
 

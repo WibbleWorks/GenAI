@@ -1,7 +1,7 @@
 # Implementation Plan — Portfolio Tracks, Autograded Labs, Quantum Spin-out, JSON Runtime
 
 **Date:** 2026-09-19
-**Status:** Approved for implementation
+**Status:** Shipped (P0-P5, see `docs/RELEASE_NOTES.md` 2026-09-19). Successor plan for new work: `docs/IMPLEMENTATION_PLAN_2026-12.md`.
 **Decisions locked:**
 - D1 (assessment): 1A + 1B — Pyodide/Colab-asserted code checks where possible, capstones as the real summative gate.
 - D2 (scope): 2A + 2B — Quantum leaves core sequence, becomes separate `quantum-ai` course/appendix.
