@@ -2,9 +2,10 @@
 
 How we keep this course from drifting out of date. Points back to `CONTENT_ROADMAP.md` Tier 6.
 
-**Owner (P5):** repo maintainer (see `docs/RELEASE_NOTES.md` per-release owner line).
+**Owner (freshness, designated 2026-12-20):** Chris Edwards — repo owner (see `docs/RELEASE_NOTES.md` per-release owner line).
 The owner runs the quarterly audit and owns the codeblock-manifest pipeline.
 Unowned process = no process.
+*Upcoming (PLAN 2026-12, C1/P2):* monthly staleness bot (`scripts/check-freshness.mjs` + scheduled workflow) opens issues per stale lesson; per-lesson "verified" UI badges; CI import-smoke leg executes lesson imports against pinned versions. Owner duties shift from detecting drift to triaging the bot's issues.
 
 ## Quarterly content audit (Roadmap T6.1)
 
