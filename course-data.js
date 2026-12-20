@@ -467,7 +467,7 @@ const COURSE_DATA = {
                                     <tr><td style="padding:0.5rem;">2028-08-02</td><td style="padding:0.5rem;">High-risk rules for Annex I systems (AI embedded in regulated products)</td></tr>
                                 </tbody>
                             </table>
-                            <p><strong>Why this matters to you:</strong> the Art. 4 AI-literacy duty requires organizations deploying AI to ensure a sufficient level of AI literacy among their staff - this course is exactly that kind of training. Dates move; verify against the <a href="https://ai-act-service-desk.ec.europa.eu/">EU AI Act Service Desk</a> (official) before relying on them. This table reflects the consolidated text as amended on 2026-07-27.</p>
+                            <p><strong>Why this matters to you:</strong> the Art. 4 AI-literacy duty requires organizations deploying AI to take measures to support the development of AI literacy among their staff - this course is exactly that kind of training. Dates move; verify against the <a href="https://ai-act-service-desk.ec.europa.eu/">EU AI Act Service Desk</a> (official) before relying on them. This table reflects the consolidated text as amended with effect from 2026-07-27.</p>
                         </div>
 
                         <div class="lesson-section">
