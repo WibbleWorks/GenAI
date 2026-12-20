@@ -111,7 +111,7 @@
       "level": "expert",
       "number": 16,
       "path": "lessons/expert/practical_langchain.json",
-      "hash": "7b28bbb5ed92c77f"
+      "hash": "9f6a9ac87683478a"
     },
     {
       "id": "frontier_map",
@@ -146,7 +146,7 @@
       "level": "research",
       "number": 21,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "261f1434cc4df9e3"
+      "hash": "9d570379d2e5909b"
     }
   ]
 }

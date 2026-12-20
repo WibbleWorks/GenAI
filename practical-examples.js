@@ -3845,7 +3845,7 @@ print("LABCHECK_PASS")`,
 import os
 os.environ["OPENAI_API_KEY"] = "your-api-key"
             </pre>
-                <p><strong>Why LCEL?</strong> LangChain Expression Language (the <code>|</code> pipe syntax) is the modern, recommended way to compose chains. The old <code>LLMChain</code> class still exists but is deprecated.</p>
+                <p><strong>Why LCEL?</strong> LangChain Expression Language (the <code>|</code> pipe syntax) is the modern, recommended way to compose chains. The old <code>LLMChain</code> class lives in the maintenance-only <code>langchain-classic</code> package and is deprecated - new code uses LCEL.</p>
             </div>
 
             <div class="lesson-section">
@@ -3970,7 +3970,7 @@ print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history
             </div>
         `,
         
-        concepts: ["LangChain", "LLMChain", "Sequential Chains", "Agents", "Memory", "Tools"],
+        concepts: ["LangChain", "LCEL", "Sequential Chains", "Agents", "Memory", "Tools"],
         
         quiz: {
             id: "practical_langchain_quiz",
@@ -5286,7 +5286,7 @@ def safe_invoke(input_text: str, agent) -> dict:
         return {"output": f"Blocked: {msg}", "steps": 0}
     result = agent.invoke({"messages": [{"role": "user", "content": input_text}]})
     messages = result["messages"]
-    steps = sum(1 for m in messages if isinstance(m, ToolMessage))  # = number of tool calls
+    steps = sum(1 for m in messages if isinstance(m, ToolMessage))  # tool calls this invocation (Phase 2 agent has no checkpointer)
     answer = messages[-1].content
     ok_out, msg_out = validate_output(answer)
     if not ok_out:

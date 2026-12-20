@@ -19,10 +19,10 @@ network, no GPU:
      text-splitter import path, HumanInTheLoopMiddleware (for the safety
      reframe), and the transformers version
 
-Core-stack failures exit 1. Partner-package results are printed for the
-quarterly audit but only hard-fail when explicitly requested via
---strict-partners (the quarterly audit uses that flag; the per-PR CI leg
-does not, so partner releases cannot break unrelated lessons).
+Core-stack failures always exit 1. Partner-package probe failures are
+reported as notes and only fail the run with --strict-partners — the
+per-PR CI leg passes that flag (all partner packages are installed there,
+so the probes are gating); a local run without the flag stays lenient.
 
 Note: lessons use provider model strings ("openai:...") which require an
 API key to resolve; CI validates the identical call surface with a
