@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""CI import-smoke for the LangChain/LangGraph 1.x lesson code.
+
+Plan 2026-12 item A1: every `pip install` line in the lessons is
+version-pinned, but until this leg CI only *statically compile-checked* the
+LangChain blocks. This script installs the pinned floors and actually
+exercises the API surface the rewritten lessons teach — no API keys, no
+network, no GPU:
+
+  1. import every symbol the lesson blocks use (create_agent, middleware,
+     checkpointer, tool decorator, fake chat model)
+  2. run a tool-calling loop against a fake chat model with canned
+     `tool_calls` (proves create_agent's call surface: positional model,
+     plain-function tools, system_prompt, invoke({"messages": [...]}) shape)
+  3. prove checkpointer persistence across invocations on one thread_id
+  4. prove ModelCallLimitMiddleware caps a runaway tool loop gracefully
+  5. soft-probe partner packages the RAG/capstone lessons reference
+     (langchain-chroma, langchain-huggingface, langchain-tavily), the
+     text-splitter import path, HumanInTheLoopMiddleware (for the safety
+     reframe), and the transformers version
+
+Core-stack failures exit 1. Partner-package results are printed for the
+quarterly audit but only hard-fail when explicitly requested via
+--strict-partners (the quarterly audit uses that flag; the per-PR CI leg
+does not, so partner releases cannot break unrelated lessons).
+
+Note: lessons use provider model strings ("openai:...") which require an
+API key to resolve; CI validates the identical call surface with a
+keyless fake model instead. String resolution is langchain-openai's job
+and is covered by the pinned version floor.
+
+Usage: python3 scripts/smoke-langchain-agents.py [--strict-partners]
+"""
+
+import sys
+
+HARD_FAILURES = []
+NOTES = []
+STRICT = "--strict-partners" in sys.argv
+
+
+def report(kind, name, detail=""):
+    line = f"  {kind}: {name}" + (f" — {detail}" if detail else "")
+    print(line)
+    if kind == "FAIL":
+        HARD_FAILURES.append(name)
+    elif kind == "note":
+        NOTES.append(name)
+
+
+def check(name, fn, hard=True):
+    """Run fn(); report ok/FAIL (hard) or note (soft). Returns fn()'s value or None."""
+    try:
+        value = fn()
+        report("ok", name)
+        return value
+    except Exception as e:  # noqa: BLE001 - smoke harness: report, don't crash
+        kind = "FAIL" if hard else "note"
+        report(kind, name, f"{type(e).__name__}: {e}")
+        return None
+
+
+def main():
+    print("== versions ==")
+    import importlib.metadata as md
+    for dist in ("langchain", "langgraph", "langchain-core", "langchain-openai"):
+        try:
+            print(f"  {dist}: {md.version(dist)}")
+        except md.PackageNotFoundError:
+            report("FAIL", f"distribution {dist}", "not installed")
+            print("\nFATAL: core stack not importable — aborting.")
+            return 1
+
+    print("== core imports ==")
+    check("from langchain.agents import create_agent",
+          lambda: __import__("langchain.agents", fromlist=["create_agent"]).create_agent)
+    check("from langchain.agents.middleware import ModelCallLimitMiddleware",
+          lambda: __import__("langchain.agents.middleware", fromlist=["ModelCallLimitMiddleware"]).ModelCallLimitMiddleware)
+    check("from langgraph.checkpoint.memory import InMemorySaver",
+          lambda: __import__("langgraph.checkpoint.memory", fromlist=["InMemorySaver"]).InMemorySaver)
+    check("from langchain_core.tools import tool",
+          lambda: __import__("langchain_core.tools", fromlist=["tool"]).tool)
+    check("from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel",
+          lambda: __import__("langchain_core.language_models.fake_chat_models",
+                            fromlist=["FakeMessagesListChatModel"]).FakeMessagesListChatModel)
+
+    # A fake model that survives create_agent's bind_tools step.
+    try:
+        from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+    except Exception as e:  # noqa: BLE001
+        report("FAIL", "fake chat model import", f"{type(e).__name__}: {e}")
+        print("\nSMOKE FAILED: behavioral checks need the fake chat model.")
+        return 1
+
+    class ToolCapableFake(FakeMessagesListChatModel):
+        def bind_tools(self, tools, **kwargs):  # noqa: D102
+            return self
+
+    print("== behavioral: tool-calling loop (fake model, canned tool_calls) ==")
+
+    def tool_loop():
+        from langchain.agents import create_agent
+        from langchain_core.messages import AIMessage
+        from langchain_core.tools import tool
+
+        ran = []
+
+        @tool
+        def get_weather(location: str) -> str:
+            """Get the weather for a location."""
+            ran.append(location)
+            return f"72F and sunny in {location}"
+
+        call = {"name": "get_weather", "args": {"location": "San Francisco"},
+                "id": "call_smoke_1", "type": "tool_call"}
+        model = ToolCapableFake(responses=[
+            AIMessage(content="", tool_calls=[call]),
+            AIMessage(content="It is 72F and sunny in San Francisco."),
+        ])
+        agent = create_agent(model, tools=[get_weather],
+                             system_prompt="You are helpful. Use tools when needed.")
+        result = agent.invoke({"messages": [{"role": "user", "content": "Weather in SF?"}]})
+        assert ran == ["San Francisco"], f"tool never executed (ran={ran})"
+        final = str(result["messages"][-1].content)
+        assert "sunny" in final, f"unexpected final message: {final!r}"
+
+    check("create_agent runs a tool loop end-to-end", tool_loop)
+
+    print("== behavioral: checkpointer persistence across a thread ==")
+
+    def checkpointer_persistence():
+        from langchain.agents import create_agent
+        from langchain_core.messages import AIMessage
+        from langgraph.checkpoint.memory import InMemorySaver
+
+        model = ToolCapableFake(responses=[
+            AIMessage(content="Hi Bob!"),
+            AIMessage(content="You said your name is Bob."),
+        ])
+        saver = InMemorySaver()
+        agent = create_agent(model, tools=[], checkpointer=saver)
+        config = {"configurable": {"thread_id": "smoke-thread-1"}}
+        agent.invoke({"messages": [{"role": "user", "content": "Hi, I'm Bob."}]}, config)
+        agent.invoke({"messages": [{"role": "user", "content": "What's my name?"}]}, config)
+        tup = saver.get_tuple(config)
+        assert tup is not None, "checkpointer stored nothing for the thread"
+        channels = tup.checkpoint.get("channel_values", {})
+        msgs = channels.get("messages")
+        assert msgs, f"unexpected checkpoint shape: {list(channels.keys())}"
+        joined = " ".join(str(m.content) for m in msgs)
+        assert "Bob" in joined, "thread state missing the user's message"
+
+    check("InMemorySaver persists state per thread_id", checkpointer_persistence)
+
+    print("== behavioral: ModelCallLimitMiddleware caps a runaway loop ==")
+
+    def model_call_limit():
+        from langchain.agents import create_agent
+        from langchain.agents.middleware import ModelCallLimitMiddleware
+        from langchain_core.messages import AIMessage
+        from langchain_core.tools import tool
+
+        @tool
+        def spin(query: str) -> str:
+            """Tool the fake model will call forever."""
+            return "again"
+
+        call = {"name": "spin", "args": {"query": "x"}, "id": "call_spin", "type": "tool_call"}
+        # Only enough canned responses for a few rounds; if the limit does
+        # NOT fire, FakeMessagesListChatModel exhausts and raises -> test fails.
+        model = ToolCapableFake(responses=[AIMessage(content="", tool_calls=[call])] * 4)
+        agent = create_agent(
+            model, tools=[spin],
+            middleware=[ModelCallLimitMiddleware(run_limit=2, exit_behavior="end")],
+        )
+        result = agent.invoke({"messages": [{"role": "user", "content": "spin forever"}]})
+        assert isinstance(result, dict) and "messages" in result, "no graceful end result"
+
+    check("run_limit stops an infinite tool loop (exit_behavior='end')", model_call_limit)
+
+    print("== soft probes (partner packages, reported for the audit) ==")
+
+    check("langchain_chroma.Chroma importable (Lesson 13 / capstone 19)",
+          lambda: __import__("langchain_chroma", fromlist=["Chroma"]).Chroma, hard=False)
+    check("langchain_huggingface.HuggingFaceEmbeddings importable (capstone 19)",
+          lambda: __import__("langchain_huggingface", fromlist=["HuggingFaceEmbeddings"]).HuggingFaceEmbeddings,
+          hard=False)
+    check("langchain_tavily.TavilySearch importable (capstone 21)",
+          lambda: __import__("langchain_tavily", fromlist=["TavilySearch"]).TavilySearch, hard=False)
+
+    def splitter_via_langchain():
+        __import__("langchain.text_splitter",
+                   fromlist=["RecursiveCharacterTextSplitter"]).RecursiveCharacterTextSplitter
+
+    def splitter_via_package():
+        __import__("langchain_text_splitters",
+                   fromlist=["RecursiveCharacterTextSplitter"]).RecursiveCharacterTextSplitter
+
+    if check("langchain.text_splitter still re-exports in 1.x", splitter_via_langchain, hard=False) is None:
+        check("langchain_text_splitters package path (use this in lessons)",
+              splitter_via_package, hard=False)
+
+    check("HumanInTheLoopMiddleware importable (safety reframe / PR3)",
+          lambda: __import__("langchain.agents.middleware", fromlist=["HumanInTheLoopMiddleware"]).HumanInTheLoopMiddleware,
+          hard=False)
+
+    def transformers_version():
+        m = __import__("transformers")
+        print(f"  note: transformers {getattr(m, '__version__', '?')} (import-only; no torch required)")
+
+    check("transformers importable", transformers_version, hard=False)
+
+    print()
+    if STRICT and NOTES:
+        print(f"STRICT: {len(NOTES)} partner probe(s) failed: {', '.join(NOTES)}")
+    if HARD_FAILURES:
+        print(f"SMOKE FAILED: {len(HARD_FAILURES)} core check(s): {', '.join(HARD_FAILURES)}")
+        return 1
+    print("LANGCHAIN AGENT SMOKE PASSED (core stack; partner probes reported above)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

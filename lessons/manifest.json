@@ -90,7 +90,7 @@
       "level": "expert",
       "number": 13,
       "path": "lessons/expert/rag_vector_databases.json",
-      "hash": "db50496df9c0748c"
+      "hash": "0f9d648b4f3cafa2"
     },
     {
       "id": "fine_tuning_peft",
@@ -111,7 +111,7 @@
       "level": "expert",
       "number": 16,
       "path": "lessons/expert/practical_langchain.json",
-      "hash": "eb043d8e827c2fd2"
+      "hash": "f648b496cd6116d2"
     },
     {
       "id": "frontier_map",
@@ -125,28 +125,28 @@
       "level": "research",
       "number": 18,
       "path": "lessons/research/practical_agents.json",
-      "hash": "5f576cd1c6b73e2e"
+      "hash": "fba8f80e8a501068"
     },
     {
       "id": "capstone_rag_chatbot",
       "level": "research",
       "number": 19,
       "path": "lessons/research/capstone_rag_chatbot.json",
-      "hash": "df25e19924e56b17"
+      "hash": "d3376a9fb09470ac"
     },
     {
       "id": "capstone_finetune",
       "level": "research",
       "number": 20,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "2068be1b92a252d0"
+      "hash": "d8242399cb360fb9"
     },
     {
       "id": "capstone_agent",
       "level": "research",
       "number": 21,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "87b035062b5a9df4"
+      "hash": "61379187a3a33601"
     }
   ]
 }

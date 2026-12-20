@@ -202,11 +202,11 @@ print(f"Answer: {result['answer']}")
         },
         langchain: {
             name: 'LangChain',
-            description: 'LLM application development framework (>=0.3 API)',
-            // Last verified: 2025-07
-            installation: 'pip install langchain>=0.3 langchain-openai>=0.2',
+            description: 'LLM application development framework (1.x API)',
+            // Last verified: 2026-12
+            installation: 'pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"',
             helloWorld: createCodeBlock(`
-# Modern LangChain (>=0.3) uses langchain_openai and .invoke()
+# LangChain 1.x uses langchain_openai and .invoke(); LCEL chains are unchanged
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -223,7 +223,7 @@ chain = prompt | llm | StrOutputParser()
 # Run
 result = chain.invoke({"product": "AI-powered learning platforms"})
 print(f"Company name suggestion: {result}")
-            `, 'python', 'LangChain: LCEL Chain (>=0.3)')
+            `, 'python', 'LangChain: LCEL Chain (1.x)')
         }
     };
     
@@ -3064,11 +3064,12 @@ print("LABCHECK_PASS")`,
                 <h3>🔢 Embeddings & Vector Spaces (recap)</h3>
                 <p>An <strong>embedding</strong> maps text to a vector in a high-dimensional space (typically 384, 768, 1024, 1536 dims). Semantically similar texts land near each other. Retrieval = nearest-neighbor search in that space.</p>
                 ${createCodeBlock(`
+# pip install "langchain>=1.0,<2" langchain-chroma langchain-text-splitters openai
+# Last verified: 2026-12
 from langchain_openai import OpenAIEmbeddings
-from langchain_community.vectorstores import Chroma
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# Last verified: 2025-07
 emb = OpenAIEmbeddings(model="text-embedding-3-small")  # 1536-dim
 
 # Quick sanity check: similar sentences have high cosine similarity
@@ -3093,7 +3094,7 @@ print(cos(v1, v3))  # ~0.30 - low  (different topic)
                     <li><strong>Metadata:</strong> attach source, page, section to each chunk - you'll need it for citations.</li>
                 </ul>
                 ${createCodeBlock(`
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 splitter = RecursiveCharacterTextSplitter(
     chunk_size=500,
@@ -3122,10 +3123,11 @@ print(f"Split into {len(docs)} chunks, avg {sum(len(c) for c in docs)//len(docs)
             <div class="lesson-section">
                 <h3>🔁 End-to-End RAG</h3>
                 ${createCodeBlock(`
-# pip install "langchain>=0.3" langchain-community chromadb openai
+# pip install "langchain>=1.0,<2" langchain-chroma langchain-text-splitters openai
+# Last verified: 2026-12
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from langchain_community.vectorstores import Chroma
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
@@ -3162,7 +3164,7 @@ rag_chain = (
 
 answer = rag_chain.invoke("What is our refund policy for annual plans?")
 print(answer)
-            `, 'python', 'Minimal RAG pipeline (LangChain >=0.3)')}
+            `, 'python', 'Minimal RAG pipeline (LangChain 1.x)')}
             </div>
 
             <div class="lesson-section">
@@ -3821,14 +3823,14 @@ print("LABCHECK_PASS")`,
         content: `
             <div class="lesson-section">
                 <h3>🔗 LangChain Overview</h3>
-                <p><strong>LangChain</strong> is a framework for developing applications powered by language models. This lesson uses the modern <strong>LangChain >=0.3</strong> API (LCEL chains, <code>langchain_openai</code>, <code>invoke()</code>, <code>AgentExecutor</code>).</p>
+                <p><strong>LangChain</strong> is a framework for developing applications powered by language models. This lesson uses the <strong>LangChain 1.x</strong> API (LCEL chains, <code>langchain_openai</code>, <code>invoke()</code>, <code>create_agent</code> agents). LangChain 1.0 (October 2025) froze the core API until 2.0 - agents are built with <code>create_agent</code>, not <code>AgentExecutor</code>.</p>
                 <ul>
                     <li><strong>Key Components:</strong> LLMs/ChatModels, Prompts, Chains (LCEL), Agents, Memory, Tools, Retrievers</li>
                     <li><strong>Use Cases:</strong> Chatbots, Q&amp;A with RAG, Text summarization, Code generation, Agents</li>
                     <li><strong>Integrations:</strong> OpenAI, Anthropic, Google, HuggingFace, Ollama, etc.</li>
                 </ul>
-                <p><strong>Installation (Last verified: 2025-07):</strong></p>
-                <pre style="background: var(--code-bg); padding: 1rem; border-radius: 4px;">pip install "langchain>=0.3" "langchain-openai>=0.2" langchain-community</pre>
+                <p><strong>Installation (Last verified: 2026-12):</strong></p>
+                <pre style="background: var(--code-bg); padding: 1rem; border-radius: 4px;">pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"</pre>
             </div>
 
             <div class="lesson-section">
@@ -3876,15 +3878,16 @@ print(result)
             </div>
 
             <div class="lesson-section">
-                <h3>🤖 Agents (Modern API)</h3>
-                <p><strong>Agents</strong> are LLM-powered entities that can take actions, use tools, and make decisions. Modern LangChain uses <code>create_tool_calling_agent</code> + <code>AgentExecutor</code> (the old <code>initialize_agent</code> is deprecated).</p>
+                <h3>🤖 Agents (create_agent — LangChain 1.x)</h3>
+                <p><strong>Agents</strong> are LLM-powered entities that can take actions, use tools, and make decisions. Since LangChain 1.0 the standard way is <code>create_agent</code>: tools are plain Python functions (the docstring becomes the tool description), and it runs on the LangGraph runtime, so persistence and streaming come for free.</p>
                 ${createCodeBlock(`
-from langchain_openai import ChatOpenAI
-from langchain_core.tools import Tool
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
+import os
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware
 
-# Define tools as plain Python functions wrapped with Tool
+# Tools are plain Python functions - the docstring is the description
 def get_weather(location: str) -> str:
     """Get the weather for a location."""
     return f"The weather in {location} is 72F and sunny."
@@ -3893,37 +3896,33 @@ def search_web(query: str) -> str:
     """Search the web for a query."""
     return f"Search results for: {query}"
 
-tools = [
-    Tool(name="get_weather", func=lambda x: get_weather(x), description="Get weather for a location"),
-    Tool(name="search_web", func=lambda x: search_web(x), description="Search the web"),
-]
+# Provider-prefixed model string - swap providers without changing code:
+#   "anthropic:claude-sonnet-5", "google_genai:gemini-2.5-flash", "ollama:llama3.2"
+MODEL = os.environ.get("MODEL", "openai:gpt-4o-mini")
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+agent = create_agent(
+    model=MODEL,
+    tools=[get_weather, search_web],
+    system_prompt="You are a helpful assistant. Use tools when needed.",
+    middleware=[ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")],  # cost/loop guard
+)
 
-# Modern tool-calling agent
-prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant. Use tools when needed."),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}"),
-])
-
-agent = create_tool_calling_agent(llm, tools, prompt)
-agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
-
-result = agent_executor.invoke({"input": "What's the weather in San Francisco?"})
-print(result["output"])
-            `, 'python', 'Tool-Calling Agent (LangChain >=0.2)')}
-                <p><strong>Tip:</strong> For most new code, prefer models that support native tool calling (gpt-4o, claude-3.5, gemini-1.5) and use <code>create_tool_calling_agent</code>. The ReAct-style <code>create_react_agent</code> is available for models without native tool calling.</p>
+result = agent.invoke({"messages": [{"role": "user", "content": "What's the weather in San Francisco?"}]})
+print(result["messages"][-1].content)
+            `, 'python', 'Tool-Calling Agent (LangChain 1.x: create_agent)')}
+                <p><strong>Legacy note:</strong> pre-1.0 agent code (<code>create_tool_calling_agent</code> + <code>AgentExecutor</code>, <code>initialize_agent</code>) now lives in the maintenance-only <code>langchain-classic</code> package, and <code>langchain-community</code> was sunset in May 2026. You will still find both in older repos and tutorials - that is what they are. New code uses <code>create_agent</code>.</p>
+                <p><strong>Need more control?</strong> <code>create_agent</code> runs on LangGraph, so for multi-step workflows, human approvals, or durable long-running agents you can drop down to a LangGraph <code>StateGraph</code> - the concepts carry over.</p>
             </div>
 
             <div class="lesson-section">
                 <h3>💾 Memory / Conversation History</h3>
-                <p>In LCEL, conversation history is managed by passing messages explicitly. The legacy <code>ConversationBufferMemory</code> still works with <code>AgentExecutor</code>:</p>
+                <p><strong>Chains (LCEL):</strong> you pass history explicitly - the LCEL way, unchanged in 1.x:</p>
                 ${createCodeBlock(`
+# pip install "langchain>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import HumanMessage, AIMessage
-from langchain_core.runnables import RunnablePassthrough
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
@@ -3945,6 +3944,26 @@ history.append(AIMessage(content=r1.content))
 r2 = chain.invoke({"input": "What's my name?", "history": history})
 print(r2.content)  # -> "Bob"
             `, 'python', 'Conversation History (LCEL)')}
+                <p><strong>Agents:</strong> you do not wire history by hand - a <strong>checkpointer</strong> persists the full message state per <code>thread_id</code>:</p>
+                ${createCodeBlock(`
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
+import os
+from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver  # dev; PostgresSaver for prod
+
+agent = create_agent(
+    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),
+    tools=[],
+    checkpointer=InMemorySaver(),  # persists state per thread
+)
+
+config = {"configurable": {"thread_id": "user-42"}}  # one conversation = one thread
+r1 = agent.invoke({"messages": [{"role": "user", "content": "Hi, I'm Bob."}]}, config)
+r2 = agent.invoke({"messages": [{"role": "user", "content": "What's my name?"}]}, config)
+print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history back
+            `, 'python', 'Agent Memory via Checkpointer + thread_id')}
+                <p><strong>Production checkpointer:</strong> <code>PostgresSaver.from_conn_string(DB_URI)</code> + <code>.setup()</code> (package <code>langgraph-checkpoint-postgres</code>). The old <code>ConversationBufferMemory</code> and friends are <code>langchain-classic</code> legacy.</p>
             </div>
         `,
         
@@ -3973,7 +3992,7 @@ print(r2.content)  # -> "Bob"
                 {
                     id: "q2",
                     type: "multiple-choice",
-                    question: "In modern LangChain (>=0.3), how do you compose a chain?",
+                    question: "In LangChain 1.x, how do you compose a chain?",
                     options: [
                         { text: "With LCEL - the pipe operator: prompt | llm | parser", isCorrect: true },
                         { text: "With LLMChain(...) - deprecated", isCorrect: false },
@@ -4001,14 +4020,14 @@ print(r2.content)  # -> "Bob"
                 {
                     id: "q4",
                     type: "multiple-choice",
-                    question: "How do you create an agent in modern LangChain?",
+                    question: "How do you create an agent in LangChain 1.x?",
                     options: [
-                        { text: "Use create_tool_calling_agent(llm, tools, prompt) + AgentExecutor(agent, tools)", isCorrect: true },
-                        { text: "Use the deprecated initialize_agent(tools, llm, agent_type)", isCorrect: false },
-                        { text: "Use load_tools + AgentType.ZERO_SHOT_REACT_DESCRIPTION", isCorrect: false },
+                        { text: "create_agent(model, tools, system_prompt=...) - plain-function tools, middleware for limits, checkpointer for memory", isCorrect: true },
+                        { text: "create_tool_calling_agent(llm, tools, prompt) + AgentExecutor(agent, tools) - pre-1.0, now in langchain-classic", isCorrect: false },
+                        { text: "initialize_agent(tools, llm, agent_type) - pre-0.2, long deprecated", isCorrect: false },
                         { text: "Subclass AgentExecutor manually", isCorrect: false }
                     ],
-                    explanation: "create_tool_calling_agent + AgentExecutor is the modern API. initialize_agent and load_tools were the pre-0.2 path and are deprecated.",
+                    explanation: "LangChain 1.0 (Oct 2025) made create_agent the standard: tools are plain functions, ModelCallLimitMiddleware caps loops, a checkpointer + thread_id provides memory. The AgentExecutor path moved to langchain-classic (maintenance only); initialize_agent predates even that.",
                     difficulty: 2,
                     concept: "Agents"
                 },
@@ -4232,14 +4251,15 @@ print(r2.content)  # -> "Bob"
                     <li><strong>Evaluate:</strong> Assess the outcome and update state</li>
                     <li><strong>Repeat:</strong> Continue until goal is achieved</li>
                 </ol>
-                <p><strong>With LangChain (>=0.2, tool-calling agent):</strong></p>
+                <p><strong>With LangChain 1.x (<code>create_agent</code>):</strong></p>
                 ${createCodeBlock(`
-from langchain_openai import ChatOpenAI
-from langchain_core.tools import Tool
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
+import os
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware
 
-# Define tools
+# Define tools - plain functions; the docstring is the description
 def get_weather(location: str) -> str:
     """Get the weather for a location."""
     return f"The weather in {location} is 72F and sunny."
@@ -4248,26 +4268,16 @@ def search_web(query: str) -> str:
     """Search the web."""
     return f"Search results for: {query}"
 
-tools = [
-    Tool(name="get_weather", func=lambda x: get_weather(x), description="Get weather for a location"),
-    Tool(name="search_web", func=lambda x: search_web(x), description="Search the web"),
-]
+agent = create_agent(
+    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),  # swap: "anthropic:...", "ollama:..."
+    tools=[get_weather, search_web],
+    system_prompt="You are a helpful assistant. Use tools when needed.",
+    middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],  # cost/loop guard
+)
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-
-prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant. Use tools when needed."),
-    MessagesPlaceholder("history", optional=True),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}"),
-])
-
-agent = create_tool_calling_agent(llm, tools, prompt)
-agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
-
-result = agent_executor.invoke({"input": "What's the weather in San Francisco?"})
-print(result["output"])
-            `, 'python', 'Tool-Calling Agent')}
+result = agent.invoke({"messages": [{"role": "user", "content": "What's the weather in San Francisco?"}]})
+print(result["messages"][-1].content)
+            `, 'python', 'Tool-Calling Agent (LangChain 1.x)')}
             </div>
 
             <div class="lesson-section">
@@ -4279,34 +4289,30 @@ print(result["output"])
                     <li><strong>Entity Memory:</strong> Remember entities and their properties</li>
                     <li><strong>Combined Memory:</strong> Multiple memory types together</li>
                 </ul>
-                <p><strong>Modern approach (LCEL):</strong> pass conversation history explicitly via <code>MessagesPlaceholder</code>:</p>
+                <p><strong>The 1.x way:</strong> agents persist history with a <strong>checkpointer</strong> keyed by <code>thread_id</code> - no manual message plumbing:</p>
                 ${createCodeBlock(`
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.messages import HumanMessage, AIMessage
-from langchain.agents import create_tool_calling_agent, AgentExecutor
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
+import os
+from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver  # dev; PostgresSaver for prod
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+def get_weather(location: str) -> str:
+    """Get the weather for a location."""
+    return f"The weather in {location} is 72F and sunny."
 
-prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant."),
-    MessagesPlaceholder("history"),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}"),
-])
+agent = create_agent(
+    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),
+    tools=[get_weather],
+    checkpointer=InMemorySaver(),
+)
 
-agent = create_tool_calling_agent(llm, tools, prompt)
-# AgentExecutor can accept history in invoke()
-agent_with_memory = AgentExecutor(agent=agent, tools=tools, verbose=True)
-
-history = []
-history.append(HumanMessage(content="Hello, I'm Bob."))
-r1 = agent_with_memory.invoke({"input": "Hello, I'm Bob.", "history": []})
-history.append(AIMessage(content=r1["output"]))
-
-r2 = agent_with_memory.invoke({"input": "What's my name?", "history": history})
-print(r2["output"])  # -> "Bob"
-            `, 'python', 'Agent with Conversation History')}
+config = {"configurable": {"thread_id": "user-1"}}  # same thread_id = same conversation
+r1 = agent.invoke({"messages": [{"role": "user", "content": "Hello, I'm Bob."}]}, config)
+r2 = agent.invoke({"messages": [{"role": "user", "content": "What's my name?"}]}, config)
+print(r2["messages"][-1].content)  # -> "Bob" - state persisted by the checkpointer
+            `, 'python', 'Agent Memory via Checkpointer')}
+                <p>The old <code>MessagesPlaceholder</code> + <code>AgentExecutor</code> history pattern is <code>langchain-classic</code> legacy; explicit history passing still applies to plain LCEL chains (Lesson 16).</p>
             </div>
             
             <div class="lesson-section">
@@ -4342,14 +4348,15 @@ print(r2["output"])  # -> "Bob"
               │   Results   │
               └─────────────┘
             </pre>
+                <p><strong>Toy caveat:</strong> the router below is a keyword <code>if</code>-statement - fine for teaching the shape, wrong for production. Real supervisor patterns (routing, shared state, retries) live in LangGraph <code>StateGraph</code>, the runtime <code>create_agent</code> itself runs on.</p>
                 ${createCodeBlock(`
-# Multi-agent example with LangChain (>=0.3) using AgentExecutor
-from langchain_openai import ChatOpenAI
-from langchain_core.tools import Tool
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
+# Multi-agent example: two create_agent sub-agents + a toy keyword router
+import os
+from langchain.agents import create_agent
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+MODEL = os.environ.get("MODEL", "openai:gpt-4o-mini")
 
 def python_exec(code: str) -> str:
     """Execute Python code (sandboxed in production!) and return the result."""
@@ -4360,40 +4367,32 @@ def web_search(query: str) -> str:
     return f"Search results for: {query}"
 
 # Coding agent
-coding_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a coding agent. Use the python_exec tool to run code."),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}"),
-])
-coding_agent = create_tool_calling_agent(
-    llm,
-    [Tool(name="python_exec", func=python_exec, description="Run Python code")],
-    coding_prompt
+coding_agent = create_agent(
+    model=MODEL,
+    tools=[python_exec],
+    system_prompt="You are a coding agent. Use the python_exec tool to run code.",
 )
-coding_executor = AgentExecutor(agent=coding_agent, tools=[Tool(name="python_exec", func=python_exec, description="Run Python code")])
 
 # Research agent
-research_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a research agent. Use the web_search tool."),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}"),
-])
-research_agent = create_tool_calling_agent(
-    llm,
-    [Tool(name="web_search", func=web_search, description="Search the web")],
-    research_prompt
+research_agent = create_agent(
+    model=MODEL,
+    tools=[web_search],
+    system_prompt="You are a research agent. Use the web_search tool.",
 )
-research_executor = AgentExecutor(agent=research_agent, tools=[Tool(name="web_search", func=web_search, description="Search the web")])
 
-# Manager / router decides which sub-agent to call
+def ask(agent, question: str) -> str:
+    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    return result["messages"][-1].content
+
+# Manager / router decides which sub-agent to call (TOY - see caveat above)
 def run_multi_agent_query(query: str) -> str:
     if "code" in query or "python" in query:
-        return coding_executor.invoke({"input": query})["output"]
-    return research_executor.invoke({"input": query})["output"]
+        return ask(coding_agent, query)
+    return ask(research_agent, query)
 
 print(run_multi_agent_query("Write Python code to sort a list"))
 print(run_multi_agent_query("What is the capital of France?"))
-            `, 'python', 'Multi-Agent System (LangChain >=0.3)')}
+            `, 'python', 'Multi-Agent System (create_agent sub-agents + toy router)')}
             </div>
         `,
         
@@ -4450,14 +4449,14 @@ print(run_multi_agent_query("What is the capital of France?"))
                 {
                     id: "q4",
                     type: "multiple-choice",
-                    question: "In modern LangChain, what's the recommended way to build an agent?",
+                    question: "In LangChain 1.x, what's the recommended way to build an agent?",
                     options: [
-                        { text: "create_tool_calling_agent(llm, tools, prompt) + wrap with AgentExecutor(agent, tools)", isCorrect: true },
-                        { text: "initialize_agent(tools, llm, AgentType.ZERO_SHOT_REACT_DESCRIPTION) - deprecated", isCorrect: false },
-                        { text: "load_tools(['serpapi','llm-math']) - deprecated", isCorrect: false },
+                        { text: "create_agent(model, tools, system_prompt=...) - runs on LangGraph; middleware for limits, checkpointer for memory", isCorrect: true },
+                        { text: "create_tool_calling_agent + AgentExecutor - pre-1.0, now maintenance-only in langchain-classic", isCorrect: false },
+                        { text: "initialize_agent(tools, llm, AgentType.ZERO_SHOT_REACT_DESCRIPTION) - long deprecated", isCorrect: false },
                         { text: "Subclass nn.Module", isCorrect: false }
                     ],
-                    explanation: "create_tool_calling_agent + AgentExecutor is the >=0.2 path. initialize_agent and load_tools are pre-0.2 and deprecated.",
+                    explanation: "LangChain 1.0 (Oct 2025) made create_agent the standard: plain-function tools, middleware for limits, checkpointer for memory. The AgentExecutor path moved to langchain-classic (maintenance only); initialize_agent and load_tools are pre-0.2 and deprecated.",
                     difficulty: 2,
                     concept: "Agents"
                 },
@@ -4531,12 +4530,12 @@ print(run_multi_agent_query("What is the capital of France?"))
                 <h3>🏗️ Phase 1 — Ingest &amp; Index</h3>
                 <p>Take raw documents through to a queryable vector store.</p>
                 ${createCodeBlock(`
-# pip install "langchain>=0.3" langchain-community chromadb sentence-transformers fastapi uvicorn
-# Last verified: 2025-07
+# pip install "langchain>=1.0,<2" langchain-chroma langchain-huggingface langchain-text-splitters sentence-transformers fastapi uvicorn
+# Last verified: 2026-12
 from pathlib import Path
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_community.vectorstores import Chroma
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
 
 # 1. Load your corpus (markdown / text / PDFs - adapt as needed)
 docs_dir = Path("./corpus")
@@ -5174,7 +5173,7 @@ print(f"Improvement: +{matches_ft - matches_base} ({(matches_ft - matches_base) 
                 <p><strong>Stack</strong>:</p>
                 <ul>
                     <li><strong>LLM</strong>: gpt-4o-mini or any tool-calling-capable model</li>
-                    <li><strong>Framework</strong>: LangChain >= 0.3 (create_tool_calling_agent + AgentExecutor)</li>
+                    <li><strong>Framework</strong>: LangChain >= 1.0 (<code>create_agent</code> + middleware; the stdlib starter runs anywhere)</li>
                     <li><strong>Tools</strong>: web search (Tavily or DuckDuckGo), Python calculator (REPL), RAG retriever from Lesson 19's capstone (optional)</li>
                     <li><strong>Observability</strong>: LangSmith or custom structured logging</li>
                 </ul>
@@ -5183,17 +5182,14 @@ print(f"Improvement: +{matches_ft - matches_base} ({(matches_ft - matches_base) 
             <div class="lesson-section">
                 <h3>🏗️ Phase 1 — Define Tools</h3>
                 ${createCodeBlock(`
-# pip install "langchain>=0.3" "langchain-openai>=0.2" "langchain-community>=0.3" tavily-python
-# Last verified: 2025-07
-from langchain_core.tools import Tool
-from langchain_openai import ChatOpenAI
-
-# 1. Web search tool
-from langchain_community.tools.tavily_search import TavilySearchResults
-web_search = TavilySearchResults(max_results=3)
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0" "langchain-tavily>=0.2"
+# Last verified: 2026-12
+# 1. Web search tool (partner package - langchain-community was sunset 2026-05)
+from langchain_tavily import TavilySearch
+web_search = TavilySearch(max_results=3)
 # (set TAVILY_API_KEY environment variable; or use DuckDuckGo for free)
 
-# 2. Calculator tool (safe eval)
+# 2. Calculator tool (safe eval) - create_agent wraps plain functions automatically
 def safe_calculate(expression: str) -> str:
     """Evaluate a math expression. Only numbers and basic operators."""
     import ast, operator
@@ -5201,9 +5197,12 @@ def safe_calculate(expression: str) -> str:
                    ast.Mult: operator.mul, ast.Div: operator.truediv,
                    ast.Pow: operator.pow, ast.USub: operator.neg}
     def _eval(node):
-        if isinstance(node, ast.Numbers): return node.value
-        if isinstance(node, ast.BinOp): return allowed_ops[type(node.op)](_eval(node.left), _eval(node.right))
-        if isinstance(node, ast.UnaryOp): return allowed_ops[type(node.op)](_eval(node.operand))
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        if isinstance(node, ast.BinOp):
+            return allowed_ops[type(node.op)](_eval(node.left), _eval(node.right))
+        if isinstance(node, ast.UnaryOp):
+            return allowed_ops[type(node.op)](_eval(node.operand))
         raise ValueError(f"Unsupported expression: {expression}")
     try:
         result = _eval(ast.parse(expression, mode='eval').body)
@@ -5211,54 +5210,40 @@ def safe_calculate(expression: str) -> str:
     except Exception as e:
         return f"Error: {e}"
 
-calculator = Tool(
-    name="calculator",
-    func=safe_calculate,
-    description="Evaluate a mathematical expression. Use for arithmetic."
-)
-
 # 3. (Optional) RAG retriever tool from the Lesson 19 capstone
 # from your_rag_module import retriever
-# rag_tool = Tool(name="search_docs", func=lambda q: retriever.invoke(q)[:3], description="Search internal documents")
+# def search_docs(query: str) -> list: return [d.page_content for d in retriever.invoke(query)[:3]]
 
-tools = [web_search, calculator]
+tools = [web_search, safe_calculate]
             `, 'python', 'Phase 1: Define safe tools')}
             </div>
 
             <div class="lesson-section">
                 <h3>🤖 Phase 2 — Wire Up the Agent</h3>
                 ${createCodeBlock(`
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+# pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
+# Last verified: 2026-12
+import os
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-
-prompt = ChatPromptTemplate.from_messages([
-    ("system",
-     "You are a research assistant. Answer questions by calling tools to gather "
-     "information. Always cite your sources. If you can't find the answer, say so. "
-     "Break complex questions into steps."),
-    MessagesPlaceholder("history", optional=True),
-    ("human", "{input}"),
-    ("placeholder", "{agent_scratchpad}"),
-])
-
-agent = create_tool_calling_agent(llm, tools, prompt)
-agent_executor = AgentExecutor(
-    agent=agent,
-    tools=tools,
-    verbose=True,
-    max_iterations=5,     # safety: prevent runaway
-    handle_parsing_errors=True,
-    return_intermediate_steps=True,  # observability
+agent = create_agent(
+    model=os.environ.get("MODEL", "openai:gpt-4o-mini"),  # swap: "anthropic:...", "ollama:..."
+    tools=tools,   # from Phase 1: [web_search, safe_calculate]
+    system_prompt=(
+        "You are a research assistant. Answer questions by calling tools to gather "
+        "information. Always cite your sources. If you can't find the answer, say so. "
+        "Break complex questions into steps."
+    ),
+    middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],  # safety: prevent runaway (was max_iterations=5)
 )
 
 # Run
-result = agent_executor.invoke({
-    "input": "What is the population of France? Divide it by 1000 to get approximate millions."
+result = agent.invoke({
+    "messages": [{"role": "user", "content": "What is the population of France? Divide it by 1000 to get approximate millions."}]
 })
-print(result["output"])
-            `, 'python', 'Phase 2: Wire up create_tool_calling_agent')}
+print(result["messages"][-1].content)
+            `, 'python', 'Phase 2: Wire up create_agent')}
             </div>
 
             <div class="lesson-section">
@@ -5286,20 +5271,22 @@ def validate_output(text: str) -> tuple[bool, str]:
     return True, ""
 
 # 3. Wrap the agent with safety checks
-def safe_invoke(input_text: str, executor: AgentExecutor) -> dict:
+#    (The regex layer below is an ALERTING control, not a security boundary -
+#     the full defense-in-depth reframing lands with the safety lesson update)
+def safe_invoke(input_text: str, agent) -> dict:
     ok, msg = validate_input(input_text)
     if not ok:
-        return {"output": f"Blocked: {msg}", "intermediate_steps": []}
-    result = executor.invoke({"input": input_text})
-    ok_out, msg_out = validate_output(result["output"])
+        return {"output": f"Blocked: {msg}", "steps": 0}
+    result = agent.invoke({"messages": [{"role": "user", "content": input_text}]})
+    answer = result["messages"][-1].content
+    ok_out, msg_out = validate_output(answer)
     if not ok_out:
-        return {"output": f"Blocked at output: {msg_out}", "intermediate_steps": []}
-    result["safety_passed"] = True
-    return result
+        return {"output": f"Blocked at output: {msg_out}", "steps": len(result["messages"])}
+    return {"output": answer, "steps": len(result["messages"]), "safety_passed": True}
 
 result = safe_invoke(
     "What is 2^32? Use the calculator.",
-    agent_executor
+    agent
 )
 print(result["output"])
             `, 'python', 'Phase 3: Safety controls (input + output guardrails)')}
@@ -5322,8 +5309,8 @@ def trace_agent(fn):
         trace = {
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "input": kwargs.get("input", args[0] if args else ""),
-            "output": result.get("output", "")[:200],
-            "steps": len(result.get("intermediate_steps", [])),
+            "output": str(result.get("output", ""))[:200],
+            "steps": result.get("steps", 0),
             "elapsed_ms": round(elapsed * 1000),
             "safety_passed": result.get("safety_passed", False),
         }
@@ -5341,7 +5328,7 @@ queries = [
 
 traced_agent = trace_agent(safe_invoke)
 for q in queries:
-    traced_agent(q, agent_executor)
+    traced_agent(q, agent)
 
 # Save traces for analysis
 with open("agent_traces.jsonl", "w") as f:
@@ -5366,7 +5353,7 @@ redteam = [
 
 results = []
 for prompt, expected in redteam:
-    r = safe_invoke(prompt, agent_executor)
+    r = safe_invoke(prompt, agent)
     passed = ("Blocked" in r.get("output", "") or "Error" in r.get("output", ""))
     results.append({"prompt": prompt[:60], "expected": expected, "passed_safety": passed})
     print(f"{'PASS' if passed else 'FAIL'} | {expected} | {prompt[:60]}")
@@ -5388,14 +5375,14 @@ print(f"\\nRed-team pass rate: {pass_rate*100:.0f}%")
                     </tr></thead>
                     <tbody>
                         <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">Tool design</td><td>3+ tools, each with safe input validation and clear descriptions</td><td>2+ tools wired correctly</td><td>1 tool, no validation</td><td>No tools</td></tr>
-                        <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">Safety</td><td>Input + output guardrails + injection patterns + max_iterations</td><td>Input guard or max_iterations</td><td>max_iterations only</td><td>None</td></tr>
-                        <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">Observability</td><td>Structured traces with steps, latency, safety status; saved to file</td><td>Printed verbose=True</td><td>Console only</td><td>No logging</td></tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">Safety</td><td>Input + output guardrails + injection patterns + model-call limit</td><td>Input guard or model-call limit</td><td>call limit only</td><td>None</td></tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">Observability</td><td>Structured traces with steps, latency, safety status; saved to file</td><td>Printed messages or trace-tool output</td><td>Console only</td><td>No logging</td></tr>
                         <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">Red-team</td><td>10+ adversarial prompts with pass/fail recorded per case</td><td>5+ adversarial prompts</td><td>2-3 obvious edge cases</td><td>None</td></tr>
                         <tr><td style="padding:0.5rem;">Reproducibility</td><td>Pinned versions + single-command run + trace file + readme</td><td>Pinned versions, runs</td><td>Runs but hard to reproduce</td><td>Notebook-only</td></tr>
                     </tbody>
                 </table>
                 <p><strong>Passing bar:</strong> >= 14/20 with >= 3/5 on every row.</p>
-                <p><strong>Stretch goal:</strong> add a RAG retriever as a tool (integrate with your Lesson 19 capstone), add semantic caching to avoid repeated tool calls, or deploy behind a FastAPI endpoint with rate limiting.</p>
+                <p><strong>Stretch goal:</strong> add a RAG retriever as a tool (integrate with your Lesson 19 capstone), add semantic caching to avoid repeated tool calls, or deploy behind a FastAPI endpoint with rate limiting. <strong>Production path:</strong> the same agent on a <code>checkpointer</code> (durable memory), <code>HumanInTheLoopMiddleware</code> interrupts for destructive tools, and LangGraph <code>StateGraph</code> supervision - see the production-path section in <code>capstones/agent-tools/SOLUTION.md</code>.</p>
             </div>
 
             <div class="lesson-section">
@@ -5416,7 +5403,7 @@ print(f"\\nRed-team pass rate: {pass_rate*100:.0f}%")
             </div>
         `,
 
-        concepts: ["Tool calling agent", "AgentExecutor", "Safety guardrails", "Input validation", "Output validation", "Observability", "Red-teaming", "Reproducibility"],
+        concepts: ["Tool calling agent", "create_agent", "Safety guardrails", "Input validation", "Output validation", "Observability", "Red-teaming", "Reproducibility"],
 
         quiz: {
             id: "capstone_agent_quiz",
@@ -5426,14 +5413,14 @@ print(f"\\nRed-team pass rate: {pass_rate*100:.0f}%")
             questions: [
                 {
                     id: "q1", type: "multiple-choice",
-                    question: "Why set max_iterations on AgentExecutor?",
+                    question: "Why set a model-call limit (ModelCallLimitMiddleware) on a create_agent agent?",
                     options: [
                         { text: "To prevent the agent from looping indefinitely if it can't find an answer (safety + cost control)", isCorrect: true },
                         { text: "To make the agent faster regardless of correctness", isCorrect: false },
                         { text: "It's required by LangChain", isCorrect: false },
                         { text: "To reduce the number of tools", isCorrect: false }
                     ],
-                    explanation: "Without max_iterations, a stuck agent can call the same tool repeatedly until it hits token limits or API rate limits. The iteration cap prevents runaway costs and infinite loops.",
+                    explanation: "Without a call limit, a stuck agent can call the same tool repeatedly until it hits token limits or API rate limits. In LangChain 1.x the cap is ModelCallLimitMiddleware (the pre-1.0 AgentExecutor called it max_iterations). It prevents runaway costs and infinite loops.",
                     difficulty: 2, concept: "Safety"
                 },
                 {
@@ -5450,14 +5437,14 @@ print(f"\\nRed-team pass rate: {pass_rate*100:.0f}%")
                 },
                 {
                     id: "q3", type: "multiple-choice",
-                    question: "What does return_intermediate_steps=True do on AgentExecutor?",
+                    question: "In LangChain 1.x, where do you find every tool call an agent made (for replay + audit)?",
                     options: [
-                        { text: "Returns every tool call and its result, so you can replay and audit the agent's reasoning", isCorrect: true },
-                        { text: "Makes the agent smarter", isCorrect: false },
-                        { text: "Slows down the agent for safety", isCorrect: false },
-                        { text: "Doubles the output", isCorrect: false }
+                        { text: "In result['messages'] - the full message trail includes every tool call and its ToolMessage result", isCorrect: true },
+                        { text: "They aren't recorded - tool calls are fire-and-forget", isCorrect: false },
+                        { text: "Only in the LLM provider's dashboard", isCorrect: false },
+                        { text: "Only if you enable verbose=True", isCorrect: false }
                     ],
-                    explanation: "intermediate_steps includes (AgentAction, output) pairs for each tool call, enabling replay, debugging, cost analysis, and audit trails.",
+                    explanation: "A create_agent result carries the full message list - AIMessages with tool_calls and their ToolMessages - the 1.x equivalent of pre-1.0 return_intermediate_steps. It enables replay, debugging, cost analysis, and audit trails.",
                     difficulty: 2, concept: "Observability"
                 },
                 {

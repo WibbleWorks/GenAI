@@ -82,6 +82,10 @@ jobs:
         run: node scripts/smoke-labchecks.mjs
       - name: static codeblock smoke (compiles + pyodide-safe imports)
         run: node scripts/smoke-codeblocks.mjs
+      - name: langchain/langgraph 1.x agent smoke (A1: pinned floors, no keys/network)
+        run: |
+          pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" langchain-openai langchain-chroma langchain-text-splitters "transformers>=4.44"
+          python3 scripts/smoke-langchain-agents.py
 
   smoke:
     name: Browser smoke test
