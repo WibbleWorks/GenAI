@@ -153,6 +153,26 @@
         "explanation": "Reasoning models already reason internally. A rigid chain-of-thought template can be redundant or harmful; clear goals/constraints, a matched budget, and a defined output format work better. Traces are logs, not proof.",
         "difficulty": 2,
         "concept": "Reasoning models"
+      },
+      {
+        "id": "q6",
+        "type": "ordering",
+        "question": "Order the steps of a cost-aware reasoning request (cheapest path first).",
+        "items": [
+          "Send the request to the small, non-reasoning model first",
+          "Validate the answer against the acceptance criteria",
+          "Escalate only failed or hard cases to a reasoning model with a capped reasoning_effort",
+          "Log token spend and route traces into the eval set"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Route the easy majority to a cheap model, check the result, escalate only when it fails validation with a capped reasoning budget, and feed traces/spend back into evaluation and routing.",
+        "difficulty": 2,
+        "concept": "Model routing"
       }
     ]
   },
@@ -164,6 +184,7 @@
       "generateToken"
     ]
   },
+  "lastVerified": "2026-12",
   "labChecks": [
     {
       "id": "token_budget_calc",

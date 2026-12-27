@@ -165,6 +165,7 @@
       "train"
     ]
   },
+  "lastVerified": "2026-12",
   "tracks": {
     "builder": "recommended",
     "researcher": "optional",

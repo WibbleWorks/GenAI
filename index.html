@@ -136,6 +136,14 @@
                     <h4>📋 Areas for Improvement:</h4>
                     <ul id="weakAreas"></ul>
                 </div>
+                <div class="certificate-panel" id="certificatePanel" style="display:none;">
+                    <h3>🎓 Certificate of completion</h3>
+                    <p class="certificate-blurb">Download a PNG certificate with your name, the date, your track, and the capstones you submitted. It is a personal record — not an externally verified credential.</p>
+                    <label for="certificateName">Name on certificate</label>
+                    <input type="text" id="certificateName" maxlength="80" placeholder="Your name" autocomplete="name">
+                    <button class="btn-primary" id="downloadCertificate" type="button">⬇ Download certificate (PNG)</button>
+                    <p class="certificate-status" id="certificateStatus" role="status" aria-live="polite"></p>
+                </div>
                 <button class="btn-primary" id="restartCourse">Start Over</button>
                 <button class="btn-secondary" id="continueLearning">Continue Learning</button>
             </div>
@@ -143,6 +151,9 @@
     </div>
 
     <!-- Scripts -->
+    <script src="freshness.js"></script>
+    <script src="usefulness.js"></script>
+    <script src="certificate.js"></script>
     <script src="ai-animations.js"></script>
     <script src="quiz-system.js"></script>
     <script src="course-data.js"></script>

@@ -78,27 +78,28 @@
       },
       {
         "id": "q3",
-        "type": "multiple-choice",
-        "question": "Which is the modern way to invoke a chain, replacing the deprecated chain.run(x)?",
+        "type": "mcq-code",
+        "question": "Spot the bug in this LangChain 1.x chain invocation:",
+        "code": "import os\nfrom langchain_core.output_parsers import StrOutputParser\nfrom langchain_core.prompts import PromptTemplate\nfrom langchain_openai import ChatOpenAI\n\nprompt = PromptTemplate.from_template(\"Name a company for {product}\")\nchain = prompt | ChatOpenAI(model=os.environ.get(\"MODEL_ID\", \"gpt-4o-mini\"), temperature=0.9) | StrOutputParser()\n\nresult = chain.run(\"AI tutors\")   # <-- spot the bug",
         "options": [
           {
-            "text": "chain.invoke({input: x}) - returns the full output of the chain",
+            "text": "chain.run() is legacy/removed for LCEL chains - call chain.invoke({\"product\": \"AI tutors\"}) with a dict input",
             "isCorrect": true
           },
           {
-            "text": "chain.predict(x) - this is also deprecated",
+            "text": "StrOutputParser cannot be piped after ChatOpenAI",
             "isCorrect": false
           },
           {
-            "text": "chain(x) - not a callable in LangChain",
+            "text": "PromptTemplate.from_template cannot be used with LCEL",
             "isCorrect": false
           },
           {
-            "text": "chain.apply(x) - applies schema, not invocation",
+            "text": "os.environ.get is not allowed inside a chain",
             "isCorrect": false
           }
         ],
-        "explanation": ".invoke({input: x}) is the modern invocation. .run() and .predict() are deprecated; return shape differs across chains.",
+        "explanation": "LCEL chains are invoked with .invoke({...}) using a dict of template variables. .run()/.predict() belonged to legacy chains and do not accept the LCEL input mapping.",
         "difficulty": 2,
         "concept": "LCEL"
       },
@@ -165,6 +166,7 @@
       "showProbabilities"
     ]
   },
+  "lastVerified": "2026-12",
   "tracks": {
     "builder": "required",
     "researcher": "recommended",

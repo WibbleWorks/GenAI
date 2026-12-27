@@ -1162,6 +1162,7 @@ print(f"Model Accuracy: {accuracy:.2f}")
         subtitle: "Classic Machine Learning with scikit-learn",
         level: "intermediate",
         number: 6,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "optional", leader: "recommended" },
         estimatedTime: 75,
         difficulty: 3,
@@ -1469,6 +1470,7 @@ print("LABCHECK_PASS")`,
         subtitle: "From Notebook to Production",
         level: "intermediate",
         number: 7,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "optional", leader: "required" },
         estimatedTime: 75,
         difficulty: 3,
@@ -1766,6 +1768,7 @@ EVIDENCE = "golden faithfulness 0.92 -> 0.71 starting with deploy #42; slice 're
         subtitle: "Deep Learning with TensorFlow 2.x",
         level: "advanced",
         number: 8,
+        lastVerified: "2026-12",
         tracks: { builder: "recommended", researcher: "optional", leader: "optional" },
         estimatedTime: 75,
         difficulty: 4,
@@ -1992,6 +1995,7 @@ model.fit(x_train, y_train, epochs=5,
         subtitle: "State-of-the-Art NLP with HuggingFace Transformers",
         level: "advanced",
         number: 9,
+        lastVerified: "2026-12",
         tracks: { builder: "recommended", researcher: "required", leader: "optional" },
         estimatedTime: 90,
         difficulty: 4,
@@ -2282,6 +2286,7 @@ plt.colorbar(im); plt.tight_layout(); plt.show()
         subtitle: "Turning Text, Images, and Items into Searchable Vectors",
         level: "advanced",
         number: 10,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "required", leader: "optional" },
         estimatedTime: 60,
         difficulty: 3,
@@ -2512,6 +2517,7 @@ print("LABCHECK_PASS")`,
         subtitle: "Feature Extraction, Fine-tuning, and Adaptation",
         level: "advanced",
         number: 11,
+        lastVerified: "2026-12",
         tracks: { builder: "optional", researcher: "required", leader: "optional" },
         estimatedTime: 60,
         difficulty: 3,
@@ -2750,6 +2756,7 @@ model.fit(train_ds, validation_data=val_ds, epochs=2)
         subtitle: "Designing Effective Prompts for Language Models",
         level: "expert",
         number: 12,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "recommended", leader: "required" },
         estimatedTime: 60,
         difficulty: 3,
@@ -2978,6 +2985,24 @@ print(out.content)
                     ],
                     explanation: "Prompt injection is when untrusted text (including retrieved docs) tries to override instructions. Defense: treat content as data, reinforce privileged instructions, and validate outputs against a schema.",
                     difficulty: 3, concept: "Prompt injection"
+                },
+                {
+                    id: "q6", type: "code-completion",
+                    question: "You need parseable JSON matching a schema. Complete the LangChain call that constrains the model to the Pydantic model.",
+                    code: `import os
+from langchain_openai import ChatOpenAI
+from pydantic import BaseModel
+
+class Verdict(BaseModel):
+    sentiment: str
+    confidence: float
+
+llm = ChatOpenAI(model=os.environ.get("MODEL_ID", "gpt-4o-mini"), temperature=0)
+structured = llm.with_structured_output(___)
+result = structured.invoke("Classify: 'Loved the new release!'")`,
+                    answers: ["Verdict"],
+                    explanation: "with_structured_output(Verdict) binds the Pydantic schema to the model's structured-output mode, so the response is validated against the class instead of hoping for valid free-text JSON.",
+                    difficulty: 2, concept: "Structured output"
                 }
             ]
         },
@@ -3033,6 +3058,7 @@ print("LABCHECK_PASS")`,
         subtitle: "Thinking Longer: Budgets, Cost, Routing, and Traces",
         level: "expert",
         number: 13,
+        lastVerified: "2026-12",
         tracks: { builder: "recommended", researcher: "required", leader: "recommended" },
         estimatedTime: 45,
         difficulty: 4,
@@ -3238,6 +3264,19 @@ print("reasoning budget probe ok; output_tokens=", used, "/", BUDGET_OUTPUT_TOKE
                     ],
                     explanation: "Reasoning models already reason internally. A rigid chain-of-thought template can be redundant or harmful; clear goals/constraints, a matched budget, and a defined output format work better. Traces are logs, not proof.",
                     difficulty: 2, concept: "Reasoning models"
+                },
+                {
+                    id: "q6", type: "ordering",
+                    question: "Order the steps of a cost-aware reasoning request (cheapest path first).",
+                    items: [
+                        "Send the request to the small, non-reasoning model first",
+                        "Validate the answer against the acceptance criteria",
+                        "Escalate only failed or hard cases to a reasoning model with a capped reasoning_effort",
+                        "Log token spend and route traces into the eval set"
+                    ],
+                    correctOrder: [0, 1, 2, 3],
+                    explanation: "Route the easy majority to a cheap model, check the result, escalate only when it fails validation with a capped reasoning budget, and feed traces/spend back into evaluation and routing.",
+                    difficulty: 2, concept: "Model routing"
                 }
             ]
         },
@@ -3259,6 +3298,7 @@ print("reasoning budget probe ok; output_tokens=", used, "/", BUDGET_OUTPUT_TOKE
         subtitle: "Grounding LLMs in Your Own Data",
         level: "expert",
         number: 14,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "recommended", leader: "required" },
         estimatedTime: 75,
         difficulty: 4,
@@ -3464,16 +3504,22 @@ print(answer)
                     difficulty: 2, concept: "RAG"
                 },
                 {
-                    id: "q2", type: "multiple-choice",
-                    question: "What is the purpose of the overlap in chunking?",
+                    id: "q2", type: "mcq-code",
+                    question: "Spot the bug in this chunking loop:",
+                    code: `chunk_size, overlap = 500, 50
+chunks = []
+i = 0
+while i < len(text):
+    chunks.append(text[i : i + chunk_size])
+    i += overlap   # <-- spot the bug`,
                     options: [
-                        { text: "To avoid cutting ideas in half at chunk boundaries", isCorrect: true },
-                        { text: "To reduce the total number of chunks", isCorrect: false },
-                        { text: "To make embeddings smaller", isCorrect: false },
-                        { text: "To improve cosine similarity mathematically", isCorrect: false }
+                        { text: "i advances by overlap (50) instead of chunk_size - overlap (450), so the loop emits ~10x too many near-duplicate chunks", isCorrect: true },
+                        { text: "Nothing is wrong - advancing by overlap is the standard stride", isCorrect: false },
+                        { text: "text[i : i + chunk_size] should use split() instead of slicing", isCorrect: false },
+                        { text: "overlap must always be bigger than chunk_size", isCorrect: false }
                     ],
-                    explanation: "A small overlap (50-100 tokens) guards against severing a sentence or argument at a chunk boundary, which would lose context for retrieval.",
-                    difficulty: 1, concept: "Chunking"
+                    explanation: "The stride between consecutive chunk starts must be chunk_size - overlap (450 here); otherwise each iteration moves only 50 characters and re-emits almost the same chunk. Overlap exists to avoid cutting ideas at chunk boundaries.",
+                    difficulty: 2, concept: "Chunking"
                 },
                 {
                     id: "q3", type: "multiple-choice",
@@ -3557,6 +3603,7 @@ print("LABCHECK_PASS")`,
         subtitle: "Customizing Models with LoRA & QLoRA",
         level: "expert",
         number: 15,
+        lastVerified: "2026-12",
         tracks: { builder: "recommended", researcher: "required", leader: "optional" },
         estimatedTime: 75,
         difficulty: 4,
@@ -3772,6 +3819,7 @@ trainer.save_model("./qlora-adapter")
         subtitle: "Measuring LLM Systems Responsibly",
         level: "expert",
         number: 16,
+        lastVerified: "2026-12",
         tracks: { builder: "recommended", researcher: "required", leader: "required" },
         estimatedTime: 60,
         difficulty: 4,
@@ -4009,6 +4057,17 @@ def evaluate_pair(question, a, b, criterion="helpfulness"):
                     ],
                     explanation: "Weekly catches silent regressions (e.g., from upstream provider changes). Run on every model change before cutover to prevent shipping a regression.",
                     difficulty: 1, concept: "Drift"
+                },
+                {
+                    id: "q6", type: "code-completion",
+                    question: "Complete the pairwise LLM-as-judge call so both response orders are scored (a position-bias check).",
+                    code: `# Score A vs B, then B vs A. If the verdicts disagree, treat the pair as a tie.
+first  = judge(question, answer_a, answer_b)
+second = judge(question, ___)
+verdict = first if first == second else "tie"`,
+                    answers: ["answer_b, answer_a", "answer_b,answer_a"],
+                    explanation: "LLM judges show position bias (favoring the first or second option). Running both A/B and B/A and trusting only consistent verdicts cancels most of it.",
+                    difficulty: 2, concept: "LLM-as-judge"
                 }
             ]
         },
@@ -4074,6 +4133,7 @@ print("LABCHECK_PASS")`,
         subtitle: "Building LLM Applications with LangChain",
         level: "expert",
         number: 17,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "recommended", leader: "recommended" },
         estimatedTime: 90,
         difficulty: 4,
@@ -4266,16 +4326,24 @@ print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history
                     concept: "LCEL"
                 },
                 {
-                    id: "q3",
-                    type: "multiple-choice",
-                    question: "Which is the modern way to invoke a chain, replacing the deprecated chain.run(x)?",
+                    id: "q3", type: "mcq-code",
+                    question: "Spot the bug in this LangChain 1.x chain invocation:",
+                    code: `import os
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import PromptTemplate
+from langchain_openai import ChatOpenAI
+
+prompt = PromptTemplate.from_template("Name a company for {product}")
+chain = prompt | ChatOpenAI(model=os.environ.get("MODEL_ID", "gpt-4o-mini"), temperature=0.9) | StrOutputParser()
+
+result = chain.run("AI tutors")   # <-- spot the bug`,
                     options: [
-                        { text: "chain.invoke({input: x}) - returns the full output of the chain", isCorrect: true },
-                        { text: "chain.predict(x) - this is also deprecated", isCorrect: false },
-                        { text: "chain(x) - not a callable in LangChain", isCorrect: false },
-                        { text: "chain.apply(x) - applies schema, not invocation", isCorrect: false }
+                        { text: "chain.run() is legacy/removed for LCEL chains - call chain.invoke({\"product\": \"AI tutors\"}) with a dict input", isCorrect: true },
+                        { text: "StrOutputParser cannot be piped after ChatOpenAI", isCorrect: false },
+                        { text: "PromptTemplate.from_template cannot be used with LCEL", isCorrect: false },
+                        { text: "os.environ.get is not allowed inside a chain", isCorrect: false }
                     ],
-                    explanation: ".invoke({input: x}) is the modern invocation. .run() and .predict() are deprecated; return shape differs across chains.",
+                    explanation: "LCEL chains are invoked with .invoke({...}) using a dict of template variables. .run()/.predict() belonged to legacy chains and do not accept the LCEL input mapping.",
                     difficulty: 2,
                     concept: "LCEL"
                 },
@@ -4327,6 +4395,7 @@ print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history
         subtitle: "What Is Production vs Research (and How to Tell)",
         level: "expert",
         number: 18,
+        lastVerified: "2026-12",
         tracks: { builder: "recommended", researcher: "recommended", leader: "recommended" },
         estimatedTime: 30,
         difficulty: 3,
@@ -4448,6 +4517,19 @@ print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history
                     ],
                     explanation: "Quantum lives next door as cited research material — track it, don't plan launches around it.",
                     difficulty: 1, concept: "Quantum positioning"
+                },
+                {
+                    id: "q6", type: "ordering",
+                    question: "Order the steps for rigorously evaluating a frontier claim.",
+                    items: [
+                        "Define the task and lock a held-out eval set before seeing results",
+                        "Run the baseline and the new method under matched compute and data budgets",
+                        "Report variance across seeds and a FLOPs-matched comparison",
+                        "Release code/data so an independent team can reproduce the claim"
+                    ],
+                    correctOrder: [0, 1, 2, 3],
+                    explanation: "A credible frontier claim pre-registers the eval, matches compute/data budgets, reports variance, and ships artifacts for independent reproduction; a demo that skips any step deserves skepticism.",
+                    difficulty: 2, concept: "Claim evaluation"
                 }
             ]
         },
@@ -4467,6 +4549,7 @@ print(r2["messages"][-1].content)  # -> "Bob" - the checkpointer fed the history
         subtitle: "From Simple to Autonomous Agents",
         level: "research",
         number: 19,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "required", leader: "recommended" },
         estimatedTime: 90,
         difficulty: 5,
@@ -4753,16 +4836,22 @@ print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shap
                     concept: "Multi-Agent"
                 },
                 {
-                    id: "q4",
-                    type: "multiple-choice",
-                    question: "In LangChain 1.x, what's the recommended way to build an agent?",
+                    id: "q4", type: "mcq-code",
+                    question: "Spot the bug in this pre-1.0 LangChain agent code:",
+                    code: `from langchain.agents import AgentExecutor, create_tool_calling_agent
+
+agent = AgentExecutor(
+    agent=create_tool_calling_agent(llm, tools, prompt),
+    tools=tools,
+)
+result = agent.invoke({"input": "What's the weather in Paris?"})  # <-- spot the bug`,
                     options: [
-                        { text: "create_agent(model, tools, system_prompt=...) - runs on LangGraph; middleware for limits, checkpointer for memory", isCorrect: true },
-                        { text: "create_tool_calling_agent + AgentExecutor - pre-1.0, now maintenance-only in langchain-classic", isCorrect: false },
-                        { text: "initialize_agent(tools, llm, AgentType.ZERO_SHOT_REACT_DESCRIPTION) - long deprecated", isCorrect: false },
-                        { text: "Subclass nn.Module", isCorrect: false }
+                        { text: "AgentExecutor + create_tool_calling_agent were removed from langchain.agents in 1.x - build with create_agent(model=..., tools=[...]) instead", isCorrect: true },
+                        { text: "It works as-is; you only need to add temperature=0", isCorrect: false },
+                        { text: "AgentExecutor is fine - the bug is passing tools twice", isCorrect: false },
+                        { text: "create_tool_calling_agent needs a longer system prompt", isCorrect: false }
                     ],
-                    explanation: "LangChain 1.0 (Oct 2025) made create_agent the standard: plain-function tools, middleware for limits, checkpointer for memory. The AgentExecutor path moved to langchain-classic (maintenance only); initialize_agent and load_tools are pre-0.2 and deprecated.",
+                    explanation: "LangChain 1.x replaced AgentExecutor / create_tool_calling_agent with create_agent (built on LangGraph), with middleware for limits and a checkpointer for memory. The old APIs survive only in langchain-classic for legacy code.",
                     difficulty: 2,
                     concept: "Agents"
                 },
@@ -4801,6 +4890,7 @@ print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shap
         subtitle: "Model Context Protocol — Tools, Resources, and Trust Boundaries",
         level: "research",
         number: 20,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "recommended", leader: "recommended" },
         estimatedTime: 60,
         difficulty: 4,
@@ -5076,6 +5166,36 @@ print("LABCHECK_PASS")`,
                     ],
                     explanation: "Remote servers need authentication (OAuth with audience-bound tokens and least-privilege scopes, or Enterprise-Managed Authorization); many public servers expose tools without auth, and a server can change tool definitions after approval (rug pull) - so re-approve on change.",
                     difficulty: 2, concept: "MCP auth"
+                },
+                {
+                    id: "q7", type: "code-completion",
+                    question: "Complete the official MCP Python SDK v2 call that invokes the calculator tool with the expression 10 % 3.",
+                    code: `import asyncio
+from mcp import Client, StdioServerParameters
+
+async def main():
+    params = StdioServerParameters(command="python3", args=["examples/mcp/mcp_server.py"])
+    async with Client(params) as client:
+        result = await client.call_tool(___, {"expression": "10 % 3"})
+        print(result.content[0].text)   # 1
+
+asyncio.run(main())`,
+                    answers: ["\"safe_calculate\"", "'safe_calculate'", "safe_calculate"],
+                    explanation: "call_tool takes the tool name from tools/list (\"safe_calculate\") as its first argument and the JSON-schema arguments dict as its second; the example calculator rejects code payloads and oversized powers.",
+                    difficulty: 2, concept: "MCP"
+                },
+                {
+                    id: "q8", type: "ordering",
+                    question: "Order the stateless MCP 2026-07-28 request lifecycle for a tools/call.",
+                    items: [
+                        "Client sends tools/call with per-request _meta: protocolVersion + clientCapabilities",
+                        "Server validates the protocol version and the tool's JSON-Schema arguments",
+                        "Server executes the tool within its trust boundary and returns resultType: \"complete\"",
+                        "Client validates the untrusted result before passing it to the model"
+                    ],
+                    correctOrder: [0, 1, 2, 3],
+                    explanation: "There is no initialize handshake or session id in the 2026-07-28 spec: every request carries its own _meta, the server checks version/arguments, returns a complete result, and the host treats tool output as untrusted input before the model sees it.",
+                    difficulty: 2, concept: "Trust boundaries"
                 }
             ]
         },
@@ -5099,6 +5219,7 @@ print("LABCHECK_PASS")`,
         subtitle: "Build a Production-Style RAG System End-to-End",
         level: "research",
         number: 21,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "optional", leader: "required" },
         estimatedTime: 180,
         difficulty: 5,
@@ -5398,6 +5519,7 @@ print(result)
         subtitle: "End-to-end PEFT Pipeline with Evaluation",
         level: "research",
         number: 22,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "recommended", leader: "recommended" },
         estimatedTime: 150,
         difficulty: 5,
@@ -5754,6 +5876,7 @@ print(f"Improvement: +{matches_ft - matches_base} ({(matches_ft - matches_base) 
         subtitle: "Tool Calling, Safety, and Observability",
         level: "research",
         number: 23,
+        lastVerified: "2026-12",
         tracks: { builder: "required", researcher: "optional", leader: "recommended" },
         estimatedTime: 120,
         difficulty: 5,

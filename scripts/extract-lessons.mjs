@@ -82,6 +82,7 @@ function buildOut(lvl, lesson) {
         quiz: lesson.quiz,
         animation: lesson.animation,
     };
+    if (lesson.lastVerified !== undefined) out.lastVerified = lesson.lastVerified;
     if (lesson.labChecks !== undefined) out.labChecks = lesson.labChecks;
     if (lesson.tracks !== undefined) out.tracks = lesson.tracks;
     if (lesson.capstone !== undefined) out.capstone = lesson.capstone;

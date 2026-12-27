@@ -155,6 +155,18 @@
         "explanation": "Prompt injection is when untrusted text (including retrieved docs) tries to override instructions. Defense: treat content as data, reinforce privileged instructions, and validate outputs against a schema.",
         "difficulty": 3,
         "concept": "Prompt injection"
+      },
+      {
+        "id": "q6",
+        "type": "code-completion",
+        "question": "You need parseable JSON matching a schema. Complete the LangChain call that constrains the model to the Pydantic model.",
+        "code": "import os\nfrom langchain_openai import ChatOpenAI\nfrom pydantic import BaseModel\n\nclass Verdict(BaseModel):\n    sentiment: str\n    confidence: float\n\nllm = ChatOpenAI(model=os.environ.get(\"MODEL_ID\", \"gpt-4o-mini\"), temperature=0)\nstructured = llm.with_structured_output(___)\nresult = structured.invoke(\"Classify: 'Loved the new release!'\")",
+        "answers": [
+          "Verdict"
+        ],
+        "explanation": "with_structured_output(Verdict) binds the Pydantic schema to the model's structured-output mode, so the response is validated against the class instead of hoping for valid free-text JSON.",
+        "difficulty": 2,
+        "concept": "Structured output"
       }
     ]
   },
@@ -167,6 +179,7 @@
       "showProbabilities"
     ]
   },
+  "lastVerified": "2026-12",
   "labChecks": [
     {
       "id": "json_schema_guard",

@@ -180,6 +180,40 @@
         "explanation": "Remote servers need authentication (OAuth with audience-bound tokens and least-privilege scopes, or Enterprise-Managed Authorization); many public servers expose tools without auth, and a server can change tool definitions after approval (rug pull) - so re-approve on change.",
         "difficulty": 2,
         "concept": "MCP auth"
+      },
+      {
+        "id": "q7",
+        "type": "code-completion",
+        "question": "Complete the official MCP Python SDK v2 call that invokes the calculator tool with the expression 10 % 3.",
+        "code": "import asyncio\nfrom mcp import Client, StdioServerParameters\n\nasync def main():\n    params = StdioServerParameters(command=\"python3\", args=[\"examples/mcp/mcp_server.py\"])\n    async with Client(params) as client:\n        result = await client.call_tool(___, {\"expression\": \"10 % 3\"})\n        print(result.content[0].text)   # 1\n\nasyncio.run(main())",
+        "answers": [
+          "\"safe_calculate\"",
+          "'safe_calculate'",
+          "safe_calculate"
+        ],
+        "explanation": "call_tool takes the tool name from tools/list (\"safe_calculate\") as its first argument and the JSON-schema arguments dict as its second; the example calculator rejects code payloads and oversized powers.",
+        "difficulty": 2,
+        "concept": "MCP"
+      },
+      {
+        "id": "q8",
+        "type": "ordering",
+        "question": "Order the stateless MCP 2026-07-28 request lifecycle for a tools/call.",
+        "items": [
+          "Client sends tools/call with per-request _meta: protocolVersion + clientCapabilities",
+          "Server validates the protocol version and the tool's JSON-Schema arguments",
+          "Server executes the tool within its trust boundary and returns resultType: \"complete\"",
+          "Client validates the untrusted result before passing it to the model"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "There is no initialize handshake or session id in the 2026-07-28 spec: every request carries its own _meta, the server checks version/arguments, returns a complete result, and the host treats tool output as untrusted input before the model sees it.",
+        "difficulty": 2,
+        "concept": "Trust boundaries"
       }
     ]
   },
@@ -192,6 +226,7 @@
       "nextMcpStep"
     ]
   },
+  "lastVerified": "2026-12",
   "labChecks": [
     {
       "id": "mcp_sdk_roundtrip",

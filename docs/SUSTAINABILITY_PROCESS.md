@@ -5,16 +5,23 @@ How we keep this course from drifting out of date. Points back to `CONTENT_ROADM
 **Owner (freshness, designated 2026-12-20):** Chris Edwards — repo owner (see `docs/RELEASE_NOTES.md` per-release owner line).
 The owner runs the quarterly audit and owns the codeblock-manifest pipeline.
 Unowned process = no process.
-*Upcoming (PLAN 2026-12, C1/P2):* monthly staleness bot (`scripts/check-freshness.mjs` + scheduled workflow) opens issues per stale lesson; per-lesson "verified" UI badges; CI import-smoke leg executes lesson imports against pinned versions. Owner duties shift from detecting drift to triaging the bot's issues.
+**Live since P2 (PLAN 2026-12 C1):**
+- **Weekly freshness bot** — `.github/workflows/freshness.yml` runs Mondays 09:15 UTC (+ `workflow_dispatch`), classifies every lesson from its `lastVerified` month via `scripts/check-freshness.mjs` (fresh <6 mo / stale 6–12 / critical >12 or missing), and `scripts/freshness-bot.mjs` opens or updates **one issue per critical lesson** using the `stale-code` conventions (`<!-- freshness-bot:<id> -->` dedupe). Lessons that become fresh/stale again auto-close their issue. PRs touching stale lesson JSON get **one non-blocking advisory comment** (D3 — never blocks merge; forks skip the comment job since the token is read-only).
+- **Per-lesson UI badges** — “✓ verified YYYY-MM” chip in the sidebar and lesson header (green <6 mo, amber 6–12 mo, red after 12 / unverified), rendered from the schema field by `freshness.js`.
+- **CI import-smoke leg** — `scripts/smoke-langchain-agents.py --strict-partners` executes the lesson imports against pinned floors on every PR.
+- **Owner duties:** triage the bot's issues instead of hunting for drift. `lastVerified` is required in `docs/lesson.schema.json`; bump it whenever you re-verify a lesson (block “Last verified” stamps must not postdate it).
+- **Local-only usefulness counter (C9):** each lesson has a “Was this lesson useful?” 👍/👎 widget stored in `localStorage` under `aiCourseUsefulness` (never synced to Supabase). Export progress to include a `usefulness` summary in the audit, or read it in devtools: `JSON.parse(localStorage.getItem('aiCourseUsefulness'))`.
 
 ## Quarterly content audit (Roadmap T6.1)
 
 Every quarter, take a half-day pass:
 
-- [ ] Re-run every code example against the **pinned** versions in the lesson. Run `scripts/lint-version-pinning.js` first; resolve every unpinned `pip install`.
+- [ ] Re-run every code example against the **pinned** versions in the lesson. Run `scripts/lint-version-pinning.js` first; resolve every unpinned `pip install`. Confirm the CI import-smoke leg (`scripts/smoke-langchain-agents.py --strict-partners`) and MCP smokes (`examples/mcp/client_smoke.py`, `examples/mcp/sdk_interop_smoke.py`) still pass.
 - [ ] Bump the **"Last verified"** stamp on each touched code block to the current month.
 - [ ] Spot-check 3 lessons (one per tier) for behavior changes in upstream libraries - has `langchain_openai`'s API changed? has Qiskit released a new major? (`pip index versions <pkg>` or the project's changelog.)
 - [ ] Scan lessons making claims with citations (especially quantum-ML, Roadmap T4/T6.4) for retracted or superseded papers; update or hedge.
+- [ ] Triage open `stale-code` issues from the weekly freshness bot (`node scripts/check-freshness.mjs --json` gives the current report; `node scripts/test-freshness.mjs` proves the bot against fixtures).
+- [ ] Review the local-only “was this lesson useful?” counters (export includes `usefulness`; or `localStorage.aiCourseUsefulness`).
 - [ ] Update the `meta.version` field in `course-data.js` (semver bump).
 - [ ] Write a 5-bullet "What's changed since last quarter" entry in `docs/RELEASE_NOTES.md` (create it on first audit).
 

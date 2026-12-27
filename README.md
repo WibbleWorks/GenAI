@@ -1,8 +1,8 @@
 # Generative AI & Machine Learning Course
 
-An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 23 lessons; 116 quiz questions (5 per lesson; 6 in the MCP lesson); 3 capstone projects with rubrics. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
+An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 23 lessons; 122 quiz questions (5–8 per lesson; multiple-choice, mcq-code spot-the-bug, code-completion and ordering types); 3 capstone projects with rubrics; per-lesson freshness badges and a downloadable completion certificate. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
 
-> **Status:** 23 lessons across 5 levels, 116 quiz questions (5-6 per lesson, all shuffled with review mode), 3 end-to-end capstone projects with rubrics, 14 interactive animations (incl. the MCP message-flow trace). See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
+> **Status:** 23 lessons across 5 levels, 122 quiz questions (5–8 per lesson, all shuffled with review mode, four question types), 3 end-to-end capstone projects with rubrics, 14 interactive animations (incl. the MCP message-flow trace), weekly freshness bot + UI badges, downloadable completion certificate. See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
 
 ## Course Overview
 
@@ -46,15 +46,19 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 ## Features
 
 ### Interactive Learning
-- **Adaptive Quizzes**: 5 questions per lesson, **60% pass threshold** (math is meaningful: 0/20/40/60/80/100 are all achievable), question and option order shuffled per attempt to prevent memorization (Roadmap T5.7).
+- **Adaptive Quizzes**: 5–8 questions per lesson, **60% pass threshold** (math is meaningful: 0/20/40/60/80/100 are all achievable), four question types (multiple-choice, `mcq-code` spot-the-bug, `code-completion` with a normalized blank, `ordering` with keyboard-accessible Up/Down buttons and `aria-live` announcements). Every type scores 0/1 per question; question and option order shuffled per attempt to prevent memorization (Roadmap T5.7).
 - **End-of-quiz Review mode** (Roadmap T5.8): see every question, your pick, the correct answer, and the explanation per question.
 - **Confidence Tracking**: monitors learning progress and confidence levels; mastered = confidence >= 80.
 - **Resume**: the course remembers the last lesson you viewed and reopens it on reload.
+- **Freshness badges (C1)**: every lesson shows a “✓ verified YYYY-MM” chip in the sidebar and lesson header — green under 6 months, amber 6–12 months, red after 12 (or when unverified). A weekly GitHub Actions bot opens/updates issues for critical lessons and posts non-blocking advisories on PRs that touch stale lessons.
+- **Certificate of completion (C5)**: the completion modal renders a PNG certificate (name, date, track, lesson count, average score, submitted capstones) client-side — no server or verification theater. `certificateIssuedAt` is stored in progress.
+- **“Was this lesson useful?” (C9)**: local-only thumbs up/down counter per lesson (never synced), included in progress export to feed the quarterly audit.
 
 ### Interactive Labs & Animations
 - **Interactive AI Lab**: a code editor that runs **real Python in your browser via Pyodide** (numpy, pandas, scikit-learn, scipy supported). For TensorFlow, PyTorch, Transformers, quantum SDKs, and LangChain, falls back to a clearly labeled simulated preview with an "Open in Colab" link.
 - **Animations**: 14 types — AI timeline, ML workflow, NN visualizer, classification boundary, clustering, NN trainer, transformer visualizer, LLM inference, agent simulator, **gradient descent playground** (LR/momentum/optimizer sliders), **build-a-transformer step-through**, **bias dashboard** (per-slice metrics), **2D loss-landscape contour**, and **MCP message flow** (agent ↔ client ↔ server trace). All implemented with controls.
 - **Mobile-friendly**: quiz and animations remain reachable on tablet and mobile via a slide-in nav drawer (Roadmap P15/P16 fix).
+- **Reduced motion (C9)**: `prefers-reduced-motion` turns animation loops and auto-play into single static frames (timeline jumps to the final era, auto-gradient steps once, CSS transitions disabled).
 
 ### Per-code-block actions (Roadmap T3.5)
 - Every code example in every lesson now has a **📋 Copy** button and a **☁️ Open in Colab** button. Open-in-Colab copies the code to your clipboard and opens a fresh Colab notebook - paste and run.
@@ -94,8 +98,11 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 GenAI/
 ├── index.html              # Main course interface
 ├── styles.css              # Course styling and theme
+├── freshness.js            # Shared “last verified” classifier (UI badges + bot)
+├── certificate.js          # Client-side canvas completion certificate (PNG)
+├── usefulness.js           # Local-only per-lesson usefulness counter
 ├── ai-animations.js        # 14 animation types
-├── quiz-system.js          # Adaptive quiz with shuffle + review mode
+├── quiz-system.js          # Adaptive quiz: 4 question types, shuffle + review mode
 ├── course-data.js          # Foundations lessons (1-5)
 ├── practical-examples.js   # Applied lessons (6-23) with labs, cloud guides, capstones
 ├── examples/mcp/           # Stdlib MCP stdio server + client + official-SDK interop smoke (CI)
@@ -105,9 +112,9 @@ GenAI/
 ├── README.md               # This file
 ├── docs/                   # Architecture, review, roadmap, schema, sustainability process
 ├── lessons/                # Proof-of-concept JSON lessons (one per lesson)
-├── scripts/                # CI: lint-version-pinning, validate-lessons, extract-lessons
+├── scripts/                # CI: lint-version-pinning, validate-lessons, extract-lessons, check-freshness, freshness-bot, tests
 ├── tests/                  # Browser smoke + axe-core accessibility
-└── .github/workflows/      # CI pipeline (syntax + version-pin + schema + smoke + a11y)
+└── .github/workflows/      # CI pipeline (syntax + version-pin + schema + smoke + a11y) + freshness.yml (weekly audit + PR advisory)
 ```
 
 ## Getting Started

@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 const BASE_URL = process.env.SMOKE_URL || 'http://localhost:8765/index.html';
-const KNOWN_HARMLESS = ['favicon.ico'];  // acceptable console errors
+const KNOWN_HARMLESS = ['favicon.ico', 'auth-config.json'];  // acceptable console errors (auth-config is optional)
 
 let failures = 0;
 function fail(msg) { console.error('  FAIL: ' + msg); failures++; }
@@ -27,7 +27,7 @@ function ok(msg) { console.log('  ok:  ' + msg); }
 
 // -- 1. Syntax check every source file --------------------------------------
 console.log('\n[1/4] Syntax check');
-const JS_FILES = ['ai-animations.js', 'quiz-system.js', 'course-data.js', 'practical-examples.js', 'main.js', 'loader.js'];
+const JS_FILES = ['freshness.js', 'usefulness.js', 'certificate.js', 'ai-animations.js', 'quiz-system.js', 'course-data.js', 'practical-examples.js', 'main.js', 'loader.js'];
 for (const f of JS_FILES) {
     try { execSync(`node --check ${f}`, { stdio: 'pipe' }); ok(`${f} passes node --check`); }
     catch (e) { fail(`${f}: ${e.stderr?.toString() || e.message}`); }
@@ -90,14 +90,20 @@ if (!pw) {
         const browser = await pw.chromium.launch();
         const page = await browser.newPage();
         const consoleErrors = [];
-        page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+        page.on('console', m => {
+            if (m.type() !== 'error') return;
+            const loc = (typeof m.location === 'function' ? m.location() : null) || {};
+            consoleErrors.push(loc.url ? `${m.text()} @ ${loc.url}` : m.text());
+        });
         page.on('pageerror', e => consoleErrors.push('pageerror: ' + e.message));
         await page.goto(BASE_URL, { waitUntil: 'networkidle' });
 
         const summary = await page.evaluate(async () => {
             // P5: wait for the JSON overlay (loader.js) before rendering anything.
             if (window.courseDataReady) { try { await window.courseDataReady; } catch (e) { /* inline fallback */ } }
-            const out = { lessons: 0, quizzes: 0, anims: 0, renderErrs: [], quizErrs: [], animErrs: [], pilotContentChars: 0 };
+            const out = { lessons: 0, quizzes: 0, anims: 0, renderErrs: [], quizErrs: [], animErrs: [], pilotContentChars: 0,
+                quizTypeCounts: { 'code-completion': 0, ordering: 0, 'mcq-code': 0 }, quizTypeResults: {},
+                freshnessBadges: 0, usefulnessWidgets: 0, certificate: null, reducedMotion: 'not-run' };
             // P5 pilot proof: ai_introduction ships without inline content and must
             // render from lessons/beginner/ai_introduction.json via the loader.
             const pilot = window.course.findLesson('ai_introduction');
@@ -128,6 +134,89 @@ if (!pw) {
                     window.quiz.cancelQuiz();
                 } catch (e) { out.quizErrs.push(`${id}: ${e.message}`); }
             }
+
+            // C2: count question types and exercise one of each new type end-to-end.
+            for (const lvl of Object.values(COURSE_DATA.levels)) {
+                for (const lesson of Object.values(lvl.lessons || {})) {
+                    for (const q of ((lesson.quiz && lesson.quiz.questions) || [])) {
+                        const t = q.type || 'multiple-choice';
+                        if (t in out.quizTypeCounts) out.quizTypeCounts[t]++;
+                    }
+                }
+            }
+            const typeLesson = { 'code-completion': 'prompt_engineering', 'ordering': 'reasoning_models', 'mcq-code': 'rag_vector_databases' };
+            try {
+                for (const [type, lessonId] of Object.entries(typeLesson)) {
+                    window.course.startQuiz(lessonId);
+                    const qz = window.quiz;
+                    let idx = -1;
+                    for (let i = 0; i < qz.currentQuiz.questions.length; i++) {
+                        if ((qz._origQuestion(i).type || 'multiple-choice') === type) { idx = i; break; }
+                    }
+                    if (idx < 0) { out.quizTypeResults[type] = 'not-found'; qz.cancelQuiz(); continue; }
+                    qz.currentQuestionIndex = idx;
+                    qz.displayQuestion();
+                    const box = document.getElementById('quizOptions');
+                    if (type === 'code-completion') {
+                        const input = box.querySelector('#quizBlankInput');
+                        const check = box.querySelector('#quizCheckBtn');
+                        if (!input || !check) { out.quizTypeResults[type] = 'missing-input'; qz.cancelQuiz(); continue; }
+                        input.value = qz._origQuestion(idx).answers[0];
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        check.click();
+                        const fb = box.querySelector('.quiz-feedback');
+                        out.quizTypeResults[type] = (fb && fb.textContent.includes('Correct')) ? 'graded-correct' : 'unexpected:' + (fb ? fb.textContent : 'none');
+                    } else if (type === 'ordering') {
+                        const moves = Array.from(box.querySelectorAll('.ordering-move')).filter(b => !b.disabled);
+                        if (!moves.length) { out.quizTypeResults[type] = 'missing-moves'; qz.cancelQuiz(); continue; }
+                        moves[0].click(); // exercise the Up/Down UI + aria-live path
+                        qz.orderingPicks[idx] = qz._origQuestion(idx).correctOrder.slice();
+                        qz.addOptionHandlers();
+                        const check = document.getElementById('quizCheckBtn');
+                        if (!check) { out.quizTypeResults[type] = 'missing-check'; qz.cancelQuiz(); continue; }
+                        check.click();
+                        const fb = box.querySelector('.quiz-feedback');
+                        out.quizTypeResults[type] = (fb && fb.textContent.includes('Correct')) ? 'graded-correct' : 'unexpected:' + (fb ? fb.textContent : 'none');
+                    } else {
+                        const code = document.getElementById('quizQuestion').querySelector('.quiz-code');
+                        const opts = box.querySelectorAll('.quiz-option');
+                        if (!code || opts.length !== 4) { out.quizTypeResults[type] = 'missing-code-or-options'; qz.cancelQuiz(); continue; }
+                        opts[0].click();
+                        out.quizTypeResults[type] = 'rendered-clicked';
+                    }
+                    qz.cancelQuiz();
+                }
+            } catch (e) { out.quizErrs.push('quiz-types: ' + e.message); }
+
+            // C1 + C9: badges in sidebar + lesson header, usefulness widget in lesson
+            out.freshnessBadges = document.querySelectorAll('.freshness-badge').length;
+            out.usefulnessWidgets = document.querySelectorAll('.usefulness').length;
+
+            // C5: certificate model + canvas render produce a PNG
+            try {
+                const model = window.Certificate.buildModel({
+                    name: 'Smoke Test', date: new Date(Date.UTC(2026, 11, 27)), track: 'builder',
+                    lessonsCompleted: 23, totalLessons: 23, avgScore: 80, capstones: [], portfolioComplete: false,
+                });
+                const canvas = window.Certificate.createCanvas(model);
+                const url = canvas.toDataURL('image/png');
+                out.certificate = { w: canvas.width, h: canvas.height, pngBytes: url.length };
+            } catch (e) { out.renderErrs.push('certificate: ' + e.message); }
+
+            // C9: reduced-motion path runs statically without errors
+            try {
+                const anims = window.animations;
+                const orig = anims._prefersReducedMotion;
+                anims._prefersReducedMotion = () => true;
+                anims.startAnimation('ai-timeline'); anims.playTimeline();
+                anims.startAnimation('gradient-descent'); anims.toggleAutoGd();
+                anims.startAnimation('loss-landscape'); anims.toggleAutoLl();
+                anims.startAnimation('nn-trainer'); anims.trainNN();
+                anims.stopAnimation();
+                anims._prefersReducedMotion = orig;
+                out.reducedMotion = 'ok';
+            } catch (e) { out.animErrs.push('reduced-motion: ' + e.message); }
+
             return out;
         });
 
@@ -143,6 +232,27 @@ if (!pw) {
         } else {
             ok(`Browser smoke clean: ${summary.lessons} lessons, ${summary.quizzes} quizzes, ${summary.anims} anims`);
         }
+        // C2 checks
+        for (const type of ['code-completion', 'ordering', 'mcq-code']) {
+            if (summary.quizTypeCounts[type] < 1) fail(`No ${type} questions in production data`);
+            else ok(`${type}: ${summary.quizTypeCounts[type]} question(s) in production`);
+        }
+        if (summary.quizTypeResults['code-completion'] !== 'graded-correct') fail(`code-completion end-to-end: ${summary.quizTypeResults['code-completion']}`);
+        else ok('code-completion end-to-end: filled blank graded correct');
+        if (summary.quizTypeResults['ordering'] !== 'graded-correct') fail(`ordering end-to-end: ${summary.quizTypeResults['ordering']}`);
+        else ok('ordering end-to-end: moved item + correct order graded');
+        if (summary.quizTypeResults['mcq-code'] !== 'rendered-clicked') fail(`mcq-code render: ${summary.quizTypeResults['mcq-code']}`);
+        else ok('mcq-code renders code block + 4 options');
+        // C1/C5/C9 checks
+        if (summary.freshnessBadges < summary.lessons) fail(`freshness badges: ${summary.freshnessBadges} < ${summary.lessons} lessons`);
+        else ok(`freshness badges rendered: ${summary.freshnessBadges} (sidebar + header)`);
+        if (summary.usefulnessWidgets < 1) fail('usefulness widget missing');
+        else ok('usefulness widget rendered in lesson');
+        if (!summary.certificate || summary.certificate.w !== 1200 || summary.certificate.h !== 800 || summary.certificate.pngBytes < 1000) {
+            fail(`certificate render: ${JSON.stringify(summary.certificate)}`);
+        } else ok(`certificate PNG rendered (${summary.certificate.pngBytes} data-url chars)`);
+        if (summary.reducedMotion !== 'ok') fail(`reduced-motion path: ${summary.reducedMotion}`);
+        else ok('reduced-motion static path ran without errors');
     } catch (e) {
         fail('Browser smoke could not run: ' + e.message);
     }

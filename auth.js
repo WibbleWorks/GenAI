@@ -313,5 +313,11 @@
   window.authSync = {
     syncToServer: syncProgressToServer,
     isEnabled: () => authEnabled && !!currentUser,
+    // C5: profile display name (or email) to prefill the certificate name field.
+    getUserName: () => {
+      if (!currentUser) return '';
+      const meta = currentUser.user_metadata || {};
+      return meta.full_name || meta.name || currentUser.email || '';
+    },
   };
 })();

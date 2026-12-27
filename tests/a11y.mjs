@@ -96,6 +96,42 @@ await page.evaluate(() => {
 await page.waitForTimeout(200);
 await audit('quiz in progress');
 
+// 3a. C2 quiz types: code-completion + ordering surfaces
+await page.evaluate(() => {
+    document.getElementById('placementOverlay')?.remove();
+    window.course.showLesson('prompt_engineering');
+    window.course.startQuiz('prompt_engineering');
+    const q = window.quiz;
+    for (let i = 0; i < q.currentQuiz.questions.length; i++) {
+        if ((q._origQuestion(i).type || '') === 'code-completion') { q.currentQuestionIndex = i; q.displayQuestion(); break; }
+    }
+});
+await page.waitForTimeout(200);
+await audit('quiz: code-completion question');
+
+await page.evaluate(() => {
+    document.getElementById('placementOverlay')?.remove();
+    window.course.showLesson('reasoning_models');
+    window.course.startQuiz('reasoning_models');
+    const q = window.quiz;
+    for (let i = 0; i < q.currentQuiz.questions.length; i++) {
+        if ((q._origQuestion(i).type || '') === 'ordering') { q.currentQuestionIndex = i; q.displayQuestion(); break; }
+    }
+});
+await page.waitForTimeout(200);
+await audit('quiz: ordering question');
+
+// 3b. C5 completion modal + certificate panel
+await page.evaluate(() => {
+    document.getElementById('placementOverlay')?.remove();
+    window.course.completeCourse();
+    const name = document.getElementById('certificateName');
+    if (name && !name.value) name.value = 'A11y Tester';
+});
+await page.waitForTimeout(200);
+await audit('completion modal + certificate panel');
+await page.evaluate(() => document.getElementById('completionModal')?.classList.remove('show'));
+
 // 4. Mobile viewport (<=900px triggers the drawer nav)
 await page.setViewportSize({ width: 375, height: 700 });
 await page.evaluate(() => {

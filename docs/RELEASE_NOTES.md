@@ -1,5 +1,62 @@
 # Release Notes
 
+## 2026-12-27 — P2 experience & durability (plan 2026-12: C1, C2, C5, C9)
+
+Owner: Chris Edwards (freshness owner).
+
+- **C1 freshness engineering:** `lastVerified` (YYYY-MM) added to
+  `docs/lesson.schema.json` and now **required**; backfilled on all 23 lessons
+  + quantum lesson (2026-12). `freshness.js` shared classifier (fresh <6 mo /
+  stale 6–12 / critical >12 or missing). `scripts/check-freshness.mjs` builds
+  the report (also flags content block stamps postdating the field);
+  `scripts/freshness-bot.mjs` opens/updates one issue per critical lesson
+  (marker-deduped, `stale-code` + `content` labels, auto-closes resolved
+  ones) and posts one non-blocking advisory comment on PRs touching stale
+  lessons. New `.github/workflows/freshness.yml` (Mondays 09:15 UTC +
+  `workflow_dispatch` + PR advisory). UI “✓ verified YYYY-MM” chips in the
+  sidebar and lesson header (green / amber / red). Deterministic fixture tests
+  in `scripts/test-freshness.mjs` (aged lesson opens an issue; re-run updates;
+  resolved closes; stale PR gets exactly one advisory).
+- **C2 quiz types:** `code-completion` (`code` with `___` blank + accepted
+  `answers[]`, trim/case-fold/whitespace-normalized match) and `ordering`
+  (4 items + `correctOrder` permutation of original indices, shuffled for
+  display, keyboard-accessible Up/Down buttons + persistent `aria-live`
+  announcements, all-or-nothing). `mcq-code` now shows a code snippet and is
+  in production: spot-the-bug conversions in RAG (chunk stride), LangChain
+  (LCEL `chain.run`), Agents (`AgentExecutor` in 1.x). New
+  code-completion/ordering questions in Prompt Engineering (12), Reasoning
+  Models (13), LLM Evaluation (16), Frontier Map (18) and MCP (20: SDK v2
+  `call_tool` completion + stateless request lifecycle ordering). Every type
+  scores 0/1 → 0/20/40/60/80/100 remain achievable (122 quiz questions total;
+  score-math + mapping tests in `scripts/test-quiz-types.mjs`). Browser smoke
+  exercises one question of each new type end-to-end; a11y audit now covers
+  code-completion + ordering states.
+- **C5 certificate of completion:** completion modal gets a certificate panel
+  (name prefilled from the auth profile when signed in, else typed). Canvas
+  PNG (`certificate.js`, 1200×800) with recipient, date, track, lesson count,
+  average score, submitted capstones and Portfolio-Complete when 3/3.
+  `certificateIssuedAt` / `certificateName` stored in progress (additive; syncs
+  with the existing Supabase JSON blob) and included in export/import.
+  No verification theater — phrased as a personal record. Unit tests in
+  `scripts/test-p2-ui.mjs` (model + stubbed-canvas draw calls).
+- **C9 polish:** `prefers-reduced-motion` handling in `ai-animations.js`
+  (timeline jumps to the final era, training/auto-gradient/auto-landscape
+  loops render a single static frame, rAF loop disabled) + CSS media query
+  disabling transitions/animations. Per-lesson local-only “Was this lesson
+  useful?” 👍/👎 counter (`usefulness.js`, `localStorage.aiCourseUsefulness`,
+  never synced; summary added to progress export for the audit).
+- **Version/docs:** `meta.version` 2.4.0 → 2.5.0 (export version 2.5.0);
+  README counts/features/file structure, `CONTENT_MODEL.md` quiz types +
+  `lastVerified`, `SUSTAINABILITY_PROCESS.md` bot/badge/usefulness process.
+  New CI steps in `manifest-check`: `test-freshness.mjs`, `test-quiz-types.mjs`,
+  `test-p2-ui.mjs`; syntax job covers the three new browser JS files.
+- **A11y fixes surfaced by the expanded audit:** completion-modal stat numbers
+  and weak-areas heading/empty-state now meet AA contrast; redundant
+  `aria-label`s on text animation buttons were removed so the visible label is
+  the accessible name (fixes `label-content-name-mismatch`); smoke test now
+  matches known-harmless network 404s (`auth-config.json`) by console location.
+- Acceptance: 3-model LLM council review (verdicts in PR body).
+
 ## 2026-12-27 — P1 flagship content (plan 2026-12: B1, B2, A4–A9)
 
 Owner: Chris Edwards (freshness owner).
