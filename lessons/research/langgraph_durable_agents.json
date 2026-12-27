@@ -164,8 +164,7 @@
         "question": "Complete the line that attaches a checkpointer so interrupt() can pause and resume.",
         "code": "from langgraph.checkpoint.memory import InMemorySaver\n\ngraph = builder.compile(checkpointer=___)",
         "answers": [
-          "InMemorySaver()",
-          "MemorySaver()"
+          "InMemorySaver()"
         ],
         "explanation": "compile() takes the checkpointer instance (InMemorySaver() for dev; PostgresSaver/SqliteSaver in production). Without a checkpointer, interrupts cannot persist or resume.",
         "difficulty": 1,

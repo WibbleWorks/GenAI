@@ -47,10 +47,13 @@ else fail('page is not controlled by the service worker');
 
 // 3. Warm Pyodide online (fetches runtime + numpy/pandas/sklearn/scipy -> SW cache).
 let warm;
-const withTimeout = (p, ms, label) => Promise.race([
-    p,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms)),
-]);
+const withTimeout = (p, ms, label) => {
+    let timer;
+    return Promise.race([
+        p,
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms); }),
+    ]).finally(() => clearTimeout(timer));
+};
 try {
     warm = await withTimeout(page.evaluate(async () => {
         const code = 'import numpy as np\nimport sklearn\nprint("WARM_" + str(int(np.prod([6, 7]))))';

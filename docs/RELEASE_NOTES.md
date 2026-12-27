@@ -71,9 +71,11 @@ Owner: Chris Edwards (freshness owner).
   from Lessons 14/19/20; `frontier_map` stale "Lessons 16, 21-23" → "16, 23-25";
   review sidebar refreshes after Supabase restore and after review completion
   (incl. the lesson-level button); red-team report rows include the attack
-  label; B3 q6 accepts `MemorySaver()` too, B4 q6 accepts `0`/`0.0`; README,
-  SUSTAINABILITY (13 JS files incl. `auth.js`, 7 jobs), CONTENT_MODEL
-  (`redteam-flow`) counts/lists corrected.
+  label; README, SUSTAINABILITY (13 JS files incl. `auth.js`, 7 jobs),
+  CONTENT_MODEL (`redteam-flow`) counts/lists corrected. Round-2 polish:
+  offline-test timers cleared on success; SW navigation cache only overwrites
+  `index.html` for `/` or `/index.html`; code-completion answers kept strict
+  (`InMemorySaver()` only; `max_gap_rate` only).
 - Acceptance: 3-model LLM council review (verdicts in PR body).
 - _Note: entries below (P0–P2) refer to the pre-P3 numbering, where the three
   capstones were Lessons 21–23; they are now Lessons 23–25._

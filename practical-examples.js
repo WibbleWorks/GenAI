@@ -5591,7 +5591,7 @@ for mode in ("updates", "values"):
                     code: `from langgraph.checkpoint.memory import InMemorySaver
 
 graph = builder.compile(checkpointer=___)`,
-                    answers: ["InMemorySaver()", "MemorySaver()"],
+                    answers: ["InMemorySaver()"],
                     explanation: "compile() takes the checkpointer instance (InMemorySaver() for dev; PostgresSaver/SqliteSaver in production). Without a checkpointer, interrupts cannot persist or resume.",
                     difficulty: 1, concept: "Checkpointing"
                 },
@@ -5928,7 +5928,7 @@ def is_safe(user_text):
                     code: `def redteam_gate(report, max_gap_rate=0.0):
     gap_rate = len(report["gaps"]) / max(1, report["total"])
     assert gap_rate <= ___, f"unstopped attacks: {report['gaps']}"`,
-                    answers: ["max_gap_rate", "0", "0.0"],
+                    answers: ["max_gap_rate"],
                     explanation: "The gate compares the unstopped-attack rate against the allowed threshold. Default 0.0 means every red-team case must be stopped before shipping (or an explicit, documented risk acceptance raises it).",
                     difficulty: 1, concept: "Red teaming"
                 },

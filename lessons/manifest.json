@@ -146,14 +146,14 @@
       "level": "research",
       "number": 21,
       "path": "lessons/research/langgraph_durable_agents.json",
-      "hash": "aaa097ccc5be075b"
+      "hash": "103b1c8d0efd4649"
     },
     {
       "id": "ai_security_redteam",
       "level": "research",
       "number": 22,
       "path": "lessons/research/ai_security_redteam.json",
-      "hash": "1e292f8c51d9d5fc"
+      "hash": "573585fbc72e9ffb"
     },
     {
       "id": "capstone_rag_chatbot",

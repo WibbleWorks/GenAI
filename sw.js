@@ -104,7 +104,8 @@ self.addEventListener('fetch', event => {
     if (req.mode === 'navigate') {
         event.respondWith(
             fetch(req).then(async resp => {
-                if (resp && resp.ok) {
+                // Only index.html (or the directory root) may replace the cached app shell.
+                if (resp && resp.ok && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'))) {
                     const cache = await caches.open(CACHE_VERSION);
                     await cache.put('index.html', resp.clone());
                 }

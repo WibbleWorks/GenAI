@@ -165,9 +165,7 @@
         "question": "Complete the red-team release gate so the build fails when any attack was not stopped.",
         "code": "def redteam_gate(report, max_gap_rate=0.0):\n    gap_rate = len(report[\"gaps\"]) / max(1, report[\"total\"])\n    assert gap_rate <= ___, f\"unstopped attacks: {report['gaps']}\"",
         "answers": [
-          "max_gap_rate",
-          "0",
-          "0.0"
+          "max_gap_rate"
         ],
         "explanation": "The gate compares the unstopped-attack rate against the allowed threshold. Default 0.0 means every red-team case must be stopped before shipping (or an explicit, documented risk acceptance raises it).",
         "difficulty": 1,
