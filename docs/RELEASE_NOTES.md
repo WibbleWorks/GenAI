@@ -1,5 +1,47 @@
 # Release Notes
 
+## 2026-12-27 — P1 flagship content (plan 2026-12: B1, B2, A4–A9)
+
+Owner: Chris Edwards (freshness owner).
+
+- **B1 — MCP lesson (Lesson 20 "MCP: Connecting Agents to the Real World"):**
+  host/client/server architecture, JSON-RPC 2.0, tools/resources/prompts,
+  stdio vs Streamable HTTP, the 2026-07-28 stateless core, auth (OAuth +
+  Enterprise-Managed Authorization), MCP-specific attacks and controls, and
+  frontier extensions/A2A. New `mcp-flow` animation. Stdlib MCP server +
+  client smoke in `examples/mcp/` (runs in CI); official Python SDK v2
+  (`MCPServer`) + `langchain-mcp-adapters` notes; CI import-smoke probes
+  for the MCP SDK.
+- **B2 — Reasoning Models lesson (Lesson 13 "Reasoning Models & Test-Time
+  Compute"):** test-time compute scaling (Snell et al. 2024), 5-20x token
+  cost + budgets, routing, prompting reasoning models, reasoning traces as
+  an audit surface, open-weight reasoning. New token-budget pyodide
+  labCheck + Colab reasoning-budget probe.
+- **Renumbering (D1):** 21 → 23 lessons, inserted at #13 (Reasoning Models,
+  expert) and #20 (MCP, research level after Building AI Agents — plan said
+  expert level; filed in research so sidebar/flat numbering stays
+  monotonic). All lesson numbers and in-content cross-references updated
+  (including pre-existing off-by-one cross-references); README learning
+  path updated.
+- **A4 model references:** provider-agnostic `MODEL_ID` / `LANGCHAIN_MODEL`
+  in code examples; fine-tuning lesson + capstone 22 use `Qwen/Qwen3-1.7B`
+  (Apache 2.0; fits Colab T4 with 4-bit QLoRA) instead of opt-1.3b /
+  Llama-3-8B; `gpt2` stays as a stable tokenizer toy; routing guidance
+  added.
+- **A5 quarterly audit:** all `Last verified` stamps bumped to 2026-12;
+  `meta.version` 2.3.0 → 2.4.0.
+- **A6 Frontier Map:** rows for MCP, durable/LangGraph agents, reasoning
+  models, open-weight routing, A2A; "routing is the 2026 default" passage.
+- **A7 timeline:** `ai_introduction` (JSON-only pilot) timeline split into
+  2023-24 / 2025 / 2026 milestones; `ai-timeline` animation data updated.
+- **A8 LLM evaluation:** 2026 tooling landscape (Ragas, LangSmith,
+  Braintrust, Arize Phoenix, DeepEval, promptfoo), judge calibration against
+  human labels, agentic trajectory evals, evals as CI gates.
+- **A9 RAG refresh:** hybrid + reranker as the production default, agentic
+  retrieval, long-context vs RAG tradeoffs, OWASP LLM09:2026 pointer.
+- Acceptance: 3-model LLM council review (verdicts in PR bodies); plan
+  deviations in `docs/IMPLEMENTATION_PLAN_2026-12.md` execution notes.
+
 ## 2026-12-27 — P0 trust restoration (plan 2026-12: A1, A2, A3, A10)
 
 Owner: Chris Edwards (freshness owner).

@@ -210,6 +210,13 @@ def main():
 
     check("transformers importable", transformers_version, hard=False)
 
+    # MCP SDK v2 (Lesson 20): MCPServer (renamed from FastMCP in v2) + client session
+    check("mcp.server.mcpserver.MCPServer importable (MCP SDK v2)",
+          lambda: __import__("mcp.server.mcpserver", fromlist=["MCPServer"]).MCPServer, hard=False)
+    check("mcp ClientSession + stdio_client importable",
+          lambda: (__import__("mcp", fromlist=["ClientSession"]).ClientSession,
+                   __import__("mcp.client.stdio", fromlist=["stdio_client"]).stdio_client), hard=False)
+
     print()
     if STRICT and NOTES:
         print(f"STRICT: {len(NOTES)} partner probe(s) failed: {', '.join(NOTES)}")

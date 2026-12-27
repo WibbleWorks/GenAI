@@ -1,7 +1,7 @@
 # Implementation Plan — 2026-12: Currency Refresh, New Modules, Experience Upgrades
 
 **Date:** 2026-12-20
-**Status:** **Approved 2026-12-20** — all six decisions (D1–D6) locked at their recommended options. **P0 implementation complete 2026-12-27** (PR1 A3/A10, PR2 A1, PR3 A2 — pending merge); next: P1.
+**Status:** **Approved 2026-12-20** — all six decisions (D1–D6) locked at their recommended options. **P0 shipped 2026-12-27** (PRs #8, #10, #11, #12 merged). **P1 implementation complete 2026-12-27** (pending merge); next: P2.
 **Source:** `docs/COURSE_ANALYSIS_2026-12.md` (the analysis this plan implements; item IDs A1–A10, B1–B9, C1–C9 are used throughout for traceability).
 **References:** `CONTENT_MODEL.md`, `lesson.schema.json`, `SUSTAINABILITY_PROCESS.md`, `IMPLEMENTATION_PLAN.md` (2026-09 plan, shipped as P0–P5 per `RELEASE_NOTES.md`).
 
@@ -121,6 +121,8 @@ Ids stable; numbers re-sequence at insert points; manifest regenerated; README t
 | `capstone_mcp_agent` | research | after `capstone_agent` | P4 | 180 min |
 
 Context engineering (B5): **expand `prompt_engineering`** with new sections (no new lesson) unless the result exceeds ~45 min, in which case split out `context_engineering` after `reasoning_models`. Decide at write time.
+
+> **Execution note — P1 (2026-12-27):** (a) `mcp_tool_integration` is filed in the **research** level (right after `practical_agents`) instead of the plan's "expert" label — sidebar/flat order iterates levels then insertion order, so filing #20 under expert would place it before #19 and break monotonic numbering; (b) A4 model choice: `Qwen/Qwen3-1.7B` (Apache 2.0, verified on Hugging Face; fits a Colab T4 with 4-bit QLoRA) replaces opt-1.3b / Llama-3-8B in the fine-tuning lesson + capstone 22; (c) the MCP Python SDK is v2 (`MCPServer`, formerly FastMCP) and `langchain-mcp-adapters` 0.3.x requires `mcp<2` — the lesson pins that combination; (d) the stdlib MCP server + client live in `examples/mcp/` with a CI smoke step, and the CI codeblocks job now installs `mcp>=2,<3` with strict probes; (e) numbers 1-23 and all in-lesson cross references were updated, including fixing pre-existing off-by-one cross-references.
 
 ### New-lesson pipeline (every module, non-negotiable)
 

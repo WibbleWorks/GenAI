@@ -1,12 +1,12 @@
 # Generative AI & Machine Learning Course
 
-An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 21 lessons; 105 quiz questions (5 per lesson); 3 capstone projects with rubrics. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
+An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 23 lessons; 115 quiz questions (5 per lesson); 3 capstone projects with rubrics. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
 
-> **Status:** 21 lessons across 5 levels, 105 quiz questions (5 per lesson, all shuffled with review mode), 3 end-to-end capstone projects with rubrics, 13 interactive animations. See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
+> **Status:** 23 lessons across 5 levels, 115 quiz questions (5 per lesson, all shuffled with review mode), 3 end-to-end capstone projects with rubrics, 14 interactive animations (incl. the MCP message-flow trace). See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
 
 ## Course Overview
 
-The course is organized as a 5-level ladder. Each lesson has written content, an interactive animation/visualizer, and a knowledge-check quiz. Lessons are sequentially numbered 1-21.
+The course is organized as a 5-level ladder. Each lesson has written content, an interactive animation/visualizer, and a knowledge-check quiz. Lessons are sequentially numbered 1-23.
 
 ### Learning Path
 
@@ -29,17 +29,19 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 **Level 4: LLM Systems & Applications** (Expert)
 12. Prompt Engineering
-13. RAG & Vector Databases
-14. Fine-tuning & PEFT (LoRA / QLoRA)
-15. LLM Evaluation
-16. Hands-on LangChain (LCEL, agents, memory)
-17. Frontier Topics Map (production vs research; quantum lives in `quantum-course/`)
+13. Reasoning Models & Test-Time Compute
+14. RAG & Vector Databases
+15. Fine-tuning & PEFT (LoRA / QLoRA)
+16. LLM Evaluation
+17. Hands-on LangChain (LCEL, agents, memory)
+18. Frontier Topics Map (production vs research; quantum lives in `quantum-course/`)
 
 **Level 5: Research Topics**
-18. Building AI Agents
-19. Capstone: Mini RAG Chatbot (with rubric)
-20. Capstone: Fine-tune a Small Model (with rubric)
-21. Capstone: Build an Agent with Tools (with rubric)
+19. Building AI Agents
+20. MCP: Connecting Agents to the Real World
+21. Capstone: Mini RAG Chatbot (with rubric)
+22. Capstone: Fine-tune a Small Model (with rubric)
+23. Capstone: Build an Agent with Tools (with rubric)
 
 ## Features
 
@@ -51,7 +53,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Interactive Labs & Animations
 - **Interactive AI Lab**: a code editor that runs **real Python in your browser via Pyodide** (numpy, pandas, scikit-learn, scipy supported). For TensorFlow, PyTorch, Transformers, quantum SDKs, and LangChain, falls back to a clearly labeled simulated preview with an "Open in Colab" link.
-- **Animations**: 13 types — AI timeline, ML workflow, NN visualizer, classification boundary, clustering, NN trainer, transformer visualizer, LLM inference, agent simulator, **gradient descent playground** (LR/momentum/optimizer sliders), **build-a-transformer step-through**, **bias dashboard** (per-slice metrics), and **2D loss-landscape contour**. All implemented with controls.
+- **Animations**: 14 types — AI timeline, ML workflow, NN visualizer, classification boundary, clustering, NN trainer, transformer visualizer, LLM inference, agent simulator, **gradient descent playground** (LR/momentum/optimizer sliders), **build-a-transformer step-through**, **bias dashboard** (per-slice metrics), **2D loss-landscape contour**, and **MCP message flow** (agent ↔ client ↔ server trace). All implemented with controls.
 - **Mobile-friendly**: quiz and animations remain reachable on tablet and mobile via a slide-in nav drawer (Roadmap P15/P16 fix).
 
 ### Per-code-block actions (Roadmap T3.5)
@@ -59,7 +61,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Practical Examples
 - **Version-pinned code samples**: every `pip install` is enforced by `scripts/lint-version-pinning.js`; each block has a "Last verified: YYYY-MM" stamp.
-- **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
+- **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), MCP Python SDK v2 (`MCPServer`; `langchain-mcp-adapters` 0.3.x with `mcp<2`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
 - **Cloud guides surfaced**: Colab, SageMaker, Vertex AI, Azure ML, IBM Quantum, Amazon Braket, Google Quantum, Azure Quantum (was dead code in Phase 1; rendered into lessons in Phase 8).
 
 ## Supported Libraries & Frameworks
@@ -70,6 +72,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 - **PyTorch** - Meta's deep learning framework
 - **HuggingFace Transformers** >= 4.44 - NLP and multimodal models
 - **LangChain** >= 1.0 - LLM application framework (LCEL, `create_agent`)
+- **MCP** - Model Context Protocol Python SDK v2 (`MCPServer`) + `langchain-mcp-adapters`; stdlib server/client example in `examples/mcp/`
 
 ### Quantum Computing
 - **Qiskit** >= 1.1 - IBM's quantum framework with ML extensions
@@ -91,10 +94,11 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 GenAI/
 ├── index.html              # Main course interface
 ├── styles.css              # Course styling and theme
-├── ai-animations.js        # 13 animation types
+├── ai-animations.js        # 14 animation types
 ├── quiz-system.js          # Adaptive quiz with shuffle + review mode
 ├── course-data.js          # Foundations lessons (1-5)
-├── practical-examples.js   # Applied lessons (6-21) with labs, cloud guides, capstones
+├── practical-examples.js   # Applied lessons (6-23) with labs, cloud guides, capstones
+├── examples/mcp/           # Stdlib MCP stdio server + client smoke (runs in CI)
 ├── main.js                 # Course controller, resume, placement test, learning paths, progress export/import
 ├── auth.js                 # Social login (Google/GitHub/email) + server-side progress sync via Supabase
 ├── auth-config.example.json # Template for Supabase config (copy to auth-config.json, gitignored)
@@ -136,9 +140,9 @@ The course ships with three end-to-end capstone projects, each with scaffolded c
 
 | Lesson | Title | Vertical |
 |--------|-------|----------|
-| 19 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
-| 20 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
-| 21 | **Build an Agent with Tools** | Define tools → create_agent + middleware → defense-in-depth safety → observability traces → red-team adversarial set (19 cases) |
+| 21 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
+| 22 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
+| 23 | **Build an Agent with Tools** | Define tools → create_agent + middleware → defense-in-depth safety → observability traces → red-team adversarial set (19 cases) |
 
 Every capstone has a 5-row×4-level rubric (14/20 to pass) and a 5-question quiz.
 

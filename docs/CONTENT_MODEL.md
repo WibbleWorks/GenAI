@@ -85,6 +85,7 @@ These are matched in `ai-animations.js` `drawFrame()`. Teaching a new type requi
 - `transformer-visualizer`
 - `llm-inference`
 - `agent-simulator`
+- `mcp-flow` (agent <-> MCP client <-> server message trace; added 2026-12)
 
 If you reference an animation `type` outside this list, the renderer falls back to a "coming soon" panel rather than throwing (fixing Review P1).
 

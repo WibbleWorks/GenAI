@@ -17,7 +17,7 @@ import os
 import sys
 
 QLORA_CONFIG = {
-    "base_model": "facebook/opt-1.3b",
+    "base_model": "Qwen/Qwen3-1.7B",
     "lora_r": 8,
     "lora_alpha": 16,
     "lora_dropout": 0.05,
@@ -90,9 +90,9 @@ from trl import SFTTrainer, SFTConfig
 
 bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                          bnb_4bit_compute_dtype="bfloat16")
-model = AutoModelForCausalLM.from_pretrained("facebook/opt-1.3b",
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-1.7B",
     quantization_config=bnb, device_map="auto")
-tok = AutoTokenizer.from_pretrained("facebook/opt-1.3b")
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-1.7B")
 tok.pad_token = tok.eos_token
 model = get_peft_model(model, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
     target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))

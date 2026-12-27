@@ -5,7 +5,7 @@ const COURSE_DATA = {
     meta: {
         title: "Generative AI & Machine Learning Course",
         description: "AI/ML course from foundations to applied LLM systems and research topics",
-        version: "2.3.0",
+        version: "2.4.0",
         totalLessons: 0,
         levels: ["beginner", "intermediate", "advanced", "expert", "research"]
     },
@@ -319,7 +319,7 @@ const COURSE_DATA = {
                                 <li><strong>Adam:</strong> momentum + per-parameter adaptive scaling. The default first-choice optimizer for most modern deep learning. <code>beta1=0.9, beta2=0.999, lr=1e-3</code> is a good starting point.</li>
                                 <li><strong>AdamW:</strong> Adam with <em>decoupled weight decay</em> (not the same as L2 reg via Adam!). Default for transformer fine-tuning; better generalization than Adam in practice.</li>
                             </ul>
-                            <p><strong>Rule of thumb:</strong> Adam (or AdamW) at lr=1e-3 first. If training is unstable or noisy, dial lr down to 3e-4 or 5e-4. For LLM fine-tuning use 1e-5 to 2e-4 (much lower, see Lesson 14 Fine-tuning &amp; PEFT).</p>
+                            <p><strong>Rule of thumb:</strong> Adam (or AdamW) at lr=1e-3 first. If training is unstable or noisy, dial lr down to 3e-4 or 5e-4. For LLM fine-tuning use 1e-5 to 2e-4 (much lower, see Lesson 15 Fine-tuning &amp; PEFT).</p>
                         </div>
 
                         <div class="lesson-section">

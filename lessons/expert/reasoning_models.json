@@ -1,0 +1,190 @@
+{
+  "id": "reasoning_models",
+  "title": "Reasoning Models & Test-Time Compute",
+  "subtitle": "Thinking Longer: Budgets, Cost, Routing, and Traces",
+  "level": "expert",
+  "number": 13,
+  "estimatedTime": 45,
+  "difficulty": 4,
+  "prerequisites": [
+    "prompt_engineering"
+  ],
+  "content": "\n            <div class=\"lesson-section\">\n                <h3>🎯 What You'll Be Able to Do</h3>\n                <ul>\n                    <li>Explain what reasoning models change - and what they don't: capability bought with compute at answer time (test-time compute)</li>\n                    <li>Cite the headline scaling result and its limits (Snell et al., 2024)</li>\n                    <li>Price a reasoning call (5-20x tokens) and decide when to route to a standard model instead</li>\n                    <li>Prompt reasoning models without fighting their chain of thought</li>\n                    <li>Use reasoning traces as an audit and debug surface - without treating them as proof</li>\n                </ul>\n                <p><strong>Before you start:</strong> complete Lesson 12 (Prompt Engineering). You should understand message roles, system prompts, and structured output.</p>\n            </div>\n\n            <div class=\"lesson-section\">\n                <h3>🧠 What a Reasoning Model Actually Does</h3>\n                <p>A standard chat model emits the answer token by token, one forward pass per token. A <strong>reasoning model</strong> first spends a long stretch of tokens on an internal reasoning trace - exploring, checking, backtracking - and then writes the answer. That \"thinking\" is generated text: you pay for those tokens (usually billed as output tokens), and you wait for them.</p>\n                <p><strong>Two compute budgets.</strong> Pretraining compute is fixed when the model is released. Test-time (inference) compute is spent per query. <em>Test-time compute scaling</em> is the finding that spending more inference compute - longer reasoning traces, sampling, search - can improve accuracy on hard problems.</p>\n                <p>The headline result is <a href=\"https://arxiv.org/abs/2408.03314\" target=\"_blank\" rel=\"noopener\">Snell et al., \"Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters\" (arXiv:2408.03314)</a>: on problems where a smaller base model already has a non-trivial success rate, an optimal allocation of test-time compute can outperform a model 14x larger in FLOPs-matched comparisons. The catch is in the premise - when a model has no idea how to start, more thinking rarely rescues it.</p>\n                <p><strong>Not magic, not a human.</strong> A reasoning trace is generated text, not a window into a human-like thought process. Models can reason their way to a wrong answer and describe it confidently, and providers often summarise or hide the raw trace. Treat a trace as a useful log, not proof.</p>\n            </div>\n\n            <div class=\"lesson-section\">\n                <h3>💸 The Cost Model: 5-20x Tokens per Answer</h3>\n                <p>Reasoning models typically consume far more tokens per answer than standard chat models (commonly 5-20x, depending on task difficulty and budget settings), and hidden reasoning usually bills as output. That is both money and latency.</p>\n                <table style=\"width: 100%; border-collapse: collapse;\">\n                    <thead><tr style=\"border-bottom: 2px solid var(--border-color);\"><th style=\"text-align:left; padding:0.5rem;\">Task</th><th style=\"text-align:left; padding:0.5rem;\">Default</th><th style=\"text-align:left; padding:0.5rem;\">Reasoning model?</th></tr></thead>\n                    <tbody>\n                        <tr style=\"border-bottom: 1px solid var(--border-color);\"><td style=\"padding:0.5rem;\">Classification, extraction, cleanup</td><td style=\"padding:0.5rem;\">Standard chat model</td><td style=\"padding:0.5rem;\">No</td></tr>\n                        <tr style=\"border-bottom: 1px solid var(--border-color);\"><td style=\"padding:0.5rem;\">High-volume chat / support</td><td style=\"padding:0.5rem;\">Standard chat model</td><td style=\"padding:0.5rem;\">No - measure first</td></tr>\n                        <tr style=\"border-bottom: 1px solid var(--border-color);\"><td style=\"padding:0.5rem;\">Multi-step math, planning, hard coding/debugging</td><td style=\"padding:0.5rem;\">Reasoning model</td><td style=\"padding:0.5rem;\">Yes</td></tr>\n                        <tr style=\"border-bottom: 1px solid var(--border-color);\"><td style=\"padding:0.5rem;\">Agent planning (long-horizon tools)</td><td style=\"padding:0.5rem;\">Reasoning model for planning + standard for steps</td><td style=\"padding:0.5rem;\">Often, at the planning step</td></tr>\n                        <tr><td style=\"padding:0.5rem;\">Final check on high-stakes output</td><td style=\"padding:0.5rem;\">Reasoning model as judge</td><td style=\"padding:0.5rem;\">Sometimes</td></tr>\n                    </tbody>\n                </table>\n                <p><strong>Routing is the 2026 default.</strong> Strong open-weight models now rival closed frontier models on code and reasoning benchmarks, while closed models still lead on general knowledge and very-long-context retrieval (benchmarks move - verify before deciding). Pick per workload: a cheap standard model handles the bulk, a reasoning model is escalated only hard cases, and open-weight models cover privacy- or cost-sensitive traffic.</p>\n                <p><strong>Budget in code:</strong> estimate cost before you ship, then cap the reasoning budget per task tier. The graded check below prices reasoning tokens the way providers bill them - as output.</p>\n            </div>\n\n            <div class=\"lesson-section\">\n                <h3>✍️ Prompting Reasoning Models Differently</h3>\n                <ul>\n                    <li><strong>Don't force a chain-of-thought template.</strong> \"Think step by step\" is redundant - or harmful - for a model that already reasons internally; a rigid template can derail its own trace. State the problem, not the script.</li>\n                    <li><strong>State goal, constraints, and acceptance criteria.</strong> Reasoning models do best with a clear objective, hard constraints, and \"what good looks like\".</li>\n                    <li><strong>Set a reasoning budget.</strong> Match effort/token budget to task difficulty; a low budget on an easy task saves real money.</li>\n                    <li><strong>Ask for the answer format, not the transcript.</strong> Request the output shape you need; if you need the trace for audit, ask for it separately and remember it is not verified.</li>\n                    <li><strong>Give it tools.</strong> Reasoning plus search/code execution (Lessons 17 and 19) is stronger than either alone.</li>\n                </ul>\n                \n            <div class=\"code-example\" style=\"margin: 1rem 0; border-left: 4px solid var(--ai-purple);\" data-code-id=\"cb-39\">\n                <div class=\"code-caption\" style=\"background: var(--surface-light); padding: 0.5rem; border-radius: 4px 4px 0 0; font-size: 0.875rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;\">\n                    <span>Routing: cheap model first, escalate to reasoning</span>\n                    <span style=\"display: flex; gap: 0.25rem;\">\n                        <button class=\"btn-small\" onclick=\"aiLabCopy('cb-39')\" aria-label=\"Copy code\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--surface-color); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;\">📋 Copy</button>\n                        <button class=\"btn-small\" onclick=\"aiLabOpenInColab('cb-39')\" aria-label=\"Open in Colab\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--ai-orange); color: var(--text-inverse); border: none; border-radius: 4px; cursor: pointer;\">☁️ Open in Colab</button>\n                    </span>\n                </div>\n                <pre style=\"margin: 0; padding: 1rem; background: var(--code-bg); border-radius: 0 4px 4px 0; overflow-x: auto; font-size: 0.875rem;\" tabindex=\"0\" role=\"region\" aria-label=\"Code block\"><code class=\"language-python\">\n# Route by difficulty: the cheap model handles the bulk; escalate only hard cases\nimport os\nfrom langchain_openai import ChatOpenAI\n\nstandard = ChatOpenAI(model=os.environ.get(\"MODEL_ID\", \"gpt-4o-mini\"), temperature=0)\n# reasoning = a reasoning-capable model from your provider (see provider docs for\n# the reasoning-effort / thinking-budget parameter). Keep both behind one interface.\n# reasoning = ChatOpenAI(model=os.environ.get(\"REASONING_MODEL_ID\", \"o4-mini\"))\n\ndef answer(question: str, validate) -&gt; str:\n    draft = standard.invoke(question).content\n    if validate(draft):\n        return draft                                # cheap path wins most traffic\n    # return reasoning.invoke(question).content    # escalate only hard cases\n    return draft\n                </code></pre>\n                <div id=\"cb-39\" class=\"code-source\" style=\"display:none;\">\n# Route by difficulty: the cheap model handles the bulk; escalate only hard cases\nimport os\nfrom langchain_openai import ChatOpenAI\n\nstandard = ChatOpenAI(model=os.environ.get(\"MODEL_ID\", \"gpt-4o-mini\"), temperature=0)\n# reasoning = a reasoning-capable model from your provider (see provider docs for\n# the reasoning-effort / thinking-budget parameter). Keep both behind one interface.\n# reasoning = ChatOpenAI(model=os.environ.get(\"REASONING_MODEL_ID\", \"o4-mini\"))\n\ndef answer(question: str, validate) -&gt; str:\n    draft = standard.invoke(question).content\n    if validate(draft):\n        return draft                                # cheap path wins most traffic\n    # return reasoning.invoke(question).content    # escalate only hard cases\n    return draft\n                </div>\n            </div>\n        \n            </div>\n\n            <div class=\"lesson-section\">\n                <h3>🧾 Reasoning Traces as an Audit Surface</h3>\n                <ul>\n                    <li><strong>Debug and regression logs:</strong> capture reasoning-token count, latency, final answer, and tool calls per step as structured traces (Lesson 19). Gate releases on evals over those traces (Lesson 16).</li>\n                    <li><strong>Guardrails still apply:</strong> a reasoning model is still an LLM. Prompt injection, hallucination, and excessive agency do not vanish - keep least-privilege tools, schema-validated outputs, and out-of-model authorization for consequential actions (Lesson 19).</li>\n                    <li><strong>Don't trust the trace as an explanation:</strong> chain-of-thought text can be unfaithful to what drove the answer. Use it as evidence to investigate, never as proof of correctness.</li>\n                    <li><strong>Don't leak secrets into traces:</strong> logs may be retained or reviewed; redact PII/keys before writing them.</li>\n                </ul>\n            </div>\n\n            <div class=\"lesson-section\">\n                <h3>🌐 Open-Weight Reasoning</h3>\n                <p>DeepSeek-R1 (January 2025) demonstrated open reasoning weights and distillation into small dense models (the R1-Distill family, 1.5B-70B), making reasoning accessible on consumer hardware; Qwen3-class models added switchable thinking modes, and newer open families keep shipping. That gives you reasoning you control - and a target for the fine-tuning capstone (distil a reasoning style onto your own data) - at the cost of self-hosting capacity and updates.</p>\n            </div>\n\n            <div class=\"lesson-section\">\n                <h3>💻 Try It Yourself</h3>\n                <div class=\"labchecks-mount\" data-labchecks=\"reasoning_models\"></div>\n                <div class=\"interactive-lab-mount\" data-mount=\"lab\"></div>\n            </div>\n        ",
+  "concepts": [
+    "Reasoning models",
+    "Test-time compute",
+    "Token budgets",
+    "Model routing",
+    "Reasoning traces",
+    "Open-weight reasoning"
+  ],
+  "quiz": {
+    "id": "reasoning_models_quiz",
+    "title": "Reasoning Models Quiz",
+    "passingScore": 60,
+    "timeLimit": 420,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple-choice",
+        "question": "What is 'test-time compute' in a reasoning model?",
+        "options": [
+          {
+            "text": "Extra inference compute spent per query - generating a longer internal reasoning trace before the final answer",
+            "isCorrect": true
+          },
+          {
+            "text": "The compute used to pretrain the model on more data",
+            "isCorrect": false
+          },
+          {
+            "text": "A second GPU assigned to the model at deployment",
+            "isCorrect": false
+          },
+          {
+            "text": "Caching the prompt so repeated calls are faster",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Test-time compute is spent at inference: the model thinks longer (more generated tokens/search) per query. Pretraining compute is fixed at release. You pay for the extra tokens (usually output).",
+        "difficulty": 1,
+        "concept": "Reasoning models"
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "question": "Which statement matches the Snell et al. (2024) test-time scaling result?",
+        "options": [
+          {
+            "text": "On problems where a smaller model has a non-trivial success rate, optimally allocated test-time compute can beat a 14x larger model FLOPs-matched",
+            "isCorrect": true
+          },
+          {
+            "text": "Reasoning models always beat a 14x larger model on every task",
+            "isCorrect": false
+          },
+          {
+            "text": "Test-time compute only helps if the model is already perfect",
+            "isCorrect": false
+          },
+          {
+            "text": "More thinking makes small models worse on every problem",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "The result is conditional: when the base model already has a non-trivial success rate, smart test-time compute allocation can outperform a much larger model at matched FLOPs. If the model cannot get started, more thinking rarely helps.",
+        "difficulty": 2,
+        "concept": "Test-time compute"
+      },
+      {
+        "id": "q3",
+        "type": "multiple-choice",
+        "question": "A provider bills reasoning tokens as output tokens at 5-20x the volume of a normal answer. What is the first-order cost consequence?",
+        "options": [
+          {
+            "text": "Cost and latency rise roughly with the reasoning-token volume, so reasoning models should be budgeted per task tier and reserved for hard problems",
+            "isCorrect": true
+          },
+          {
+            "text": "Cost is unchanged because reasoning tokens are free",
+            "isCorrect": false
+          },
+          {
+            "text": "Reasoning models are cheaper because they answer in fewer tokens",
+            "isCorrect": false
+          },
+          {
+            "text": "Cost only matters for training, not inference",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Hidden reasoning is generated output: bill it like output tokens. Measure the reasoning-token spend, set a budget by task difficulty, and route easy/high-volume work to standard models.",
+        "difficulty": 2,
+        "concept": "Token budgets"
+      },
+      {
+        "id": "q4",
+        "type": "multiple-choice",
+        "question": "What is the sensible 2026 production routing pattern?",
+        "options": [
+          {
+            "text": "Standard model by default, escalate hard cases to a reasoning model, and pick per workload (including open-weight options)",
+            "isCorrect": true
+          },
+          {
+            "text": "Always use the most expensive reasoning model for every request",
+            "isCorrect": false
+          },
+          {
+            "text": "Never use reasoning models - they are pure marketing",
+            "isCorrect": false
+          },
+          {
+            "text": "Route by user seniority",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Route by task difficulty and cost: the cheap model handles the bulk, reasoning is escalated only when validation fails or the task is hard, and open-weight models cover privacy/cost-sensitive traffic.",
+        "difficulty": 2,
+        "concept": "Model routing"
+      },
+      {
+        "id": "q5",
+        "type": "multiple-choice",
+        "question": "How should you prompt a reasoning model?",
+        "options": [
+          {
+            "text": "State the goal, constraints and acceptance criteria; set a reasoning budget; ask for the answer format - don't force a step-by-step template",
+            "isCorrect": true
+          },
+          {
+            "text": "Always prepend 'think step by step' and ask for every intermediate token",
+            "isCorrect": false
+          },
+          {
+            "text": "Give a single word and no context",
+            "isCorrect": false
+          },
+          {
+            "text": "Hide all acceptance criteria so the model has to guess",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Reasoning models already reason internally. A rigid chain-of-thought template can be redundant or harmful; clear goals/constraints, a matched budget, and a defined output format work better. Traces are logs, not proof.",
+        "difficulty": 2,
+        "concept": "Reasoning models"
+      }
+    ]
+  },
+  "animation": {
+    "type": "llm-inference",
+    "title": "Reasoning vs Standard Inference",
+    "description": "Compare a standard single-pass answer with a reasoning model that spends a long internal trace before answering.",
+    "controls": [
+      "generateToken"
+    ]
+  },
+  "labChecks": [
+    {
+      "id": "token_budget_calc",
+      "kind": "pyodide-assert",
+      "prompt": "Price a reasoning call\nFill in reasoning_cost(n_answers, in_tokens, reasoning_tokens, out_tokens, price_in, price_out). Prices are dollars per 1M tokens; reasoning tokens bill as OUTPUT. Return dollars rounded to 4 decimals.",
+      "starterCode": "def reasoning_cost(n_answers, in_tokens, reasoning_tokens, out_tokens, price_in, price_out):\n    \"\"\"Return total cost in dollars for n_answers calls.\n\n    price_in / price_out are dollars per 1M tokens.\n    Reasoning tokens bill as OUTPUT tokens.\n    \"\"\"\n    raise NotImplementedError(\"implement me\")",
+      "assertCode": "c = reasoning_cost(1000, 800, 6000, 400, 0.25, 2.00)\n# in: 1000*800 = 0.8M -> $0.20 ; out: 1000*(6000+400) = 6.4M -> $12.80\nassert abs(c - 13.0) < 1e-6, f\"expected 13.0, got {c}\"\nplain = reasoning_cost(1000, 800, 0, 400, 0.25, 2.00)\nassert abs(plain - 1.0) < 1e-6, f\"expected 1.0, got {plain}\"\nassert c / plain >= 10, \"reasoning must be priced as output tokens\"\nprint(\"LABCHECK_PASS\")",
+      "points": 2
+    },
+    {
+      "id": "reasoning_budget_probe",
+      "kind": "colab-assert",
+      "prompt": "Bound the reasoning budget\nIn Colab with a reasoning-capable endpoint (needs an API key), cap the reasoning effort/tokens, assert the answer is correct and non-empty, and check usage metadata records output tokens.",
+      "starterCode": "# Colab only (needs an API key). Pick a reasoning-capable model from your\n# provider and set its reasoning budget (effort / thinking tokens) per the\n# provider's docs, then run the assertions below.\nimport os\nfrom langchain_openai import ChatOpenAI\n\nllm = ChatOpenAI(model=os.environ.get(\"MODEL_ID\", \"o4-mini\"), temperature=0)\n# e.g. pass your provider's reasoning-effort parameter here / via model_kwargs",
+      "assertCode": "resp = llm.invoke(\"What is 17 * 23? Answer with the number only.\")\ntext = resp.content if isinstance(resp.content, str) else str(resp.content)\nassert \"391\" in text, f\"unexpected answer: {text!r}\"\nmeta = getattr(resp, \"usage_metadata\", None) or {}\nassert meta.get(\"output_tokens\", 0) > 0, \"no usage metadata returned\"\nprint(\"reasoning budget probe: answer ok; output_tokens=\", meta.get(\"output_tokens\"))",
+      "points": 2
+    }
+  ],
+  "tracks": {
+    "builder": "recommended",
+    "researcher": "required",
+    "leader": "recommended"
+  }
+}
