@@ -41,6 +41,7 @@ class QuizSystem {
         // C2: ordering working state (current item order per display question,
         // as original item indices) and code-completion drafts.
         this.orderingPicks = [];
+        this.orderingTouched = [];
         this.textDrafts = [];
 
         this.init();
@@ -101,6 +102,7 @@ class QuizSystem {
         this.questionOrder = [];
         this.optionOrder = [];
         this.orderingPicks = [];
+        this.orderingTouched = [];
         this.textDrafts = [];
         if (this.quizContainer) {
             this.quizContainer.innerHTML = '';
@@ -133,6 +135,7 @@ class QuizSystem {
         this.questionOrder = this._shuffle([...Array(n).keys()]);
         this.optionOrder = [];
         this.orderingPicks = [];
+        this.orderingTouched = new Array(n).fill(false);
         this.textDrafts = new Array(n).fill(null);
         this.questionOrder.forEach(origIdx => {
             const q = quiz.questions[origIdx];
@@ -445,6 +448,7 @@ class QuizSystem {
                 if (nextPos < 0 || nextPos >= arr.length) return;
                 [arr[pos], arr[nextPos]] = [arr[nextPos], arr[pos]];
                 quizSystem.orderingPicks[qIndex] = arr;
+                quizSystem.orderingTouched[qIndex] = true;
                 const orig = this.dataset.orig;
                 const move = this.dataset.move;
                 quizSystem.addOptionHandlers();
@@ -544,7 +548,9 @@ class QuizSystem {
                 // answer even if the learner never pressed "Check order".
                 let picks = displayAns;
                 const current = this.orderingPicks[displayQIdx];
-                if (!Array.isArray(picks) && Array.isArray(current) && current.length === ((q.items || []).length)) {
+                // Only an arrangement the learner actually moved counts; an untouched
+                // question stays skipped (same "draft" discipline as code-completion).
+                if (!Array.isArray(picks) && this.orderingTouched[displayQIdx] && Array.isArray(current) && current.length === ((q.items || []).length)) {
                     picks = current.slice();
                 }
                 if (Array.isArray(picks)) {

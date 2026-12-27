@@ -187,7 +187,8 @@ export function runIssues(report, ghFn = defaultGh) {
         if (existing) {
             const merged = updateIssueBody(existing.body || '', l, report.asof);
             if (merged !== null) {
-                ghFn(['issue', 'edit', String(existing.number), '--title', title, '--body', merged]);
+                // No --title: keep any maintainer retitle intact.
+                ghFn(['issue', 'edit', String(existing.number), '--body', merged]);
             } else {
                 // Marker present but no bot-owned block: never overwrite the body.
                 ghFn(['issue', 'comment', String(existing.number), '--body',
@@ -201,21 +202,25 @@ export function runIssues(report, ghFn = defaultGh) {
     }
 
     // Close issues for lessons that now classify fresh/stale, or vanished from the report.
-    const byId = {};
-    for (const l of report.lessons || []) byId[l.id] = l;
-    for (const issue of openIssues) {
-        const m = /<!-- freshness-bot:([a-z0-9_]+) -->/.exec(issue.body || '');
-        if (!m) continue;
-        const id = m[1];
-        const lesson = byId[id];
-        if (lesson && lesson.classification === 'critical') continue;
-        const note = lesson
-            ? `\`${id}\` now classifies **${lesson.classification}** (lastVerified ${lesson.lastVerified || 'missing'}, report as-of ${report.asof}).`
-            : `\`${id}\` is no longer present in the freshness report (renamed or removed from lessons/manifest.json, report as-of ${report.asof}).`;
-        ghFn(['issue', 'comment', String(issue.number), '--body',
-            `Resolved automatically by \`scripts/freshness-bot.mjs\`: ${note}`]);
-        ghFn(['issue', 'close', String(issue.number)]);
-        result.closed.push(id);
+    // Guard: an empty/broken report (e.g. truncated manifest) must never mass-close issues.
+    const reportLessons = Array.isArray(report.lessons) ? report.lessons : [];
+    if (reportLessons.length > 0) {
+        const byId = {};
+        for (const l of reportLessons) byId[l.id] = l;
+        for (const issue of openIssues) {
+            const m = /<!-- freshness-bot:([A-Za-z0-9_-]+) -->/.exec(issue.body || '');
+            if (!m) continue;
+            const id = m[1];
+            const lesson = byId[id];
+            if (lesson && lesson.classification === 'critical') continue;
+            const note = lesson
+                ? `\`${id}\` now classifies **${lesson.classification}** (lastVerified ${lesson.lastVerified || 'missing'}, report as-of ${report.asof}).`
+                : `\`${id}\` is no longer present in the freshness report (renamed or removed from lessons/manifest.json, report as-of ${report.asof}).`;
+            ghFn(['issue', 'comment', String(issue.number), '--body',
+                `Resolved automatically by \`scripts/freshness-bot.mjs\`: ${note}`]);
+            ghFn(['issue', 'close', String(issue.number)]);
+            result.closed.push(id);
+        }
     }
     return result;
 }

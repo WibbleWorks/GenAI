@@ -111,7 +111,8 @@ try {
             const num = Number(args[2]);
             const it = issues.find(i => i.number === num);
             if (!it) throw new Error('edit unknown issue');
-            it.title = args[args.indexOf('--title') + 1];
+            const ti = args.indexOf('--title');
+            if (ti !== -1) it.title = args[ti + 1];
             it.body = args[args.indexOf('--body') + 1];
             return '';
         }
@@ -152,6 +153,11 @@ try {
     check('human edits to the issue template are preserved on update', critIssue.body.includes('Human note: reproduced the error on 2026-12-27'), critIssue.body.slice(0, 300));
     check('status block still present exactly once', (critIssue.body.match(/<!-- freshness-bot-status:start -->/g) || []).length === 1);
 
+    // A maintainer retitle survives bot updates
+    critIssue.title = '[Stale code] critical_lesson - maintainer retitle';
+    runIssues(report, fakeGh);
+    check('maintainer retitle preserved on update', critIssue.title === '[Stale code] critical_lesson - maintainer retitle', critIssue.title);
+
     // A marker-less issue whose title looks similar must never be edited/overwritten
     issues.push({ number: 99, title: '[Stale code] Human wrote this (missing_lesson)', body: 'human-authored body, no marker', closed: false });
     runIssues(report, fakeGh);
@@ -161,6 +167,11 @@ try {
     const noMarkers = { number: 98, title: 'x', body: '<!-- freshness-bot:critical_lesson -->\nlegacy body without status markers', closed: false };
     const merged = updateIssueBody(noMarkers.body, { id: 'critical_lesson', classification: 'critical', number: 3, title: 't', path: 'p', lastVerified: '2025-11', ageMonths: 13 }, '2026-12');
     check('updateIssueBody returns null without status markers (no overwrite)', merged === null);
+
+    // An empty/broken report must not mass-close open issues
+    const emptyReport = { asof: '2026-12', summary: { total: 0, fresh: 0, stale: 0, critical: 0 }, lessons: [] };
+    const resEmpty = runIssues(emptyReport, fakeGh);
+    check('empty report closes nothing', resEmpty.closed.length === 0 && issues.filter(i => i.number <= 5).every(i => i.closed === false), JSON.stringify(resEmpty));
 
     // Resolve all lessons -> open issues close (incl. a vanished lesson id)
     const resolvedReport = {

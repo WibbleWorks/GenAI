@@ -188,9 +188,21 @@ console.log('\n[5/6] Unconfirmed drafts/arrangements count at submit');
     let oi = -1;
     for (let i = 0; i < 5; i++) { if ((qs2b._origQuestion(i).type || '') === 'ordering') oi = i; }
     for (let i = 0; i < 5; i++) { if (i !== oi) answerQuestion(qs2b, i, false); }
-    qs2b.orderingPicks[oi] = qs2b._origQuestion(oi).correctOrder.slice(); // never pressed "Check order"
+    qs2b.orderingPicks[oi] = qs2b._origQuestion(oi).correctOrder.slice(); // moved but never pressed "Check order"
+    qs2b.orderingTouched[oi] = true;
     qs2b.endQuiz();
     check('unconfirmed ordering arrangement is scored (20%)', qs2b.score === 20, String(qs2b.score));
+
+    // ordering never touched -> stays skipped (review shows null, not a wrong answer)
+    const qs2c = new QuizSystem();
+    qs2c.startQuiz(quiz);
+    for (let i = 0; i < 5; i++) answerQuestion(qs2c, i, false);
+    let oc = -1;
+    for (let i = 0; i < 5; i++) { if ((qs2c._origQuestion(i).type || '') === 'ordering') oc = i; }
+    qs2c.userAnswers[oc] = null;
+    qs2c.endQuiz();
+    const orec = qs2c._lastScore.userOriginalAnswers.find(r => r.type === 'ordering');
+    check('untouched ordering stays skipped (answer null)', orec && orec.answer === null && orec.correct === false, JSON.stringify(orec));
 
     // untouched code-completion blank (no draft) remains skipped -> 0
     const qs3 = new QuizSystem();
