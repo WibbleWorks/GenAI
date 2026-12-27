@@ -125,7 +125,7 @@
       "level": "research",
       "number": 18,
       "path": "lessons/research/practical_agents.json",
-      "hash": "beb96e7cf4bbf8a4"
+      "hash": "d9fe69a3cea5dea2"
     },
     {
       "id": "capstone_rag_chatbot",
@@ -146,7 +146,7 @@
       "level": "research",
       "number": 21,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "8ba7c8703c73eeb6"
+      "hash": "2b3e9b0ecb00284e"
     }
   ]
 }
