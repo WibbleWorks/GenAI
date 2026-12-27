@@ -58,11 +58,12 @@ const shell = shellMatch ? [...shellMatch[1].matchAll(/'([^']+)'/g)].map(m => m[
 const requiredShell = [
     'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon.svg',
     'freshness.js', 'usefulness.js', 'certificate.js', 'review-queue.js', 'pwa.js',
-    'ai-animations.js', 'quiz-system.js', 'course-data.js', 'practical-examples.js',
+    'rubric.js', 'notebook.js', 'provider-toggle.js',
+    'ai-animations.js', 'quiz-system.js', 'course-data.js', 'lessons-fallback.js', 'practical-examples.js',
     'loader.js', 'main.js', 'auth.js', 'lessons/manifest.json',
 ];
 check('SHELL includes every app-shell file', requiredShell.every(p => shell.includes(p)), requiredShell.filter(p => !shell.includes(p)).join(','));
-check('SHELL includes all 25 lesson JSON files', lessonPaths.length === 25 && lessonPaths.every(p => shell.includes(p)), lessonPaths.filter(p => !shell.includes(p)).join(','));
+check('SHELL includes all 30 lesson JSON files', lessonPaths.length === 30 && lessonPaths.every(p => shell.includes(p)), lessonPaths.filter(p => !shell.includes(p)).join(','));
 check('every SHELL entry exists on disk', shell.length > 0 && shell.every(p => existsSync(join(ROOT, p))), shell.filter(p => !existsSync(join(ROOT, p))).join(','));
 check('no duplicate SHELL entries', new Set(shell).size === shell.length);
 
@@ -86,6 +87,12 @@ check('pwa.js loaded before main.js', html.indexOf('src="pwa.js"') > 0 && html.i
 check('review-queue.js loaded before main.js', html.indexOf('src="review-queue.js"') > 0 && html.indexOf('src="review-queue.js"') < html.indexOf('src="main.js"'));
 check('offline status indicator in sidebar', /id="offlineStatus"/.test(html) && /class="offline-status"/.test(html));
 check('review surface in sidebar + script wired in main.js', /id="reviewSummary"/.test(html) && /id="startReviewBtn"/.test(html) && read('main.js').includes('renderReviewSurface'));
+check('P4 scripts loaded before main.js (rubric/notebook/provider/rubric fallback)', ['rubric.js','notebook.js','provider-toggle.js','lessons-fallback.js'].every(f => {
+    const i = html.indexOf('src="' + f + '"');
+    return i > 0 && i < html.indexOf('src="main.js"');
+}));
+check('provider selector in sidebar', /id="providerToggle"/.test(html) && /OpenAI-compatible/.test(html) && /Anthropic/.test(html) && /Ollama/.test(html));
+
 
 console.log('\n----');
 if (failures > 0) {

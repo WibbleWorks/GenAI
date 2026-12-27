@@ -18,13 +18,14 @@
 
     var WIDTH = 1200;
     var HEIGHT = 800;
-    var COURSE_VERSION = '2.6.0';
+    var COURSE_VERSION = '2.7.0';
 
     var TRACK_LABELS = { builder: 'Builder', researcher: 'Researcher', leader: 'Manager' };
     var CAPSTONE_LABELS = {
         'rag-chatbot': 'RAG Chatbot',
         'finetune-slm': 'Fine-tuned SLM',
         'agent-tools': 'Tool-Using Agent',
+        'mcp-agent': 'MCP-Connected Agent',
     };
 
     function sanitizeName(name) {
@@ -64,6 +65,7 @@
             capstones: capstones,
             capstoneLabels: capstones.map(function (id) { return CAPSTONE_LABELS[id] || id; }),
             portfolioComplete: !!input.portfolioComplete,
+            portfolioBase: !!input.portfolioBase,
         };
     }
 
@@ -151,7 +153,9 @@
 
         var capLine;
         if (model.portfolioComplete && model.capstoneLabels.length) {
-            capLine = 'Portfolio-Complete — capstones submitted: ' + model.capstoneLabels.join(', ');
+            capLine = 'Portfolio-Complete+ — all ' + model.capstoneLabels.length + ' capstones submitted: ' + model.capstoneLabels.join(', ');
+        } else if (model.portfolioBase && model.capstoneLabels.length) {
+            capLine = 'Portfolio-Complete (3/3) — capstones submitted: ' + model.capstoneLabels.join(', ');
         } else if (model.capstoneLabels.length) {
             capLine = 'Capstones submitted: ' + model.capstoneLabels.join(', ');
         } else {

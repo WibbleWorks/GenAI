@@ -27,54 +27,35 @@ function ok(msg) { console.log('  ok:  ' + msg); }
 
 // -- 1. Syntax check every source file --------------------------------------
 console.log('\n[1/4] Syntax check');
-const JS_FILES = ['freshness.js', 'usefulness.js', 'certificate.js', 'review-queue.js', 'pwa.js', 'ai-animations.js', 'quiz-system.js', 'course-data.js', 'practical-examples.js', 'main.js', 'loader.js', 'sw.js'];
+const JS_FILES = ['freshness.js', 'usefulness.js', 'certificate.js', 'review-queue.js', 'pwa.js', 'ai-animations.js', 'quiz-system.js', 'course-data.js', 'lessons-fallback.js', 'practical-examples.js', 'main.js', 'loader.js', 'sw.js'];
 for (const f of JS_FILES) {
     try { execSync(`node --check ${f}`, { stdio: 'pipe' }); ok(`${f} passes node --check`); }
     catch (e) { fail(`${f}: ${e.stderr?.toString() || e.message}`); }
 }
 
-// -- 2. Load course-data.js (it self-exports as CommonJS) -------------------
+// -- 2. Load lessons from lessons/manifest.json (D6 JSON-only) ---------------
 console.log('\n[2/4] Course data structure');
-// course-data.js is CommonJS and does `module.exports = COURSE_DATA` at the end.
-// When loaded via dynamic ESM `import()`, the CJS exports become `.default`.
-const courseDataMod = await import(new URL('../course-data.js', import.meta.url).href);
-const COURSE_DATA = courseDataMod.default || courseDataMod.COURSE_DATA;
-
-// practical-examples.js extends COURSE_DATA in place; simulate that by reading
-// its assignments via regex match (we don't want to fully execute browser code).
-const pe = readFileSync(new URL('../practical-examples.js', import.meta.url), 'utf8');
-const assignmentRe = /COURSE_DATA\.levels\.(\w+)\.lessons\.(\w+)\s*=\s*\{/g;
-let m;
-const extraLessons = [];
-while ((m = assignmentRe.exec(pe)) !== null) {
-    extraLessons.push({ level: m[1], id: m[2] });
+const manifest = JSON.parse(readFileSync(new URL('../lessons/manifest.json', import.meta.url), 'utf8'));
+const lessonFiles = {};
+for (const entry of manifest.lessons) {
+    lessonFiles[entry.id] = JSON.parse(readFileSync(new URL('../' + entry.path, import.meta.url), 'utf8'));
 }
+const lessonList = Object.values(lessonFiles);
+if (lessonList.length >= 18) ok(`Total lessons: ${lessonList.length} (from lessons/manifest.json)`);
+else fail(`Total lessons: ${lessonList.length} (expected >= 18)`);
 
-// Build a fake "lesson exists" map so we can check counts without executing
-// practical-examples fully.
-const knownBeginner = Object.keys(COURSE_DATA.levels.beginner.lessons);
-const knownAll = {};
-for (const [lvl, level] of Object.entries(COURSE_DATA.levels)) {
-    knownAll[lvl] = new Set(Object.keys(level.lessons || {}));
-}
-for (const { level, id } of extraLessons) knownAll[level]?.add(id);
-
-let totalLessons = 0;
-for (const lvl of Object.keys(knownAll)) totalLessons += knownAll[lvl].size;
-
-if (totalLessons >= 18) ok(`Total lessons: ${totalLessons} (>= 18)`);
-else fail(`Total lessons: ${totalLessons} (expected >= 18)`);
-
-// -- 3. Validate quizzes on every lesson declared inline in course-data.js ----
-console.log('\n[3/4] Inline lesson quizzes (course-data.js)');
-for (const [id, lesson] of Object.entries(COURSE_DATA.levels.beginner.lessons)) {
-    if (!lesson.quiz) { fail(`${id}: no quiz`); continue; }
+// -- 3. Validate quizzes on every JSON lesson -------------------------------
+console.log('\n[3/4] JSON lesson quizzes (lessons/**/*.json)');
+let quizOk = 0;
+for (const lesson of lessonList) {
+    const id = lesson.id;
+    if (!lesson.quiz || !Array.isArray(lesson.quiz.questions)) { fail(`${id}: no quiz`); continue; }
     const q = lesson.quiz.questions.length;
-    if (q >= 5) ok(`${id}: ${q} quiz questions (>=5)`);
+    if (q >= 5) quizOk++;
     else fail(`${id}: only ${q} quiz questions (<5)`);
-    if (lesson.animation && lesson.animation.type) ok(`${id}: has animation type '${lesson.animation.type}'`);
-    else fail(`${id}: missing animation`);
+    if (!lesson.animation || !lesson.animation.type) fail(`${id}: missing animation`);
 }
+if (quizOk === lessonList.length) ok(`all ${quizOk} lessons have >=5 quiz questions and an animation`);
 
 // -- 4. Optional: browser smoke test if Playwright is installed -----------
 console.log('\n[4/4] Browser smoke (optional)');
@@ -105,7 +86,8 @@ if (!pw) {
             const out = { lessons: 0, quizzes: 0, anims: 0, renderErrs: [], quizErrs: [], animErrs: [], pilotContentChars: 0,
                 quizTypeCounts: { 'code-completion': 0, ordering: 0, 'mcq-code': 0 }, quizTypeResults: {},
                 freshnessBadges: 0, usefulnessWidgets: 0, certificate: null, certificatePanelVisible: false, reducedMotion: 'not-run',
-                reviewQueueEntries: 0, reviewFlow: null, redteamAnim: 'not-run', pwaWired: false };
+                reviewQueueEntries: 0, reviewFlow: null, redteamAnim: 'not-run', pwaWired: false,
+                providerToggle: null, rubric: null, exportNotebookFn: false };
             // P5 pilot proof: ai_introduction ships without inline content and must
             // render from lessons/beginner/ai_introduction.json via the loader.
             const pilot = window.course.findLesson('ai_introduction');
@@ -246,6 +228,56 @@ if (!pw) {
             // C4: PWA registration + offline indicator wired
             out.pwaWired = !!(window.PWA && typeof window.PWA.register === 'function' && document.getElementById('offlineStatus'));
 
+            // P4 C6-C8: rubric self-grade, provider toggle, notebook builder
+            try {
+                window.course.showLesson('prompt_engineering');
+                window.course.applyProvider();
+                const vBlocks = document.querySelectorAll('.code-example[data-variants]').length;
+                const vSrc = document.querySelector('.code-example[data-variants] .code-source');
+                const openaiCode = vSrc ? vSrc.textContent : '';
+                window.ProviderToggle.setActive('anthropic');
+                window.course.applyProvider();
+                const anthCode = vSrc ? vSrc.textContent : '';
+                window.ProviderToggle.setActive('openai');
+                window.course.applyProvider();
+                const nb = window.Notebook.buildNotebook('Test Lesson', 'Sub', [
+                    { caption: 'Py', code: 'print(1)', language: 'python' },
+                    { caption: 'JS', code: 'console.log(1)', language: 'javascript' },
+                    { caption: 'Doc', code: 'hello', language: 'text' },
+                ]);
+                out.exportNotebookFn = typeof window.course.exportNotebook === 'function';
+                out.providerToggle = {
+                    variantBlocks: vBlocks,
+                    openaiHasChatOpenAI: openaiCode.includes('ChatOpenAI'),
+                    anthHasChatAnthropic: anthCode.includes('ChatAnthropic'),
+                    restoredOpenai: (vSrc ? vSrc.textContent : '').includes('ChatOpenAI'),
+                    notebookCells: nb.cells.length,
+                    nbformat: nb.nbformat,
+                    jsMagic: nb.cells.some(c => c.cell_type === 'code' && c.source.join('').startsWith('%%javascript')),
+                };
+                window.course.showLesson('capstone_agent');
+                const selects = Array.from(document.querySelectorAll('[data-capstone-submit="agent-tools"] [data-rubric-score]'));
+                selects.forEach(sel => { sel.value = '4'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+                const totalEl = document.getElementById('capstone-total-agent-tools');
+                const totalText = totalEl ? totalEl.textContent : '';
+                const linkInput = document.querySelector('[data-capstone-submit="agent-tools"] [data-rubric-link]');
+                if (linkInput) linkInput.value = 'https://example.com/agent-artifact';
+                window.submitCapstone('agent-tools');
+                const sub = window.course.capstonesSubmitted['agent-tools'];
+                window.course.markCapstoneSubmitted('rag-chatbot', 14, 'https://example.com/rag');
+                window.course.markCapstoneSubmitted('finetune-slm', 14, 'https://example.com/ft');
+                const gate3 = window.course.capstoneGate();
+                window.course.markCapstoneSubmitted('mcp-agent', 15, 'https://example.com/mcp');
+                const gate4 = window.course.capstoneGate();
+                out.rubric = {
+                    rows: selects.length, totalText,
+                    selfScore: sub && sub.selfScore, passed: sub && sub.passed,
+                    scoresOk: !!(sub && sub.scores && sub.scores.safety === 4),
+                    gate3: { baseDone: gate3.baseDone, allDone: gate3.allDone, done: gate3.done.length },
+                    gate4: { baseDone: gate4.baseDone, allDone: gate4.allDone, done: gate4.done.length },
+                };
+            } catch (e) { out.quizErrs.push('p4-ui: ' + e.message); }
+
             // C5: certificate model + canvas render produce a PNG
             try {
                 const model = window.Certificate.buildModel({
@@ -325,6 +357,16 @@ if (!pw) {
         else ok('redteam-flow animation controls exercised (4 scenarios)');
         if (!summary.pwaWired) fail('PWA wiring missing in page');
         else ok('PWA registration + offline indicator wired');
+        const pt = summary.providerToggle || {};
+        if (!(pt.variantBlocks >= 1 && pt.openaiHasChatOpenAI && pt.anthHasChatAnthropic && pt.restoredOpenai && pt.notebookCells === 6 && pt.nbformat === 4 && pt.jsMagic)) {
+            fail('provider toggle / notebook builder: ' + JSON.stringify(pt));
+        } else ok('provider variants swap correctly + notebook builder produces nbformat 4 cells (incl. %%javascript)');
+        const rb = summary.rubric || {};
+        if (!(rb.rows === 5 && /20 \/ 20/.test(rb.totalText || '') && rb.selfScore === 20 && rb.passed === true && rb.scoresOk
+            && rb.gate3 && rb.gate3.baseDone && !rb.gate3.allDone && rb.gate3.done === 3
+            && rb.gate4 && rb.gate4.baseDone && rb.gate4.allDone && rb.gate4.done === 4 && summary.exportNotebookFn)) {
+            fail('rubric self-grade / capstone gate: ' + JSON.stringify(rb));
+        } else ok('rubric self-grade (5 rows -> 20/20 pass); capstone gate 3/3 base -> 4/4 Portfolio-Complete+; notebook export wired');
         if (summary.reducedMotion !== 'ok') fail(`reduced-motion path: ${summary.reducedMotion}`);
         else ok('reduced-motion static path ran without errors');
     } catch (e) {

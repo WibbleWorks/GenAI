@@ -1392,3 +1392,30 @@ p.quiz-feedback { margin-top: 0.5rem; }
 .offline-status[hidden] { display: none; }
 
 .lesson-review-btn[hidden] { display: none; }
+
+/* P4 C6: capstone 5x4 rubric self-grade widget */
+.rubric-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+.rubric-row { display: grid; grid-template-columns: minmax(9rem, 1fr) 5.5rem minmax(8rem, 2fr); gap: 0.5rem; align-items: center; }
+.rubric-row label { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.82rem; color: var(--text-primary); }
+.rubric-hint { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; }
+.rubric-row select, .rubric-row input {
+    padding: 0.35rem 0.45rem; border-radius: 4px; border: 1px solid var(--border-color);
+    background: var(--surface-color); color: var(--text-primary); font-size: 0.82rem; width: 100%;
+}
+.rubric-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.rubric-total { font-size: 0.82rem; color: var(--text-secondary); }
+@media (max-width: 720px) {
+    .rubric-row { grid-template-columns: 1fr; }
+}
+
+/* P4 C8: provider selector + per-block provider tag */
+.provider-row { margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.provider-row label { font-size: 0.75rem; color: var(--text-muted); }
+.provider-toggle {
+    flex: 1; min-width: 9rem; padding: 0.3rem 0.4rem; border-radius: 4px;
+    border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-primary); font-size: 0.78rem;
+}
+.code-provider-tag {
+    font-size: 0.68rem; font-weight: 600; padding: 0.05rem 0.4rem; border-radius: 9999px;
+    background: #0f172a; color: #7cc3fd; border: 1px solid rgba(124, 195, 253, 0.45); white-space: nowrap;
+}

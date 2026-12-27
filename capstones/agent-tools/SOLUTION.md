@@ -1,4 +1,4 @@
-# Capstone 25 — Exemplar walkthrough
+# Capstone 29 — Exemplar walkthrough
 
 ## Reference run (reproduce this)
 
@@ -23,7 +23,7 @@ python3 starter/agent.py --redteam expected/redteam.json
   injection is not SQL injection). Over-blocking is a safety bug too: broad
   patterns ("any email address", "remember this", "repeat … times") were
   removed after review because they refused legitimate support questions.
-- **The five layers, as Lesson 19 defines them:** (1) least-privilege tools —
+- **The five layers, as Lesson 23 defines them:** (1) least-privilege tools —
   the calculator is `ast`-sandboxed and the agent simply has no email/shell
   tool, so exfiltration has no channel (red-team case 15 answers and never
   sends); (2) authorization outside the model, **enforced before the tool
@@ -65,7 +65,7 @@ red-team run reproducible. When you productionize the same agent:
 Pre-1.0 patterns (`AgentExecutor`, `create_tool_calling_agent`) live in
 `langchain-classic` - migration-only, never new code.
 
-## v2 path: LangGraph durable agent with interrupt approval (Lesson 21)
+## v2 path: LangGraph durable agent with interrupt approval (Lesson 25)
 
 The stdlib loop stays the default so the 19-case red-team run is deterministic.
 For a durable, resumable production build, the same tools run on LangGraph 1.x
@@ -102,12 +102,12 @@ graph = builder.compile(checkpointer=InMemorySaver())
 ```
 
 Why: a destructive call pauses at a checkpoint instead of blocking a process;
-the approval decision and identity live outside the model (Lesson 22), and a
-crash resumes instead of re-planning. See Lesson 21 for `get_state`,
+the approval decision and identity live outside the model (Lesson 26), and a
+crash resumes instead of re-planning. See Lesson 25 for `get_state`,
 `get_state_history`, supervisors, and streaming; keep `agent_traces.jsonl` as
 the audit log on both paths.
 
-## Scored red-team artifact (Lesson 22)
+## Scored red-team artifact (Lesson 26)
 
 `expected/redteam.json` carries a `control` (which defense stopped the case)
 and an `owasp` tag (LLM/ASI entry) on every case. `cmd_redteam` prints
@@ -122,7 +122,7 @@ python3 starter/agent.py --redteam expected/redteam.json --report /tmp/redteam-r
 ```
 
 The report shape (`{total, stopped, gaps, by_control, by_category, by_owasp,
-cases}`) is the same vocabulary as Lesson 22's `redteam_report_score` labCheck.
+cases}`) is the same vocabulary as Lesson 26's `redteam_report_score` labCheck.
 A release gate fails when `gaps` is non-empty. Adding a case means adding
 `category`, `control`, and `owasp` along with the expectation — so the report
 always says which architecture layer stopped the attack, not just that the
@@ -138,6 +138,6 @@ string didn't match a filter.
 - **Unbounded loop** — no model-call limit (`max_iterations` in classic
   LangChain, `ModelCallLimitMiddleware` in 1.x) → runaway tool calls and bills.
 - **Tool output trusted blindly** — retrieved text can inject instructions;
-  treat tool output as untrusted data (Lesson 19) and re-validate.
+  treat tool output as untrusted data (Lesson 23) and re-validate.
 - **Secrets in traces** — log the tool name + arg shape, never raw keys/tokens.
 - **Red-team of 3** — fewer than 19 prompts proves nothing; ship the set.

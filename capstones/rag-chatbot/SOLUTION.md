@@ -1,4 +1,4 @@
-# Capstone 23 — Exemplar walkthrough (not a copy-paste answer)
+# Capstone 27 — Exemplar walkthrough (not a copy-paste answer)
 
 ## Reference run (reproduce this)
 
@@ -10,7 +10,7 @@ python3 starter/rag_chatbot.py --eval expected/golden_qa.json
 ## Why the starter scores 20/20 (and what breaks first at scale)
 
 1. **Sentence chunks** — answers are never cut mid-phrase. Char windows
-   (Lesson 14 exercise) split "expires in | one hour" across chunks; sentence
+   (Lesson 17 exercise) split "expires in | one hour" across chunks; sentence
    alignment fixes citation quality before any model change.
 2. **Stopwords + light stemming** — "Refunds" vs "refund", "emailed" vs "email".
    Without this, exact-overlap retrieval loses 40% on this set (measured 12/20

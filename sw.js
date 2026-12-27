@@ -13,7 +13,7 @@
 // Bump CACHE_VERSION together with COURSE_DATA.meta.version / PWA.VERSION
 // (scripts/test-pwa.mjs enforces the match; a bump also drops old caches).
 
-const CACHE_VERSION = 'genai-v2.6.0';
+const CACHE_VERSION = 'genai-v2.7.0';
 
 const SHELL = [
     'index.html',
@@ -25,9 +25,13 @@ const SHELL = [
     'certificate.js',
     'review-queue.js',
     'pwa.js',
+    'rubric.js',
+    'notebook.js',
+    'provider-toggle.js',
     'ai-animations.js',
     'quiz-system.js',
     'course-data.js',
+    'lessons-fallback.js',
     'practical-examples.js',
     'loader.js',
     'main.js',
@@ -38,17 +42,21 @@ const SHELL = [
     'lessons/beginner/neural_networks_intro.json',
     'lessons/beginner/ai_ethics.json',
     'lessons/beginner/math_refresher.json',
+    'lessons/beginner/ai_assisted_engineering.json',
     'lessons/intermediate/practical_scikit.json',
     'lessons/intermediate/mlops_basics.json',
     'lessons/advanced/practical_tensorflow.json',
     'lessons/advanced/practical_transformers.json',
     'lessons/advanced/embeddings.json',
     'lessons/advanced/transfer_learning.json',
+    'lessons/advanced/multimodal_llms.json',
+    'lessons/advanced/local_on_device.json',
     'lessons/expert/prompt_engineering.json',
     'lessons/expert/reasoning_models.json',
     'lessons/expert/rag_vector_databases.json',
     'lessons/expert/fine_tuning_peft.json',
     'lessons/expert/llm_evaluation.json',
+    'lessons/expert/llm_ops.json',
     'lessons/expert/practical_langchain.json',
     'lessons/expert/frontier_map.json',
     'lessons/research/practical_agents.json',
@@ -57,7 +65,8 @@ const SHELL = [
     'lessons/research/ai_security_redteam.json',
     'lessons/research/capstone_rag_chatbot.json',
     'lessons/research/capstone_finetune.json',
-    'lessons/research/capstone_agent.json'
+    'lessons/research/capstone_agent.json',
+    'lessons/research/capstone_mcp_agent.json'
 ];
 
 // Runtime assets cached on demand while online (versioned under CACHE_VERSION).

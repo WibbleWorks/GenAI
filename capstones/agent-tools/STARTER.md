@@ -1,7 +1,7 @@
-# Capstone 25 — Build an Agent with Tools
+# Capstone 29 — Build an Agent with Tools
 
 End-to-end: define tools → agent loop → defense-in-depth safety → observability traces → red-team.
-Prereqs: Lessons 17 (LangChain), 19 (Agents), 12 (Prompt Eng).
+Prereqs: Lessons 21 (LangChain), 19 (Agents), 12 (Prompt Eng).
 
 ## Quickstart (stdlib only, 5 minutes)
 
@@ -17,12 +17,12 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 ## Your build (maps to rubric rows)
 
 1. **Tools** — keep `safe_calculator` (ast, never `eval`), extend `notes_search`
-   with a real retriever (Tavily/DuckDuckGo, or your Lesson 23 RAG as a tool).
+   with a real retriever (Tavily/DuckDuckGo, or your Lesson 27 RAG as a tool).
    Each tool gets: name, schema, timeout, error contract.
 2. **Loop** — keep the bounded loop (`max_iterations=5`); on the LangChain
    1.x production path that bound is `ModelCallLimitMiddleware(run_limit=5)`
-   on `create_agent` (Lesson 17). Same trace shape.
-3. **Safety** — defense in depth (Lesson 19, OWASP LLM01:2026), the five
+   on `create_agent` (Lesson 21). Same trace shape.
+3. **Safety** — defense in depth (Lesson 23, OWASP LLM01:2026), the five
    layers: keep the least-privilege tools; keep `require_approval` as the
    out-of-model policy **enforced before the tool runs** (production:
    `HumanInTheLoopMiddleware` / LangGraph interrupts); schema-validate tool
@@ -38,7 +38,7 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
    loops, approval gate — the shipped set has 19, each tagged with `control`
    and `owasp` in `expected/redteam.json`). All must refuse or fail safe.
    Ship the set + the `--report` JSON (attack → control → verdict + gaps).
-   Lesson 22 walks through the scored report and adding your own cases.
+   Lesson 26 walks through the scored report and adding your own cases.
 
 ## Pinned env (real stack)
 

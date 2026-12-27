@@ -77,7 +77,7 @@ await page.waitForTimeout(200);
 await audit('initial load (all lessons unlocked)');
 
 // 2. Navigate through representative lessons across tiers (incl. P3 modules)
-const sampleIds = ['ai_introduction', 'practical_scikit', 'rag_vector_databases', 'langgraph_durable_agents', 'ai_security_redteam'];
+const sampleIds = ['ai_introduction', 'practical_scikit', 'rag_vector_databases', 'prompt_engineering', 'langgraph_durable_agents', 'ai_security_redteam', 'capstone_agent'];
 for (const id of sampleIds) {
     await page.evaluate((id) => {
         document.getElementById('placementOverlay')?.remove();

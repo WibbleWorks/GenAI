@@ -1,0 +1,230 @@
+{
+  "id": "multimodal_llms",
+  "title": "Multimodal LLMs",
+  "subtitle": "Documents, Screenshots, Audio, and Image Generation APIs",
+  "level": "advanced",
+  "number": 13,
+  "estimatedTime": 45,
+  "difficulty": 3,
+  "prerequisites": [
+    "practical_transformers",
+    "transfer_learning",
+    "embeddings"
+  ],
+  "content": "<div class=\"lesson-section\">\n    <h3>🎯 What You'll Be Able to Do</h3>\n    <ul>\n        <li>Explain how vision-language models turn images (patches) and audio into tokens an LLM can reason over</li>\n        <li>Design a document-extraction pipeline (PDFs, scans, forms) with schema validation and confidence checks</li>\n        <li>Reason about screenshot/UI agents, speech I/O, and image-generation APIs</li>\n        <li>Evaluate multimodal systems for hallucination, OCR/field accuracy, and safety</li>\n    </ul>\n    <p><strong>Before you start:</strong> Lesson 10 (Transformers), Lesson 11 (Embeddings), Lesson 12 (Transfer Learning). You should be comfortable with the transformer pipeline and RAG basics (Lesson 17).</p>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>👁️ From Pixels to Tokens</h3>\n    <p>A <strong>vision-language model (VLM)</strong> pairs a vision encoder with a language model: the image is split into fixed-size patches (commonly 14×14 or 16×16 pixels), each patch is embedded like a \"visual token\", and the resulting sequence is projected into the LLM's token stream. The model then attends to text and image tokens together.</p>\n    <ul>\n        <li><strong>Resolution costs tokens.</strong> A 1024×1024 image at patch 16 is 64×64 = 4,096 patch tokens before any downsampling/tiling scheme. More resolution helps small text but multiplies cost and latency — budget image tokens like you budget prompt tokens (Lesson 15).</li>\n        <li><strong>Native multimodal vs bolted-on.</strong> Some models are trained natively on interleaved text/image/audio; others attach an adapter/projector to a frozen LLM. Both can work; check the model's documented modalities and limits.</li>\n        <li><strong>Audio I/O</strong> uses speech encoders/decoders (ASR → text tokens; TTS from text) or speech-to-speech models. Latency, turn-taking, and diarization matter more than benchmark scores for real-time voice.</li>\n        <li><strong>Video</strong> is sampled frames + audio; token cost explodes quickly. Prefer event detection and sparse sampling.</li>\n    </ul>\n    <div class=\"code-example\" style=\"margin: 1rem 0; border-left: 4px solid var(--ai-purple);\" data-code-id=\"cb-p4-mm-1\"><div class=\"code-caption\" style=\"background: var(--surface-light); padding: 0.5rem; border-radius: 4px 4px 0 0; font-size: 0.875rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;\"><span>Image patches become visual tokens — count them in your context budget</span><span style=\"display: flex; gap: 0.25rem;\"><button class=\"btn-small\" onclick=\"aiLabCopy('cb-p4-mm-1')\" aria-label=\"Copy code\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--surface-color); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;\">📋 Copy</button><button class=\"btn-small\" onclick=\"aiLabOpenInColab('cb-p4-mm-1')\" aria-label=\"Open in Colab\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--ai-orange); color: var(--text-inverse); border: none; border-radius: 4px; cursor: pointer;\">☁️ Open in Colab</button></span></div><pre style=\"margin: 0; padding: 1rem; background: var(--code-bg); border-radius: 0 4px 4px 0; overflow-x: auto; font-size: 0.875rem;\" tabindex=\"0\" role=\"region\" aria-label=\"Code block\"><code class=\"language-python\">def image_tokens(width: int, height: int, patch: int = 14, extra: int = 1) -&gt; int:\n    \"\"\"Rough patch-token count for a VLM (extra = separator/CLS tokens).\"\"\"\n    return (width // patch) * (height // patch) + extra\n\n# A 448x448 page with 14px patches -&gt; 32*32 = 1,024 visual tokens\nprint(image_tokens(448, 448))</code></pre><div id=\"cb-p4-mm-1\" class=\"code-source\" style=\"display:none;\">def image_tokens(width: int, height: int, patch: int = 14, extra: int = 1) -&gt; int:\n    \"\"\"Rough patch-token count for a VLM (extra = separator/CLS tokens).\"\"\"\n    return (width // patch) * (height // patch) + extra\n\n# A 448x448 page with 14px patches -&gt; 32*32 = 1,024 visual tokens\nprint(image_tokens(448, 448))</div></div>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>📄 Document Extraction: the Top Enterprise Use Case</h3>\n    <p>Most enterprise \"multimodal AI\" is document work: invoices, claims, contracts, forms, statements, scanned PDFs. Modern pipelines combine layout/OCR with a VLM and end in a <strong>validated schema</strong>:</p>\n    <ol>\n        <li><strong>Ingest &amp; render</strong> pages to images at the right DPI (keep the original for citations).</li>\n        <li><strong>Extract</strong> either with a VLM + JSON/Pydantic schema (including page/bbox citations where supported) or OCR + rules for rigid forms.</li>\n        <li><strong>Validate</strong> types, ranges, totals (line items sum to the invoice total), and required fields; reject or flag low-confidence fields.</li>\n        <li><strong>Human review</strong> for flagged fields and high-stakes decisions; log the model/version/prompt used.</li>\n    </ol>\n    <p><strong>Pitfalls:</strong> multi-column layouts, handwriting, rotated pages, tables split across pages, and models confidently inventing a field that isn't printed. Never treat a VLM's extraction as verified financial/medical data without validation and review.</p>\n    <div class=\"code-example\" style=\"margin: 1rem 0; border-left: 4px solid var(--ai-purple);\" data-code-id=\"cb-p4-mm-2\"><div class=\"code-caption\" style=\"background: var(--surface-light); padding: 0.5rem; border-radius: 4px 4px 0 0; font-size: 0.875rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;\"><span>Schema-constrained document extraction (validate before trusting)</span><span style=\"display: flex; gap: 0.25rem;\"><button class=\"btn-small\" onclick=\"aiLabCopy('cb-p4-mm-2')\" aria-label=\"Copy code\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--surface-color); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;\">📋 Copy</button><button class=\"btn-small\" onclick=\"aiLabOpenInColab('cb-p4-mm-2')\" aria-label=\"Open in Colab\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--ai-orange); color: var(--text-inverse); border: none; border-radius: 4px; cursor: pointer;\">☁️ Open in Colab</button></span></div><pre style=\"margin: 0; padding: 1rem; background: var(--code-bg); border-radius: 0 4px 4px 0; overflow-x: auto; font-size: 0.875rem;\" tabindex=\"0\" role=\"region\" aria-label=\"Code block\"><code class=\"language-python\"># pip install \"openai&gt;=1.0\" \"pydantic&gt;=2.0\"\n# Last verified: 2026-12\nimport json, os\nfrom openai import OpenAI\n\nclient = OpenAI()   # OpenAI-compatible endpoint; swap base_url/model for your provider\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"vendor\": {\"type\": \"string\"}, \"total\": {\"type\": \"number\"}},\n    \"required\": [\"vendor\", \"total\"],\n    \"additionalProperties\": False,\n}\n\ndef extract_invoice(image_url: str) -&gt; dict:\n    resp = client.chat.completions.create(\n        model=os.environ.get(\"MODEL_ID\", \"gpt-4.1-mini\"),\n        messages=[{\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"text\", \"text\": \"Extract vendor and total as JSON.\"},\n                {\"type\": \"image_url\", \"image_url\": {\"url\": image_url}},\n            ],\n        }],\n        response_format={\"type\": \"json_schema\", \"json_schema\": {\"name\": \"invoice\", \"schema\": SCHEMA}},\n    )\n    data = json.loads(resp.choices[0].message.content)\n    if float(data[\"total\"]) &lt;= 0:\n        raise ValueError(\"total must be positive\")\n    return data</code></pre><div id=\"cb-p4-mm-2\" class=\"code-source\" style=\"display:none;\"># pip install \"openai&gt;=1.0\" \"pydantic&gt;=2.0\"\n# Last verified: 2026-12\nimport json, os\nfrom openai import OpenAI\n\nclient = OpenAI()   # OpenAI-compatible endpoint; swap base_url/model for your provider\nSCHEMA = {\n    \"type\": \"object\",\n    \"properties\": {\"vendor\": {\"type\": \"string\"}, \"total\": {\"type\": \"number\"}},\n    \"required\": [\"vendor\", \"total\"],\n    \"additionalProperties\": False,\n}\n\ndef extract_invoice(image_url: str) -&gt; dict:\n    resp = client.chat.completions.create(\n        model=os.environ.get(\"MODEL_ID\", \"gpt-4.1-mini\"),\n        messages=[{\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"text\", \"text\": \"Extract vendor and total as JSON.\"},\n                {\"type\": \"image_url\", \"image_url\": {\"url\": image_url}},\n            ],\n        }],\n        response_format={\"type\": \"json_schema\", \"json_schema\": {\"name\": \"invoice\", \"schema\": SCHEMA}},\n    )\n    data = json.loads(resp.choices[0].message.content)\n    if float(data[\"total\"]) &lt;= 0:\n        raise ValueError(\"total must be positive\")\n    return data</div></div>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>🧱 Vision RAG and Screenshot/UI Agents</h3>\n    <ul>\n        <li><strong>Vision RAG:</strong> extend the RAG capstone (Lesson 27) with page images: OCR text + layout metadata for retrieval, then pass the top page images/regions to the VLM; require page/region citations. Multimodal embeddings can retrieve over images, but keep provenance and per-tenant access control.</li>\n        <li><strong>Screenshot/UI agents:</strong> a model takes a screenshot (pixels) or the accessibility tree and proposes actions (click, type) in a loop. Grounding errors (wrong element) are common; prefer the accessibility tree where available, constrain allowed actions, sandbox the session, and require human approval for destructive/payment actions (Lesson 23).</li>\n        <li><strong>UI injection:</strong> web pages can contain instructions aimed at the agent (indirect prompt injection). Treat page text as untrusted (Lesson 26).</li>\n        <li><strong>Audio:</strong> ASR (speech-to-text) for meetings/calls, TTS for outbound; evaluate word error rate on your domain vocabulary and check for hallucinated words on silence/noise.</li>\n    </ul>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>🎨 Image Generation APIs (Brief)</h3>\n    <p>Image generation (diffusion or autoregressive image models) is a separate workload from understanding: prompts specify style/subject; controls include size/aspect, seeds, and optional reference images. Use provenance/watermarking where available, respect provider safety policies, and never treat a generated image as evidence about the world. For this course, focus on <em>understanding</em> documents and screenshots first.</p>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>📏 Evaluating Multimodal Systems</h3>\n    <ul>\n        <li><strong>Task eval over benchmark scores:</strong> build a labeled set of your real documents/screenshots with field-level ground truth.</li>\n        <li><strong>Metrics:</strong> field precision/recall, exact-match for structured outputs, OCR character/word error, table consistency, citation accuracy, and human review rate.</li>\n        <li><strong>Hallucination checks:</strong> ask for page/region citations, compare extracted values against OCR text, and test blank/corrupt pages.</li>\n        <li><strong>Calibration and safety:</strong> measure confidence vs accuracy; test prompt-injection text embedded in images/documents; red-team before launch (Lesson 26).</li>\n    </ul>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>💻 Try It</h3>\n    <div class=\"labchecks-mount\" data-labchecks=\"multimodal_llms\"></div>\n    <div class=\"interactive-lab-mount\" data-mount=\"lab\"></div>\n</div>",
+  "concepts": [
+    "Multimodal LLMs",
+    "Vision-language models",
+    "Document extraction",
+    "OCR",
+    "UI agents",
+    "Audio I/O",
+    "Image generation",
+    "Multimodal evaluation"
+  ],
+  "quiz": {
+    "id": "multimodal_llms_quiz",
+    "title": "Multimodal LLMs Quiz",
+    "passingScore": 60,
+    "timeLimit": 420,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple-choice",
+        "question": "How does a typical vision-language model ingest an image?",
+        "options": [
+          {
+            "text": "It splits the image into patches, embeds each patch as a visual token, and projects them into the LLM's token stream",
+            "isCorrect": true
+          },
+          {
+            "text": "It converts the image to a single string of bytes",
+            "isCorrect": false
+          },
+          {
+            "text": "It runs OCR only and ignores pixels",
+            "isCorrect": false
+          },
+          {
+            "text": "It stores the image in a vector database and never reads it",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Patch embeddings become visual tokens that the transformer attends to alongside text. Higher resolution → more tokens → more cost/latency.",
+        "difficulty": 2,
+        "concept": "Vision-language models"
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "question": "What is the most defensible design for extracting invoice fields from scanned PDFs?",
+        "options": [
+          {
+            "text": "VLM/OCR extraction with a strict JSON schema, validation (totals/ranges), confidence flags, and human review for flagged fields",
+            "isCorrect": true
+          },
+          {
+            "text": "Ask a VLM to summarize the PDF and trust the prose answer",
+            "isCorrect": false
+          },
+          {
+            "text": "Skip validation because the model is accurate",
+            "isCorrect": false
+          },
+          {
+            "text": "Store the raw model output directly as the financial record",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Document extraction is high-stakes: constrain output with a schema, validate cross-field invariants, flag low confidence, and keep a human in the loop for exceptions.",
+        "difficulty": 2,
+        "concept": "Document extraction"
+      },
+      {
+        "id": "q3",
+        "type": "multiple-choice",
+        "question": "Which is a key risk specific to screenshot/UI agents?",
+        "options": [
+          {
+            "text": "Wrong-click grounding errors and prompt injection from untrusted page content",
+            "isCorrect": true
+          },
+          {
+            "text": "They cannot take screenshots",
+            "isCorrect": false
+          },
+          {
+            "text": "They never need permissions",
+            "isCorrect": false
+          },
+          {
+            "text": "They always use the accessibility tree",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "UI agents act on pixels/trees and can click the wrong element or follow instructions embedded in page text. Constrain actions, sandbox, and require approval for destructive steps.",
+        "difficulty": 2,
+        "concept": "UI agents"
+      },
+      {
+        "id": "q4",
+        "type": "multiple-choice",
+        "question": "Which statement about image generation APIs is right?",
+        "options": [
+          {
+            "text": "They are a separate workload from image understanding and should not be treated as evidence about the world",
+            "isCorrect": true
+          },
+          {
+            "text": "They replace OCR for document extraction",
+            "isCorrect": false
+          },
+          {
+            "text": "They are deterministic across providers",
+            "isCorrect": false
+          },
+          {
+            "text": "Generated images never need provenance or safety review",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Image generation (diffusion/autoregressive) is distinct from VLM understanding; use provenance/safety controls and don't confuse generated pixels with facts.",
+        "difficulty": 1,
+        "concept": "Image generation"
+      },
+      {
+        "id": "q5",
+        "type": "mcq-code",
+        "question": "Spot the problem in this multimodal extraction call:",
+        "code": "resp = client.chat.completions.create(\n    model=\"vision-model\",\n    messages=[{\"role\": \"user\", \"content\": \"extract the total\"}],\n)",
+        "options": [
+          {
+            "text": "No image was attached to the message and no output schema/validation is enforced",
+            "isCorrect": true
+          },
+          {
+            "text": "The model name is too short",
+            "isCorrect": false
+          },
+          {
+            "text": "chat.completions is the wrong API for images",
+            "isCorrect": false
+          },
+          {
+            "text": "Nothing is wrong — text-only messages extract totals",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "The message contains only text (no image_url part) and relies on free-form prose. Attach the image and constrain output with a schema/validation.",
+        "difficulty": 2,
+        "concept": "Multimodal LLMs"
+      },
+      {
+        "id": "q6",
+        "type": "code-completion",
+        "question": "Complete the token estimate for a 224×224 image with 14px patches (ignore separator tokens).",
+        "code": "def image_tokens(width, height, patch=14):\n    return ___\n\nassert image_tokens(224, 224) == 256",
+        "answers": [
+          "(width // patch) * (height // patch)",
+          "(width//patch)*(height//patch)"
+        ],
+        "explanation": "224/14 = 16 patches per side → 16×16 = 256 visual tokens. Multiplying patches is the right unit; images are not free tokens.",
+        "difficulty": 2,
+        "concept": "Multimodal LLMs"
+      },
+      {
+        "id": "q7",
+        "type": "ordering",
+        "question": "Order the pipeline for trustworthy document extraction.",
+        "items": [
+          "Ingest/render the page (keep the original for citations)",
+          "Extract fields with a VLM/OCR into a strict schema",
+          "Validate types, ranges, and cross-field totals; flag low confidence",
+          "Route flagged/high-stakes fields to human review and log the model/prompt version"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Ingest → structured extraction → validation/flags → human review. Skipping validation or review turns a plausible extraction into bad data.",
+        "difficulty": 2,
+        "concept": "Document extraction"
+      }
+    ]
+  },
+  "labChecks": [
+    {
+      "id": "vision_tokens_estimate",
+      "kind": "pyodide-assert",
+      "prompt": "Estimate visual tokens\nWrite image_tokens(width, height, patch=14, extra=1) returning (width // patch) * (height // patch) + extra. Use it to compare a 448x448 page with a 1024x1024 page.",
+      "starterCode": "def image_tokens(width, height, patch=14, extra=1):\n    \"\"\"Return the VLM patch-token count for an image.\"\"\"\n    raise NotImplementedError(\"implement me\")",
+      "assertCode": "assert image_tokens(224, 224) == 257\nassert image_tokens(224, 224, extra=0) == 256\nassert image_tokens(448, 448) == 1025\nassert image_tokens(448, 448, 16, 0) == 28 * 28\nassert image_tokens(1024, 1024, 16, 0) == 4096\nprint(\"LABCHECK_PASS\")",
+      "points": 2
+    },
+    {
+      "id": "vision_extract_schema",
+      "kind": "colab-assert",
+      "prompt": "Run a schema-constrained vision extraction in Colab\nInstall openai>=1 and pydantic>=2, send an image with a JSON-schema response_format, validate the returned dict (vendor/total), and reject non-positive totals.",
+      "starterCode": "# pip install \"openai>=1.0\" \"pydantic>=2.0\"   (Colab / local; not Pyodide)\n# Last verified: 2026-12\nimport json, os\nfrom openai import OpenAI\n\ndef extract_invoice(image_url: str) -> dict:\n    client = OpenAI()\n    resp = client.chat.completions.create(\n        model=os.environ.get(\"MODEL_ID\", \"gpt-4.1-mini\"),\n        messages=[{\"role\": \"user\", \"content\": [\n            {\"type\": \"text\", \"text\": \"Extract vendor and total as JSON.\"},\n            {\"type\": \"image_url\", \"image_url\": {\"url\": image_url}},\n        ]}],\n        response_format={\"type\": \"json_object\"},\n    )\n    return json.loads(resp.choices[0].message.content)\n\ndata = extract_invoice(\"https://example.com/invoice.png\")\nassert \"vendor\" in data and float(data[\"total\"]) > 0",
+      "assertCode": "assert isinstance(data, dict) and \"vendor\" in data and float(data[\"total\"]) > 0\nprint(\"LABCHECK_PASS\")",
+      "points": 2
+    }
+  ],
+  "animation": {
+    "type": "build-transformer",
+    "title": "Pixels to Tokens: Multimodal Transformer",
+    "description": "Walk the transformer phases (embedding -> positional encoding -> self-attention -> FFN -> stack). In a VLM the same stack also attends to image-patch tokens.",
+    "controls": [
+      "nextTransformerStep",
+      "prevTransformerStep"
+    ]
+  },
+  "lastVerified": "2026-12",
+  "tracks": {
+    "builder": "recommended",
+    "researcher": "required",
+    "leader": "optional"
+  }
+}

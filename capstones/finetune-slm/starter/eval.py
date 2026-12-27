@@ -3,7 +3,7 @@
 
 Metrics: exact-match rate + keyword-hit rate (each golden item lists
 required keywords). Compares --base preds vs --tuned preds and demands the
-tuned model not regress (Lesson 16: base-vs-tuned, no eval leakage — the
+tuned model not regress (Lesson 19: base-vs-tuned, no eval leakage — the
 golden set must be disjoint from training data).
 
 Usage:

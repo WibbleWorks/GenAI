@@ -24,7 +24,7 @@ jobs:
       - name: node --check on all source
         run: |
           set -e
-          for f in freshness.js usefulness.js certificate.js review-queue.js pwa.js ai-animations.js quiz-system.js course-data.js practical-examples.js main.js loader.js auth.js sw.js; do
+          for f in freshness.js usefulness.js certificate.js review-queue.js pwa.js rubric.js notebook.js provider-toggle.js ai-animations.js quiz-system.js course-data.js lessons-fallback.js practical-examples.js main.js loader.js auth.js sw.js; do
             node --check "$f" && echo "OK: $f"
           done
 
@@ -74,6 +74,8 @@ jobs:
         run: node scripts/test-review-queue.mjs
       - name: PWA manifest / service-worker shell tests (C4)
         run: node scripts/test-pwa.mjs
+      - name: rubric / notebook / provider-toggle tests (C6-C8)
+        run: node scripts/test-p4-ui.mjs
 
   codeblocks:
     name: Code execution smoke (pyodide asserts + static checks)
@@ -104,6 +106,10 @@ jobs:
         run: |
           python3 capstones/agent-tools/starter/agent.py --redteam capstones/agent-tools/expected/redteam.json --report /tmp/redteam-report.json
           python3 -c "import json; r=json.load(open('/tmp/redteam-report.json')); assert r['total']==19 and r['stopped']==19 and r['gaps']==[] and r['by_control'] and r['by_category'] and r['by_owasp'] and all('attack' in c and 'control' in c for c in r['cases']); print('REDTEAM REPORT OK', r['total'], 'cases,', len(r['by_control']), 'controls')"
+      - name: "Capstone #4 MCP agent golden-set + red-team (stdlib)"
+        run: |
+          python3 capstones/mcp-agent/starter/agent.py --golden-set capstones/mcp-agent/expected/golden_set.json | tail -2
+          python3 capstones/mcp-agent/starter/agent.py --redteam capstones/mcp-agent/expected/redteam.json | tail -2
 
   smoke:
     name: Browser smoke test

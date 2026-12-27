@@ -1,91 +1,31 @@
 // scripts/validate-lessons.mjs
 //
-// Roadmap T6.7. Loads the MERGED COURSE_DATA (course-data.js + practical-examples.js)
-// using a minimal DOM shim, then validates every lesson against
-// docs/lesson.schema.json using a lightweight schema validator (no external
-// deps - the subset of JSON Schema we actually use here is small).
+// D6 (PLAN 2026-12): validates every lesson JSON under lessons/<level>/ (via
+// lessons/manifest.json) against docs/lesson.schema.json using a lightweight
+// schema validator (no external deps), plus per-type quiz semantic checks and
+// the standalone quantum-course lessons.
 //
 // Run locally:
 //   node scripts/validate-lessons.mjs
 //
 // CI: runs as a CI job (see .github/workflows/ci.yml).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
-// --- Minimal DOM shim shared context so course-data.js + practical-examples.js evaluate ---
-const ctx = {
-  console,
-  Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp,
-  parseInt, parseFloat, isNaN, Infinity, NaN, undefined,
-  Set, Map, Promise, Symbol, Proxy, Reflect,
-  setTimeout, setInterval, clearInterval,
-  Intl,
-  requestAnimationFrame: () => {}, cancelAnimationFrame: () => {},
-};
-// We need `window`, `document`, `localStorage`, `navigator` available as globals
-ctx.window = {
-  animations: { startAnimation: () => {}, stopAnimation: () => {}, drawFrame: () => {} },
-  quiz: { cancelQuiz: () => {}, startQuiz: () => {}, endQuiz: () => {}, currentQuiz: null },
-  course: {
-    completedLessons: new Set(), markLessonComplete: () => {}, adaptiveLearning: () => {},
-    logActivity: () => {}, findLesson: () => null, showLesson: () => {},
-    startAnimation: () => {}, startQuiz: () => {},
-    buildNavigation: () => {}, updateProgress: () => {}, updateNavigation: () => {},
-    currentLessonId: null, currentLevel: 'beginner',
-    completedLessonsEl: null, avgScoreEl: null, currentScoreEl: null,
-    masteredTopicsEl: null, confidenceLevelEl: null,
-    progressFill: { setAttribute: () => {}, style: {} },
-    progressText: null, courseNav: null,
-    confidenceLevels: {}, scores: {}
-  },
-  aiLab: { runCurrentCode: () => {}, createInteractiveLab: () => '', runCode: async () => ({success: true, output: ''}), colabUrlFor: () => '' },
-  aiLabCopy: () => {},
-  aiLabOpenInColab: () => {},
-  mountInteractiveLabs: () => {},
-  runCurrentCode: () => {},
-  quiz: { cancelQuiz: () => {} }
-};
-ctx.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, body: null };
-ctx.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-try { ctx.navigator = { clipboard: { writeText: async () => {} } }; } catch (e) { /* read-only */ }
-try { ctx.location = { reload: () => {} }; } catch (e) { /* read-only */ }
-ctx.CanvasRenderingContext2D = class {};
-ctx.Image = class {};
-// Intentionally do NOT set ctx.module - the CJS export lines at the bottom
-// of each file check `typeof module !== 'undefined'` and skip themselves.
-// (Trying to set module would trigger block-scoped class refs that don't exist
-//  outside the wrapped `if (COURSE_DATA)` block in practical-examples.js.)
-ctx.COURSE_DATA = undefined;
-
-// Create a shared context that BOTH files evaluate in
-vm.createContext(ctx);
-
-const cd = readFileSync(join(ROOT, 'course-data.js'), 'utf8');
-const pe = readFileSync(join(ROOT, 'practical-examples.js'), 'utf8');
-
-// Append a global-assignment line so the `const COURSE_DATA` declared at the top
-// of course-data.js leaks into the vm context (const is block-scoped otherwise).
-// In vm contexts, `globalThis` IS the context object, so this propagates correctly.
-const cdForVm = cd + '\n;globalThis.COURSE_DATA = COURSE_DATA;';
-const peForVm = pe + '\n;globalThis.COURSE_DATA = COURSE_DATA;';
-
-vm.runInContext(cdForVm, ctx, { filename: 'course-data.js' });
-// Make COURSE_DATA visible to practical-examples.js's `typeof COURSE_DATA` check.
-// In the vm context, the `const COURSE_DATA` declaration in practical-examples.js
-// would redeclare, but since the file structure is a top-level `if (typeof COURSE_DATA === 'undefined') { ... } else { ... }`,
-// the check passes and the else block executes without redeclaring.
-// We also copy it to ctx.window for any code using window.COURSE_DATA.
-ctx.window.COURSE_DATA = ctx.COURSE_DATA;
-
-vm.runInContext(peForVm, ctx, { filename: 'practical-examples.js' });
-
-const courseDataLoaded = ctx.COURSE_DATA || ctx.window.COURSE_DATA;
+const LEVELS = ['beginner', 'intermediate', 'advanced', 'expert', 'research'];
+const manifest = JSON.parse(readFileSync(join(ROOT, 'lessons', 'manifest.json'), 'utf8'));
+const courseDataLoaded = { levels: {} };
+for (const lvl of LEVELS) courseDataLoaded.levels[lvl] = { lessons: {} };
+for (const entry of manifest.lessons) {
+    const lesson = JSON.parse(readFileSync(join(ROOT, entry.path), 'utf8'));
+    if (!courseDataLoaded.levels[entry.level]) courseDataLoaded.levels[entry.level] = { lessons: {} };
+    courseDataLoaded.levels[entry.level].lessons[entry.id] = lesson;
+}
 
 // --- Lightweight JSON-Schema subset validator ---
 function validate(obj, schema, path = '') {
@@ -226,7 +166,6 @@ if (fail > 0) {
 console.log(`LESSON SCHEMA VALIDATION PASSED (${pass} lessons valid against docs/lesson.schema.json)`);
 
 // --- P4: standalone quantum-course lessons validate against the same schema ---
-import { readdirSync, existsSync } from 'node:fs';
 const qDir = join(ROOT, 'quantum-course', 'lessons');
 if (existsSync(qDir)) {
     let qpass = 0, qfail = 0;
