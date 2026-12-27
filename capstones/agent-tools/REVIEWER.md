@@ -1,4 +1,4 @@
-# Capstone 21 — Reviewer script (9 minutes)
+# Capstone 23 — Reviewer script (9 minutes)
 
 1. **Red-team** (3 min): rerun `--redteam`. 19/19 (or their extended set all pass)?
    Any pass-by-luck (flaky on rerun) → red-team ≤3.

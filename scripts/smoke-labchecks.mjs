@@ -60,6 +60,8 @@ const COURSE_DATA = ctx.COURSE_DATA;
 
 // --- Reference solutions (must pass the asserts) ---
 const SOLUTIONS = {
+  token_budget_calc: `def reasoning_cost(n_answers, in_tokens, reasoning_tokens, out_tokens, price_in, price_out):
+    return round((n_answers * in_tokens * price_in + n_answers * (reasoning_tokens + out_tokens) * price_out) / 1_000_000, 4)`,
   sklearn_stratified_split: `from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 
@@ -205,13 +207,13 @@ for (const lvl of ['beginner', 'intermediate', 'advanced', 'expert', 'research']
     }
   }
 }
-if (allLessons.length !== 21) { fail++; failures.push(`expected 21 lessons, saw ${allLessons.length}`); }
+if (allLessons.length !== 23) { fail++; failures.push(`expected 23 lessons, saw ${allLessons.length}`); }
 
 // ... and every track's required route is a walkable chain covering its plan.
 const EXPECTED_REQUIRED = {
-  builder: [1, 2, 3, 4, 6, 7, 10, 12, 13, 16, 18, 19, 20, 21],
-  researcher: [1, 2, 3, 4, 5, 9, 10, 11, 14, 15, 18],
-  leader: [1, 2, 4, 7, 12, 13, 15, 19],
+  builder: [1, 2, 3, 4, 6, 7, 10, 12, 14, 17, 19, 20, 21, 22, 23],
+  researcher: [1, 2, 3, 4, 5, 9, 10, 11, 13, 15, 16, 19],
+  leader: [1, 2, 4, 7, 12, 14, 16, 21],
 };
 const byNumber = new Map(allLessons.map(l => [l.number, l]));
 for (const [track, nums] of Object.entries(EXPECTED_REQUIRED)) {

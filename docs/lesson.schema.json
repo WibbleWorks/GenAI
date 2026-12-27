@@ -156,7 +156,8 @@
             "gradient-descent",
             "build-transformer",
             "bias-dashboard",
-            "loss-landscape"
+            "loss-landscape",
+            "mcp-flow"
           ]
         },
         "title": { "type": "string" },
