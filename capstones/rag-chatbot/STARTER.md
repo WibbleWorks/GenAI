@@ -1,7 +1,7 @@
-# Capstone 23 — Mini RAG Chatbot
+# Capstone 27 — Mini RAG Chatbot
 
 End-to-end: ingest → chunk → embed → index → retrieve → rerank → cite → serve → eval.
-Prereqs: Lessons 12 (Prompt Eng), 14 (RAG), 16 (LLM Eval).
+Prereqs: Lessons 15 (Prompt Eng), 17 (RAG), 19 (LLM Eval).
 
 ## 30-minute quickstart
 
@@ -20,7 +20,7 @@ toy parts with the real stack (below) while keeping the interfaces.
 
 1. **Corpus + chunking** — replace `CORPUS` with your docs (team wiki, PDFs via
    `pypdf`, markdown files). Keep sentence chunks or move to token windows
-   (Lesson 14). Record chunk size/overlap in your README.
+   (Lesson 17). Record chunk size/overlap in your README.
 2. **Embeddings + index** — swap `score()` for `sentence-transformers`
    (`BAAI/bge-small-en-v1.5`) + Chroma or FAISS. Keep the `retrieve()` signature.
 3. **Rerank + cite** — keep MMR diversity; add a cross-encoder rerank if you
@@ -28,7 +28,7 @@ toy parts with the real stack (below) while keeping the interfaces.
 4. **Serve** — keep `POST /ask → {answer, citations}`; log p95 latency.
    Budget: p95 < 4s on the golden set.
 5. **Eval** — extend `expected/golden_qa.json` to 50+ items from YOUR corpus,
-   add Ragas faithfulness/answer-relevance (Lesson 16), and beat the starter's bar.
+   add Ragas faithfulness/answer-relevance (Lesson 19), and beat the starter's bar.
 
 ## Pinned env (real stack)
 

@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
     'use strict';
 
-    var VERSION = '2.6.0';
+    var VERSION = '2.7.0';
     var SW_URL = 'sw.js';
     var state = 'unknown';
     var listeners = [];

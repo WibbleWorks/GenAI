@@ -17,7 +17,6 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import vm from 'node:vm';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -26,33 +25,14 @@ const PYODIDE_OK = new Set(['numpy', 'pandas', 'sklearn', 'scipy', 'micropip',
   'math', 'json', 're', 'ast', 'operator', 'collections', 'itertools',
   'functools', 'random', 'statistics', 'datetime', 'time', 'hashlib']);
 
-// --- Load COURSE_DATA via vm shim ---
-const ctx = {
-  console: { log: () => {}, warn: () => {}, error: () => {} },
-  Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp,
-  parseInt, parseFloat, isNaN, Infinity, NaN, undefined,
-  Set, Map, Promise, Symbol, Proxy, Reflect,
-  setTimeout, setInterval, clearInterval, Intl,
-  requestAnimationFrame: () => {}, cancelAnimationFrame: () => {},
-};
-ctx.window = {
-  animations: {}, quiz: {}, course: {}, aiLab: {},
-  aiLabCopy: () => {}, aiLabOpenInColab: () => {},
-  mountInteractiveLabs: () => {}, mountLabChecks: () => {}, mountCapstoneSubmit: () => {},
-  runLabCheck: () => {}, submitCapstone: () => {}, runCurrentCode: () => {},
-};
-ctx.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, body: null };
-ctx.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-try { ctx.navigator = { clipboard: { writeText: async () => {} } }; } catch (e) { /* read-only */ }
-try { ctx.location = { reload: () => {} }; } catch (e) { /* read-only */ }
-ctx.CanvasRenderingContext2D = class {};
-ctx.Image = class {};
-ctx.COURSE_DATA = undefined;
-vm.createContext(ctx);
-vm.runInContext(readFileSync(join(ROOT, 'course-data.js'), 'utf8') + '\n;globalThis.COURSE_DATA = COURSE_DATA;', ctx);
-ctx.window.COURSE_DATA = ctx.COURSE_DATA;
-vm.runInContext(readFileSync(join(ROOT, 'practical-examples.js'), 'utf8') + '\n;globalThis.COURSE_DATA = COURSE_DATA;', ctx);
-const COURSE_DATA = ctx.COURSE_DATA;
+// --- Load lessons from JSON (D6: manifest is the source of truth) ---
+const LEVELS = ['beginner', 'intermediate', 'advanced', 'expert', 'research'];
+const manifest = JSON.parse(readFileSync(join(ROOT, 'lessons', 'manifest.json'), 'utf8'));
+const COURSE_DATA = { levels: {} };
+for (const lvl of LEVELS) COURSE_DATA.levels[lvl] = { lessons: {} };
+for (const entry of manifest.lessons) {
+    COURSE_DATA.levels[entry.level].lessons[entry.id] = JSON.parse(readFileSync(join(ROOT, entry.path), 'utf8'));
+}
 
 function pyCompile(code) {
   const p = join(tmpdir(), `cb-${Date.now()}-${Math.floor(Math.random() * 1e6)}.py`);

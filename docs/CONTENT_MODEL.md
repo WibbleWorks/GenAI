@@ -1,16 +1,10 @@
 # Content Model
 
-This document defines the shape of a *lesson* in the Generative AI & Machine Learning Course. It maps directly to entries under `COURSE_DATA.levels.<level>.lessons.<id>` in `course-data.js` and `practical-examples.js`, and is formalized as JSON Schema in **`docs/lesson.schema.json`**.
+This document defines the shape of a *lesson* in the Generative AI & Machine Learning Course. Every lesson is a JSON file at `lessons/<level>/<id>.json` (30 core lessons; D6), validated by **`docs/lesson.schema.json`**; `lessons/manifest.json` and `lessons-fallback.js` are generated from those files.
 
-## Why a schema?
+## Why a schema and JSON-only lessons?
 
-Today, course content lives in JavaScript source files because the renderer reads `COURSE_DATA` directly. That's fast but has costs:
-
-- **Non-developers can't edit** content safely - one missing comma breaks the whole course's load.
-- **No validation** before changes ship - broken lessons show as a blank course area (`CRITICAL_REVIEW.md` P14).
-- **No version migration** path - we can't evolve saved progress when the lesson shape changes.
-
-The schema documents the contract and lets future tooling validate edits before they ship - whether edits come from a JS file, a JSON file, or a CMS. As of phase-8 it's documentation; later phases will enforce it with a linter.
+Before D6, course content lived inline in JavaScript (`course-data.js` / `practical-examples.js`). That was fast but had costs: non-developers couldn't edit safely, there was no validation before shipping, and there was no migration path for the lesson shape. Now JSON files are the single source of truth: the schema validates every lesson in CI, `loader.js` overlays JSON over the generated offline fallback, and progress stays keyed by stable lesson ids.
 
 ## The lesson shape
 
@@ -91,17 +85,20 @@ These are matched in `ai-animations.js` `drawFrame()`. Teaching a new type requi
 
 If you reference an animation `type` outside this list, the renderer falls back to a "coming soon" panel rather than throwing (fixing Review P1).
 
-## How to add a new lesson
+## How to add a new lesson (D6: JSON-only)
 
-1. **Decide its `number` and `level`**. Renumber subsequent lessons up by one.
-2. **Write the lesson object** in `course-data.js` (foundations) or `practical-examples.js` (everything else), match the schema above, and use the helpers `createCodeBlock(code, language, caption)`, `renderInteractiveLab()`, `renderCloudGuide(key)`, and `renderQuantumCloudGuide(key)`.
-3. **Pin every `pip install`** with a version and add a `# Last verified: YYYY-MM` comment. The CI linter at `scripts/lint-version-pinning.js` will fail unpinned installs.
-4. **Write at least 5 quiz questions** with `passingScore: 60`. Each question needs a concept tag that appears in `lesson.concepts`.
-5. **Wire prereqs** so the lesson unlocks at the right point.
-6. **Verify locally**:
-   - `node --check course-data.js` (or `practical-examples.js`)
-   - `node tests/smoke.mjs` (run a Python http server first)
-7. **Open a PR**; CI runs the smoke test + version-pin linter on every change.
+1. **Decide its `number` and `level`**. Renumber subsequent lessons (and cross-references) if inserting mid-course; numbers must stay sequential 1..N and monotonic across level buckets.
+2. **Create `lessons/<level>/<id>.json`** directly — JSON is the single source of truth (there are no inline lesson bodies any more). Match `docs/lesson.schema.json`; code blocks are rendered HTML `.code-example` + `.code-source` blocks (add `data-variants` for provider-variant blocks).
+3. **Pin every `pip install`** with a version and add a `# Last verified: YYYY-MM` comment; set `lastVerified` on the lesson. The CI linter at `scripts/lint-version-pinning.js` will fail unpinned installs.
+4. **Write at least 5 quiz questions** with `passingScore: 60`. Each question's `concept` tag must appear in `lesson.concepts`.
+5. **Wire prereqs and tracks** (`required`/`recommended`/`optional` per track).
+6. **Regenerate manifest + fallback**:
+   - `node scripts/extract-lessons.mjs` (validates JSON, writes `lessons/manifest.json` + `lessons-fallback.js`)
+   - `node scripts/extract-lessons.mjs --check`
+   - `node scripts/validate-lessons.mjs`
+   - `node scripts/test-loader.mjs`
+   - `node tests/smoke.mjs` (serve locally first; or let CI run browser smoke)
+7. **Open a PR**; CI runs schema/manifest/loader/unit tests, codeblocks, smoke (+offline), and a11y.
 
 ## Optional extensions (P0 scaffold, PLAN P1/P3/P4)
 
@@ -111,23 +108,22 @@ Shipped so far: quiz types (`mcq-code`, `code-completion`, `ordering` — all in
 - `Question.type` (every type scores 0/1 per question): `multiple-choice` (`options`: exactly 4, one correct); `mcq-code` (same plus required `code` snippet — spot-the-bug); `code-completion` (`code` containing a `___` blank + `answers[]`, matched trimmed/case-folded with whitespace collapsed); `ordering` (`items`: exactly 4 strings + `correctOrder`: permutation of 0..3, rendered with keyboard-accessible Up/Down buttons and `aria-live` announcements).
 - `tracks`: `{builder, researcher, leader}` each `required|recommended|optional`. Display name for `leader` is Manager; id stays `leader` for compat.
 - `capstone`: `{id, starterPath, goldenSet?, latencyBudgetP95?, minRedTeam?}` pointing into `capstones/<slug>/`.
-- `lessons/manifest.json` (generated by `scripts/extract-lessons.mjs`): `{id, level, number, path, hash}` sorted by number. P5 `loader.js` prefers manifest entries; hash gate fails CI on inline/JSON divergence.
+- `lessons/manifest.json` (generated by `scripts/extract-lessons.mjs`): `{id, level, number, path, hash}` sorted by number; `--check` verifies hashes + no stale files + fallback sync.
 
-## JSON source of truth (P5, current)
+## JSON source of truth (D6, current)
 
-- `lessons/<level>/<id>.json` + `lessons/manifest.json` (sha hashes) are the
-  source of truth. `loader.js` (loaded before `main.js`) fetches the manifest,
-  overlays every matching lesson onto inline `COURSE_DATA` (**JSON wins**),
-  and exposes `window.courseDataReady` for boot/tests. Unknown ids
-  (e.g. quantum-course) are ignored, never leak into core.
-- Pilot: `ai_introduction` ships with **no inline body** — it renders purely
-  from JSON. The browser smoke asserts its content is non-empty.
-- `scripts/extract-lessons.mjs` writes JSON + manifest; `--check` fails CI on
-  hash drift or stale files (no silent pruning). `PILOT_JSON_ONLY` lessons are
-  never overwritten from inline.
-- Non-developer workflow: edit a JSON file → run extractor `--check` locally →
-  open a PR. CI runs manifest-check + schema (core + quantum-course) + loader
-  harness + codeblocks + smoke + a11y.
+- `lessons/<level>/<id>.json` are the single source of truth for every lesson
+  (30 core lessons). `lessons/manifest.json` (sha hashes) and
+  `lessons-fallback.js` (generated offline fallback bundle) are produced by
+  `scripts/extract-lessons.mjs`.
+- `index.html` loads `course-data.js` (level metadata only) → `lessons-fallback.js`
+  → `practical-examples.js` (AILab + widgets only) → `loader.js`. The loader
+  fetches the manifest + JSON and overlays them (inserting/reordering lessons and
+  whitelisting manifest ids — quantum-course never leaks into core), exposing
+  `window.courseDataReady`. The service worker precaches the JSON AND the fallback.
+- Edit a JSON file → run `node scripts/extract-lessons.mjs` (refresh manifest +
+  fallback) → run `--check` locally → open a PR. CI runs manifest-check + schema
+  (core + quantum-course) + loader harness + codeblocks + smoke/offline + a11y.
 
 ## Future plans
 

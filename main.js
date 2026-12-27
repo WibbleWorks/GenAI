@@ -263,7 +263,7 @@ class AICourse {
 
         // Recommended first lesson per path
         const startByPath = {
-            builder: 'practical_scikit',     // Lesson 6: scikit-learn
+            builder: 'practical_scikit',     // Lesson 7: scikit-learn
             researcher: 'math_refresher',    // Lesson 5: Math refresher (optional but emphasized)
             leader: 'ai_ethics'              // Lesson 4: Ethics
         };
@@ -435,11 +435,11 @@ class AICourse {
                 <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
                     You scored ${score}% (${correct} of ${total}).
                     ${passed
-                        ? 'Foundations (Lessons 1-5) marked complete. Jump to Lesson 6.'
+                        ? 'Foundations (Lessons 1-5) marked complete. Jump to Lesson 7.'
                         : 'You need 60% to skip Foundations. Start from Lesson 1 - you can retake the test any time from the nav header.'}
                     <br><span style="font-size: 0.85rem; color: var(--text-muted);">Track bonus (${this.learningPath || 'builder'}): ${bonusCorrect ? 'correct ✓' : 'missed'} — signal only, not scored.</span>
                 </p>
-                <button class="btn-primary" id="placementDone" style="width: 100%;">${passed ? 'Jump to Lesson 6' : 'Start from Lesson 1'}</button>
+                <button class="btn-primary" id="placementDone" style="width: 100%;">${passed ? 'Jump to Lesson 7' : 'Start from Lesson 1'}</button>
             </div>
         `;
         document.body.appendChild(overlay);
@@ -462,7 +462,7 @@ class AICourse {
 
         overlay.querySelector('#placementDone')?.addEventListener('click', () => {
             overlay.remove();
-            // On pass jump to Lesson 6 (scikit-learn); on fail start at Lesson 1.
+            // On pass jump to Lesson 7 (scikit-learn); on fail start at Lesson 1.
             // Either way the user is now in the course proper.
             const targetId = passed ? 'practical_scikit' : 'ai_introduction';
             if (this.findLesson(targetId)) this.showLesson(targetId);
@@ -657,6 +657,16 @@ class AICourse {
         if (startReviewBtn) {
             startReviewBtn.addEventListener('click', () => this.startReviewSession());
         }
+        // C8: provider selector for variant-bearing code blocks
+        const providerSelect = document.getElementById('providerToggle');
+        if (providerSelect && window.ProviderToggle) {
+            providerSelect.value = window.ProviderToggle.getActive();
+            providerSelect.addEventListener('change', (e) => {
+                window.ProviderToggle.setActive(e.target.value);
+                this.applyProvider();
+                this.logActivity(`Code examples provider: ${e.target.value}`);
+            });
+        }
     }
 
     // Export all progress as a downloadable JSON file.
@@ -665,7 +675,7 @@ class AICourse {
     exportProgress() {
         try {
             const data = {
-                version: '2.6.0',
+                version: '2.7.0',
                 exportedAt: new Date().toISOString(),
                 learningPath: this.learningPath || 'builder',
                 completedLessons: Array.from(this.completedLessons),
@@ -677,6 +687,7 @@ class AICourse {
                 certificateIssuedAt: this.certificateIssuedAt,
                 certificateName: this.certificateName,
                 reviewQueue: this.reviewQueue,
+                capstonesSubmitted: this.capstonesSubmitted,
                 usefulness: (window.Usefulness && window.Usefulness.summary)
                     ? window.Usefulness.summary(this.usefulness || {}) : undefined,
             };
@@ -717,6 +728,9 @@ class AICourse {
             this.certificateName = data.certificateName || '';
             this.reviewQueue = (window.ReviewQueue && window.ReviewQueue.parse)
                 ? window.ReviewQueue.parse(data.reviewQueue) : (data.reviewQueue || {});
+            if (data.capstonesSubmitted && typeof data.capstonesSubmitted === 'object') {
+                this.capstonesSubmitted = data.capstonesSubmitted;
+            }
 
             if (data.learningPath) {
                 this.setLearningPath(data.learningPath);
@@ -900,6 +914,9 @@ class AICourse {
                     `<button class="btn-secondary lesson-review-btn" onclick="course.startReviewSession()" title="Spaced review across lessons">
                         🔁 Spaced review (${dueReviews} due)
                     </button>` : ''}
+                <button class="btn-secondary" onclick="course.exportNotebook('${lessonId}')">
+                    📓 Export .ipynb
+                </button>
             </div>
 
             <div class="lesson-nav-buttons" style="display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
@@ -929,10 +946,13 @@ class AICourse {
             window.mountLabChecks(this.lessonContainer);
         }
 
-        // Mount capstone submission widgets (P2)
+        // Mount capstone submission widgets (P2 / C6 rubric)
         if (window.mountCapstoneSubmit) {
             window.mountCapstoneSubmit(this.lessonContainer);
         }
+
+        // C8: apply the active provider variant to code blocks in this lesson
+        this.applyProvider();
 
         // Start animation if specified
         if (lesson.animation) {
@@ -1085,8 +1105,9 @@ class AICourse {
             lessonsCompleted: this.completedLessons.size,
             totalLessons: total,
             avgScore: avg,
-            capstones: gate.done,
-            portfolioComplete: gate.missing.length === 0,
+            capstones: gate.passedIds,
+            portfolioComplete: gate.allDone,
+            portfolioBase: gate.baseDone,
             version: (this.courseData && this.courseData.meta && this.courseData.meta.version) || undefined,
         };
     }
@@ -1123,6 +1144,50 @@ class AICourse {
         } catch (e) {
             console.error('Certificate generation failed:', e);
             if (status) status.textContent = 'Could not generate certificate: ' + e.message;
+            return false;
+        }
+    }
+
+    // C8: swap variant-bearing code blocks to the active provider.
+    applyProvider() {
+        if (!window.ProviderToggle || !this.lessonContainer) return;
+        window.ProviderToggle.apply(this.lessonContainer, window.ProviderToggle.getActive());
+    }
+
+    // C7: export the rendered lesson's code blocks as an nbformat v4 .ipynb.
+    exportNotebook(lessonId) {
+        const lesson = this.findLesson(lessonId);
+        if (!lesson || !window.Notebook) return false;
+        try {
+            const blocks = [];
+            if (this.lessonContainer) {
+                this.lessonContainer.querySelectorAll('.code-example').forEach(ex => {
+                    const src = ex.querySelector('.code-source');
+                    const codeEl = ex.querySelector('pre code');
+                    const capEl = ex.querySelector('.code-caption span');
+                    let lang = 'python';
+                    if (codeEl && codeEl.className) {
+                        const m = /language-([a-z0-9_+-]+)/i.exec(codeEl.className);
+                        if (m) lang = m[1];
+                    }
+                    const code = src ? src.textContent : (codeEl ? codeEl.textContent : '');
+                    if (code && code.trim()) blocks.push({ caption: capEl ? capEl.textContent.trim() : '', code, language: lang });
+                });
+            }
+            const nb = window.Notebook.buildNotebook(lesson.title, lesson.subtitle, blocks);
+            const blob = new Blob([JSON.stringify(nb, null, 1)], { type: 'application/x-ipynb+json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = window.Notebook.slugify(lesson.title) + '.ipynb';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            this.logActivity(`Exported notebook: ${lesson.title} (${blocks.length} code blocks)`);
+            return true;
+        } catch (e) {
+            console.error('Notebook export failed:', e);
             return false;
         }
     }
@@ -1412,11 +1477,15 @@ class AICourse {
     }
 
     // P2: record a capstone self-assessment submission. Persisted via saveProgress.
-    markCapstoneSubmitted(capstoneId, selfScore, link) {
-        this.capstonesSubmitted[capstoneId] = {
-            selfScore, link, date: new Date().toISOString().slice(0, 10)
-        };
-        this.logActivity(`Submitted capstone: ${capstoneId} self-score ${selfScore}/20`);
+    markCapstoneSubmitted(capstoneId, selfScore, link, details) {
+        const extra = (details && typeof details === 'object') ? details : {};
+        const record = { selfScore, link, date: new Date().toISOString().slice(0, 10) };
+        if (extra.scores && typeof extra.scores === 'object') record.scores = extra.scores;
+        if (extra.links && typeof extra.links === 'object') record.links = extra.links;
+        if (typeof extra.passed === 'boolean') record.passed = extra.passed;
+        this.capstonesSubmitted[capstoneId] = record;
+        this.logActivity(`Submitted capstone: ${capstoneId} self-score ${selfScore}/20` +
+            (typeof extra.passed === 'boolean' ? (extra.passed ? ' (pass)' : ' (below pass)') : ''));
         this.saveProgress();
         // Refresh the widget in place
         const mount = document.querySelector(`[data-capstone-submit="${capstoneId}"]`);
@@ -1430,9 +1499,24 @@ class AICourse {
     // badge. Grandfathered when an old save (no capstonesSubmitted key) already
     // completed every lesson before this gate existed.
     capstoneGate() {
-        const ids = ['rag-chatbot', 'finetune-slm', 'agent-tools'];
+        const ids = ['rag-chatbot', 'finetune-slm', 'agent-tools', 'mcp-agent'];
+        const baseIds = ids.slice(0, 3);
         const done = ids.filter(id => this.capstonesSubmitted[id]);
-        return { ids, done, missing: ids.filter(id => !this.capstonesSubmitted[id]) };
+        const missing = ids.filter(id => !this.capstonesSubmitted[id]);
+        // A submission counts toward the portfolio tiers only if it passed the
+        // rubric; legacy records with no `passed` field (pre-C6 numeric form)
+        // are grandfathered. P4: 4/4 = Portfolio-Complete+, 3/3 base grandfathered.
+        const isPassed = (id) => {
+            const r = this.capstonesSubmitted[id];
+            return !!r && r.passed !== false;
+        };
+        const passedIds = ids.filter(isPassed);
+        const failed = done.filter(id => this.capstonesSubmitted[id].passed === false);
+        return {
+            ids, done, passedIds, failed, missing, baseIds,
+            baseDone: baseIds.every(isPassed),
+            allDone: ids.every(isPassed),
+        };
     }
 
     // P1: record a passed autograded check. Idempotent; persisted via saveProgress.
@@ -1624,21 +1708,34 @@ class AICourse {
         if (modal && message && finalScore && timeSpentEl && topicsMastered && weakAreasList) {
             if (progress >= 100) {
                 const gate = this.capstoneGate();
-                // Grandfather: saves predating the gate (key absent) with every
-                // lesson already done keep the full badge without resubmitting.
+                // Grandfather: saves predating the capstone gate (key absent) with
+                // every lesson already done keep the base badge without resubmitting.
                 const preGateSave = this._loadedWithoutCapstoneKey && gate.done.length === 0;
-                if (gate.missing.length === 0 || preGateSave) {
+                if (gate.allDone) {
                     message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
                         Congratulations! You've completed the entire AI & ML course from 101 to PhD level!<br>
                         You now have a comprehensive understanding of AI, ML, and Generative AI principles and applications.
-                        ${gate.missing.length === 0 ? '<br>🏅 <strong>Portfolio-Complete:</strong> all 3 capstones submitted.' : ''}
+                        <br>🏅 <strong>Portfolio-Complete+:</strong> all 4 capstones passed.
+                    </p>`;
+                } else if (gate.baseDone || preGateSave) {
+                    message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
+                        Congratulations! You've completed the entire AI & ML course from 101 to PhD level!<br>
+                        🏅 <strong>Portfolio-Complete:</strong> ${gate.baseDone ? '3/3 core capstones passed' : 'grandfathered (pre-gate save)'}.
+                        <br>New badge tier: submit the <strong>MCP-Connected Agent</strong> capstone (${
+                            (this.findLesson('capstone_mcp_agent') || {}).title ? 'Lesson ' + this.findLesson('capstone_mcp_agent').number : 'MCP capstone'
+                        }) for <strong>Portfolio-Complete+</strong> (4/4).${gate.failed.length ? ` Below pass: ${gate.failed.join(', ')} — revise and resubmit.` : ''}
+                    </p>`;
+                } else if (gate.missing.length === 0) {
+                    message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
+                        Lessons complete — all 4 capstones submitted, but below the pass bar (${gate.failed.join(', ')}).<br>
+                        Revise and resubmit them (≥14/20 with ≥3 on every rubric row) to earn <strong>Portfolio-Complete+</strong>.
                     </p>`;
                 } else {
                     message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
-                        Lessons complete — ${gate.done.length}/3 capstones submitted.<br>
-                        Submit the portfolio capstones to earn the <strong>Portfolio-Complete</strong> badge:
-                        missing ${gate.missing.join(', ')}.<br>
-                        Open each capstone lesson and use the submission widget.
+                        Lessons complete — ${gate.passedIds.length}/4 capstones passed (${gate.done.length} submitted).<br>
+                        Submit and pass the portfolio capstones to earn the <strong>Portfolio-Complete</strong> badge:
+                        missing ${gate.missing.join(', ')}.${gate.failed.length ? ` Below pass: ${gate.failed.join(', ')}.` : ''}<br>
+                        Open each capstone lesson and use the self-grade rubric widget.
                     </p>`;
                 }
             } else if (progress >= 50) {

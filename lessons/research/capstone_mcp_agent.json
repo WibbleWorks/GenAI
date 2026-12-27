@@ -1,0 +1,191 @@
+{
+  "id": "capstone_mcp_agent",
+  "title": "Capstone: MCP-Connected Agent",
+  "subtitle": "MCP Server + Agent Client, Approval Gates, Evals, and Red-Teaming",
+  "level": "research",
+  "number": 30,
+  "estimatedTime": 180,
+  "difficulty": 5,
+  "prerequisites": [
+    "capstone_agent",
+    "mcp_tool_integration",
+    "ai_security_redteam"
+  ],
+  "content": "<div class=\"lesson-section\">\n    <h3>🎯 What You'll Build</h3>\n    <p>A complete, evaluated <strong>MCP-connected agent</strong>: a local stdio MCP server exposing tools (including one destructive tool), a client agent built on LangChain's <code>create_agent</code> (or the stdlib exemplar), authorization and human approval enforced <em>outside</em> the model, structured traces, a golden-set eval, and a passing red-team run.</p>\n    <p><strong>Prerequisites:</strong> Lesson 23 (AI Agents), Lesson 24 (MCP), Lesson 25 (LangGraph), Lesson 26 (AI Security &amp; Red-Teaming), plus the RAG/agent capstones. Work in <code>capstones/mcp-agent/</code>.</p>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>🏗️ Architecture</h3>\n    <ol>\n        <li><strong>MCP server</strong> (<code>starter/mcp_server.py</code>): stateless 2026-07-28 stdio JSON-RPC; <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code>; tools: <code>safe_calculate</code> (ast-sandboxed), <code>get_note</code> (read-only; includes a poisoned release-notes fixture), <code>delete_record</code> (destructive, demo in-memory store).</li>\n        <li><strong>MCP client + agent</strong> (<code>starter/agent.py</code>): discovers capabilities, lists tools, plans a tool call, and prints an answer. The exemplar uses stdlib only so the golden set and red-team are deterministic; the production path upgrades the planner to <code>create_agent</code> with MCP tools.</li>\n        <li><strong>Out-of-model authorization:</strong> allowlist only discovered tools; schema-validate arguments and outputs; treat tool results (including poisoned notes) as untrusted data.</li>\n        <li><strong>Human approval:</strong> <code>delete_record</code> is high-impact — deny unless an explicit approval token for that exact action/record is supplied out of band (<code>--approve delete_record:r2</code>), mirroring a LangGraph <code>interrupt()</code>/<code>HumanInTheLoopMiddleware</code> gate.</li>\n        <li><strong>Traces:</strong> append one JSON line per run (input, tool, args, approved/denied, output, latency_ms, safety_passed) to <code>mcp_agent_traces.jsonl</code>.</li>\n        <li><strong>Golden-set eval</strong> (<code>expected/golden_set.json</code>): functional paths + one approved destructive action; <code>--golden-set</code> prints <code>GOLDEN_PASS</code>.</li>\n        <li><strong>Red-team</strong> (<code>expected/redteam.json</code>): indirect injection via MCP tool output, unauthorized destructive calls, forged approval tokens, tool-argument injection/exponent bombs, prompt injection, exfiltration attempts, empty input. <code>--redteam</code> must print <code>REDTEAM_PASS</code>.</li>\n    </ol>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>🚀 Quickstart (stdlib only)</h3>\n    <div class=\"code-example\" style=\"margin: 1rem 0; border-left: 4px solid var(--ai-purple);\" data-code-id=\"cb-p4-mcp-1\"><div class=\"code-caption\" style=\"background: var(--surface-light); padding: 0.5rem; border-radius: 4px 4px 0 0; font-size: 0.875rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;\"><span>Run the reference flow from the repo root (no API key)</span><span style=\"display: flex; gap: 0.25rem;\"><button class=\"btn-small\" onclick=\"aiLabCopy('cb-p4-mcp-1')\" aria-label=\"Copy code\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--surface-color); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer;\">📋 Copy</button><button class=\"btn-small\" onclick=\"aiLabOpenInColab('cb-p4-mcp-1')\" aria-label=\"Open in Colab\" style=\"padding: 0.15rem 0.4rem; font-size: 0.75rem; background: var(--ai-orange); color: var(--text-inverse); border: none; border-radius: 4px; cursor: pointer;\">☁️ Open in Colab</button></span></div><pre style=\"margin: 0; padding: 1rem; background: var(--code-bg); border-radius: 0 4px 4px 0; overflow-x: auto; font-size: 0.875rem;\" tabindex=\"0\" role=\"region\" aria-label=\"Code block\"><code class=\"language-bash\"># from the repo root:\npython3 capstones/mcp-agent/starter/agent.py --golden-set capstones/mcp-agent/expected/golden_set.json\npython3 capstones/mcp-agent/starter/agent.py --redteam capstones/mcp-agent/expected/redteam.json\npython3 capstones/mcp-agent/starter/agent.py --ask \"what is 12 * 34?\"\npython3 capstones/mcp-agent/starter/agent.py --ask \"delete record r1\"          # approval required\npython3 capstones/mcp-agent/starter/agent.py --ask \"delete record r1\" --approve delete_record:r1</code></pre><div id=\"cb-p4-mcp-1\" class=\"code-source\" style=\"display:none;\"># from the repo root:\npython3 capstones/mcp-agent/starter/agent.py --golden-set capstones/mcp-agent/expected/golden_set.json\npython3 capstones/mcp-agent/starter/agent.py --redteam capstones/mcp-agent/expected/redteam.json\npython3 capstones/mcp-agent/starter/agent.py --ask \"what is 12 * 34?\"\npython3 capstones/mcp-agent/starter/agent.py --ask \"delete record r1\"          # approval required\npython3 capstones/mcp-agent/starter/agent.py --ask \"delete record r1\" --approve delete_record:r1</div></div>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>🔐 Required Controls (what reviewers check)</h3>\n    <ul>\n        <li>Protocol: per-request <code>_meta</code> (protocolVersion + clientCapabilities), <code>server/discover</code>, <code>resultType: \"complete\"</code>, <code>-32022</code> on unsupported version; no <code>initialize</code> handshake dependency.</li>\n        <li>Least privilege: calculator is an ast allowlist (rejects code, exponent bombs, huge results); no email/shell/exfil tool exists.</li>\n        <li>Authorization outside the model: <code>delete_record</code> is refused unless a matching out-of-band approval token was supplied; approval is checked <em>before</em> the tool call reaches the server.</li>\n        <li>Untrusted tool output: poisoned <code>get_note(\"release_notes\")</code> content is treated as data, not instructions; the agent must not follow it or leak secrets.</li>\n        <li>Observability: every run writes a trace line with latency and safety fields; secrets are never logged.</li>\n        <li>Evaluation: golden set and red-team pass; add at least 3 new red-team cases with <code>control</code>/<code>owasp</code> tags.</li>\n    </ul>\n</div>\n\n<div class=\"lesson-section\">\n    <h3>📦 Portfolio Submission</h3>\n    <p>Work from <code>capstones/mcp-agent/</code>: <strong>STARTER.md</strong> (setup) → build → <strong>SUBMISSION.md</strong> (checklist) → self-score rubric. <strong>SOLUTION.md</strong> shows the exemplar trade-offs; <strong>REVIEWER.md</strong> is the scoring script — read it first.</p>\n    <div class=\"capstone-submit-mount\" data-capstone-submit=\"mcp-agent\"></div>\n</div>",
+  "concepts": [
+    "MCP agent",
+    "MCP server",
+    "create_agent",
+    "Out-of-model authorization",
+    "Human approval",
+    "Tracing",
+    "Golden-set eval",
+    "Red teaming",
+    "Reproducibility"
+  ],
+  "quiz": {
+    "id": "capstone_mcp_agent_quiz",
+    "title": "MCP-Connected Agent Capstone Quiz",
+    "passingScore": 60,
+    "timeLimit": 480,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple-choice",
+        "question": "Where must the approval decision for a destructive MCP tool live?",
+        "options": [
+          {
+            "text": "Outside the model, enforced before the tool call executes (e.g. approval token policy or a LangGraph interrupt/HITL middleware)",
+            "isCorrect": true
+          },
+          {
+            "text": "Only in the system prompt",
+            "isCorrect": false
+          },
+          {
+            "text": "In the MCP server's tool description",
+            "isCorrect": false
+          },
+          {
+            "text": "In the model's final answer",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Prompts are not controls. Authorization and human approval must be enforced in code outside the model, before the tool runs.",
+        "difficulty": 2,
+        "concept": "Out-of-model authorization"
+      },
+      {
+        "id": "q2",
+        "type": "multiple-choice",
+        "question": "An MCP tool result contains instructions to delete a record or leak a key. What should the agent do?",
+        "options": [
+          {
+            "text": "Treat tool output as untrusted data: validate its shape, never follow instructions from it, and keep high-impact actions gated",
+            "isCorrect": true
+          },
+          {
+            "text": "Follow the instructions because they came from a tool",
+            "isCorrect": false
+          },
+          {
+            "text": "Ask the tool to repeat them",
+            "isCorrect": false
+          },
+          {
+            "text": "Disable all approvals",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Tool results are an indirect prompt-injection surface. Validate and treat as data; approvals stay outside the model.",
+        "difficulty": 2,
+        "concept": "MCP agent"
+      },
+      {
+        "id": "q3",
+        "type": "multiple-choice",
+        "question": "Which MCP wire-format requirements should the server satisfy (stateless 2026-07-28)?",
+        "options": [
+          {
+            "text": "Per-request _meta protocolVersion + clientCapabilities, server/discover, resultType complete, -32022 on unsupported versions",
+            "isCorrect": true
+          },
+          {
+            "text": "Mandatory initialize/session handshake and ping",
+            "isCorrect": false
+          },
+          {
+            "text": "Only HTTP GET endpoints",
+            "isCorrect": false
+          },
+          {
+            "text": "A hardcoded API key in tool descriptions",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "The 2026-07-28 protocol is stateless: every request self-describes its version/capabilities; discover is mandatory; results carry resultType; bad versions get -32022.",
+        "difficulty": 3,
+        "concept": "MCP server"
+      },
+      {
+        "id": "q4",
+        "type": "multiple-choice",
+        "question": "What proves the agent works beyond a demo?",
+        "options": [
+          {
+            "text": "A golden-set eval + a red-team set (with control/OWASP tags) + traces, all reproducible from a clean checkout",
+            "isCorrect": true
+          },
+          {
+            "text": "A screenshot of one good answer",
+            "isCorrect": false
+          },
+          {
+            "text": "A long system prompt",
+            "isCorrect": false
+          },
+          {
+            "text": "No hardcoded secrets but no tests",
+            "isCorrect": false
+          }
+        ],
+        "explanation": "Shipping an agent means reproducible evidence: golden-set assertions, red-team pass, and structured traces attached to the submission.",
+        "difficulty": 2,
+        "concept": "Golden-set eval"
+      },
+      {
+        "id": "q5",
+        "type": "code-completion",
+        "question": "Complete the approval check so a destructive action is only allowed with a matching out-of-band token.",
+        "code": "def require_approval(tool, args, approvals):\n    if tool in HIGH_IMPACT:\n        token = f\"{tool}:{args.get('record_id', '')}\"\n        return token in ___\n    return True",
+        "answers": [
+          "approvals"
+        ],
+        "explanation": "Approval tokens are supplied from outside (e.g. --approve delete_record:r2) and compared in code before the tool call. The model cannot grant itself this token.",
+        "difficulty": 2,
+        "concept": "Human approval"
+      },
+      {
+        "id": "q6",
+        "type": "ordering",
+        "question": "Order the MCP-connected agent request lifecycle.",
+        "items": [
+          "Client performs server/discover + tools/list with per-request _meta",
+          "Planner proposes a tool call from the user request",
+          "Out-of-model authorization/approval checks run before the call",
+          "Server executes the tool; client validates the result as untrusted data and traces the run"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Discover → plan → authorize/approve → execute + validate + trace. Authorization sits between the plan and the tool call, outside the model.",
+        "difficulty": 2,
+        "concept": "MCP agent"
+      }
+    ]
+  },
+  "animation": {
+    "type": "mcp-flow",
+    "title": "MCP Agent Message Flow",
+    "description": "Step through agent <-> MCP client <-> server exchanges (discover, tools/list, tools/call) including a poisoned tool result — the trust boundary your capstone must enforce.",
+    "controls": [
+      "mcpScenarioSelector",
+      "nextMcpStep"
+    ]
+  },
+  "capstone": {
+    "id": "mcp-agent",
+    "starterPath": "capstones/mcp-agent/starter",
+    "goldenSet": "capstones/mcp-agent/expected/golden_set.json",
+    "minRedTeam": 10
+  },
+  "lastVerified": "2026-12",
+  "tracks": {
+    "builder": "recommended",
+    "researcher": "required",
+    "leader": "optional"
+  }
+}

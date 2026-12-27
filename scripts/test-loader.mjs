@@ -1,11 +1,12 @@
 // scripts/test-loader.mjs
 //
-// P5: proves the JSON overlay works without a browser. Stubs fetch() with
-// file reads, loads inline COURSE_DATA via the vm shim, applies the loader's
-// overlayJsonLessons, and asserts:
-//   1. ai_introduction (pilot, inline content deleted) renders from JSON
-//   2. every manifest id overlays onto a real inline lesson (no silent drops)
-//   3. unknown ids (e.g. quantum-course) are ignored, never leak into core
+// D6 (PLAN 2026-12): JSON-only loader harness. Proves without a browser that:
+//   1. overlayJsonLessons inserts every manifest lesson into empty levels
+//      (ordered by lesson number) and updates meta.totalLessons
+//   2. JSON overrides matching fallback/inline entries field-by-field
+//   3. unknown levels/ids (e.g. quantum-course) are ignored, never leaked
+//   4. lessons-fallback.js populates the offline fallback with all lessons
+//   5. loadAll() reads manifest + all JSON files via the fetch stub
 //
 // Run: node scripts/test-loader.mjs
 
@@ -18,72 +19,74 @@ import { createRequire } from 'node:module';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
-const { overlayJsonLessons } = require('../loader.js');
-
-// --- Inline COURSE_DATA via vm shim (same as validate-lessons.mjs) ---
-const ctx = {
-  console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp,
-  parseInt, parseFloat, isNaN, Infinity, NaN, undefined,
-  Set, Map, Promise, Symbol, Proxy, Reflect,
-  setTimeout, setInterval, clearInterval, Intl,
-  requestAnimationFrame: () => {}, cancelAnimationFrame: () => {},
-};
-ctx.window = {
-  animations: {}, quiz: {}, course: {}, aiLab: {},
-  aiLabCopy: () => {}, aiLabOpenInColab: () => {},
-  mountInteractiveLabs: () => {}, mountLabChecks: () => {}, mountCapstoneSubmit: () => {},
-  runLabCheck: () => {}, submitCapstone: () => {}, runCurrentCode: () => {},
-};
-ctx.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, body: null };
-ctx.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-try { ctx.navigator = { clipboard: { writeText: async () => {} } }; } catch (e) { /* read-only */ }
-try { ctx.location = { reload: () => {} }; } catch (e) { /* read-only */ }
-ctx.CanvasRenderingContext2D = class {};
-ctx.Image = class {};
-ctx.COURSE_DATA = undefined;
-vm.createContext(ctx);
-const cd = readFileSync(join(ROOT, 'course-data.js'), 'utf8');
-const pe = readFileSync(join(ROOT, 'practical-examples.js'), 'utf8');
-vm.runInContext(cd + '\n;globalThis.COURSE_DATA = COURSE_DATA;', ctx, { filename: 'course-data.js' });
-ctx.window.COURSE_DATA = ctx.COURSE_DATA;
-vm.runInContext(pe + '\n;globalThis.COURSE_DATA = COURSE_DATA;', ctx, { filename: 'practical-examples.js' });
-const COURSE_DATA = ctx.COURSE_DATA;
+const { overlayJsonLessons, loadAll } = require('../loader.js');
 
 let fail = 0;
 const check = (cond, msg) => {
-  if (cond) console.log('  ok: ' + msg);
-  else { console.error('  FAIL: ' + msg); fail++; }
+    if (cond) console.log('  ok: ' + msg);
+    else { console.error('  FAIL: ' + msg); fail++; }
 };
 
-// File-backed fetch stub
-const fetchStub = (url) => Promise.resolve(JSON.parse(readFileSync(join(ROOT, url), 'utf8')));
 const manifest = JSON.parse(readFileSync(join(ROOT, 'lessons/manifest.json'), 'utf8'));
 const jsonLessons = manifest.lessons.map(e => JSON.parse(readFileSync(join(ROOT, e.path), 'utf8')));
+const LEVELS = ['beginner', 'intermediate', 'advanced', 'expert', 'research'];
+// loadAll first: it records the manifest ids the overlay uses as a whitelist.
+const fetchStub = (url) => Promise.resolve(JSON.parse(readFileSync(join(ROOT, url), 'utf8')));
+const loaded = await loadAll(fetchStub);
 
-// 0. Pilot precondition: inline ai_introduction really has no body
-const pilotInline = COURSE_DATA.levels.beginner.lessons.ai_introduction;
-check((pilotInline.content || '') === '', 'pilot precondition: inline ai_introduction content is empty');
+const emptyCourse = () => {
+    const levels = {};
+    for (const l of LEVELS) levels[l] = { lessons: {} };
+    return { meta: { totalLessons: 0 }, levels };
+};
 
-// 1. Overlay fills the pilot from JSON
-const res = overlayJsonLessons(COURSE_DATA, jsonLessons);
-const after = COURSE_DATA.levels.beginner.lessons.ai_introduction;
-check(after.content.length > 1000, `pilot renders from JSON (${after.content.length} chars)`);
-const fromFile = JSON.parse(readFileSync(join(ROOT, 'lessons/beginner/ai_introduction.json'), 'utf8'));
-check(after.content === fromFile.content, 'pilot content byte-matches the JSON file');
-
-// 2. Every manifest id applied, none silently dropped
+// 1. Overlay inserts every manifest lesson into empty levels, ordered by number
+const fresh = emptyCourse();
+const res = overlayJsonLessons(fresh, jsonLessons);
 check(res.applied.length === manifest.lessons.length,
-  `all ${manifest.lessons.length} manifest lessons applied (${res.applied.length})`);
-
-// 3. Unknown ids never leak into core
-const r2 = overlayJsonLessons(COURSE_DATA, [{ id: 'quantum_ai_intersection', content: 'X' }, { id: 'nope', content: 'Y' }]);
-check(r2.missing.length === 2 && r2.applied.length === 0, 'unknown ids ignored (quantum cannot leak into core)');
-let leaked = false;
-for (const lvl of Object.values(COURSE_DATA.levels)) {
-  if (lvl.lessons && (lvl.lessons.quantum_ai_intersection || lvl.lessons.nope)) leaked = true;
+    `all ${manifest.lessons.length} manifest lessons applied (${res.applied.length})`);
+check(res.added.length === manifest.lessons.length,
+    `all ${manifest.lessons.length} lessons inserted into empty levels (${res.added.length})`);
+check(res.missing.length === 0, 'no missing lessons');
+check(fresh.meta.totalLessons === manifest.lessons.length, 'meta.totalLessons updated');
+let ordered = true;
+for (const l of LEVELS) {
+    const nums = Object.values(fresh.levels[l].lessons).map(x => x.number);
+    for (let i = 1; i < nums.length; i++) if (nums[i] < nums[i - 1]) ordered = false;
 }
-check(!leaked, 'core has no quantum_ai_intersection after overlay');
-void fetchStub;
+check(ordered, 'level insertion order is monotonic by lesson number');
+const first = jsonLessons[0];
+const appliedFirst = fresh.levels[first.level].lessons[first.id];
+check(appliedFirst && appliedFirst.content === first.content, 'inserted lesson has full content');
+
+// 2. Override existing fallback entry field-by-field
+const withFallback = emptyCourse();
+withFallback.levels.beginner.lessons[first.id] = { id: first.id, title: 'stale fallback', content: '' };
+const r2 = overlayJsonLessons(withFallback, [first]);
+const merged = withFallback.levels.beginner.lessons[first.id];
+check(r2.applied.length === 1 && r2.added.length === 0, 'existing fallback id is overridden, not duplicated');
+check(merged.title === first.title && merged.content === first.content, 'JSON wins field-by-field over fallback');
+
+// 3. Unknown levels/ids ignored, never leak
+const r3 = overlayJsonLessons(emptyCourse(), [
+    { id: 'quantum_ai_intersection', level: 'research', content: 'X' },
+    { id: 'nope', level: 'nowhere', content: 'Y' },
+]);
+check(r3.missing.length === 2 && r3.applied.length === 0, 'unknown lessons ignored (quantum never leaks into core)');
+
+// 4. lessons-fallback.js populates the offline copy
+const fallbackSrc = readFileSync(join(ROOT, 'lessons-fallback.js'), 'utf8');
+const fbCtx = { COURSE_DATA: emptyCourse() };
+vm.createContext(fbCtx);
+vm.runInContext(fallbackSrc, fbCtx, { filename: 'lessons-fallback.js' });
+let fbCount = 0;
+for (const l of LEVELS) fbCount += Object.keys(fbCtx.COURSE_DATA.levels[l].lessons).length;
+check(fbCount === manifest.lessons.length, `fallback bundle populates ${fbCount}/${manifest.lessons.length} lessons`);
+check(fbCtx.COURSE_DATA.meta.totalLessons === manifest.lessons.length, 'fallback updates meta.totalLessons');
+check(fbCtx.COURSE_DATA.levels.beginner.lessons[first.id]?.content === first.content, 'fallback lesson content matches JSON');
+
+// 5. loadAll() with file-backed fetch stub (already awaited above)
+check(loaded.length === manifest.lessons.length, `loadAll fetched ${loaded.length} lessons`);
 
 console.log('\n----');
 if (fail > 0) { console.error(`LOADER TEST FAILED (${fail})`); process.exit(1); }

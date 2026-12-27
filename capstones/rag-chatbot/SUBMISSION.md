@@ -1,4 +1,4 @@
-# Capstone 23 — Submission checklist
+# Capstone 27 — Submission checklist
 
 Copy into your PR/README as "Self-assessment" and tick every box with evidence.
 

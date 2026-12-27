@@ -152,7 +152,7 @@ def main():
 
     check("InMemorySaver persists state per thread_id", checkpointer_persistence)
 
-    print("== behavioral: LangGraph 1.x StateGraph / interrupt / supervisor (Lesson 21) ==")
+    print("== behavioral: LangGraph 1.x StateGraph / interrupt / supervisor (Lesson 25) ==")
 
     check("from langgraph.graph import StateGraph, START, END",
           lambda: (__import__("langgraph.graph", fromlist=["StateGraph"]).StateGraph,
@@ -282,12 +282,12 @@ def main():
 
     print("== soft probes (partner packages, reported for the audit) ==")
 
-    check("langchain_chroma.Chroma importable (Lesson 14 / capstone 23)",
+    check("langchain_chroma.Chroma importable (Lesson 17 / capstone 27)",
           lambda: __import__("langchain_chroma", fromlist=["Chroma"]).Chroma, hard=False)
-    check("langchain_huggingface.HuggingFaceEmbeddings importable (capstone 23)",
+    check("langchain_huggingface.HuggingFaceEmbeddings importable (capstone 27)",
           lambda: __import__("langchain_huggingface", fromlist=["HuggingFaceEmbeddings"]).HuggingFaceEmbeddings,
           hard=False)
-    check("langchain_tavily.TavilySearch importable (capstone 25)",
+    check("langchain_tavily.TavilySearch importable (capstone 29)",
           lambda: __import__("langchain_tavily", fromlist=["TavilySearch"]).TavilySearch, hard=False)
 
     # The old `langchain.text_splitter` re-export is GONE in 1.x - that is
@@ -312,7 +312,7 @@ def main():
 
     check("transformers importable", transformers_version, hard=False)
 
-    # MCP SDK v2 (Lesson 20): MCPServer (renamed from FastMCP in v2) + client session
+    # MCP SDK v2 (Lesson 24): MCPServer (renamed from FastMCP in v2) + client session
     check("mcp.server.mcpserver.MCPServer importable (MCP SDK v2)",
           lambda: __import__("mcp.server.mcpserver", fromlist=["MCPServer"]).MCPServer, hard=False)
     check("mcp ClientSession + stdio_client importable",
@@ -325,7 +325,7 @@ def main():
             from langchain.mcp import MCPAdapter
         return MCPAdapter
 
-    check("langchain.mcp.MCPAdapter importable (beta; Lesson 20 path)", _probe_langchain_mcp, hard=False)
+    check("langchain.mcp.MCPAdapter importable (beta; Lesson 24 path)", _probe_langchain_mcp, hard=False)
 
     print()
     if STRICT and NOTES:

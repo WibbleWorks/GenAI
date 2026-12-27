@@ -1,4 +1,4 @@
-# Capstone 24 — Reviewer script (10 minutes)
+# Capstone 28 — Reviewer script (10 minutes)
 
 1. **Prep** (2 min): rerun `train.py --data` on their data. Counts match their report? Dupes handled?
 2. **Artifacts** (2 min): adapter + merged dirs exist and reload (`from_pretrained` smoke)? No merge → repro ≤2.

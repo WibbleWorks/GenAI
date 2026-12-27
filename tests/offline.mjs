@@ -129,7 +129,7 @@ try {
 } catch (e) {
     off = { error: String(e.message || e) };
 }
-if (off.total === 25) ok('offline reload: all 25 lessons available');
+if (off.total === 30) ok('offline reload: all 30 lessons available');
 else fail('offline reload: lessons=' + off.total + ' ' + JSON.stringify(off).slice(0, 200));
 if (off.pilotChars > 1000) ok('offline reload: JSON overlay rendered (ai_introduction pilot content)');
 else fail('offline reload: pilot lesson content missing (' + off.pilotChars + ' chars)');

@@ -1,4 +1,4 @@
-# Capstone 23 — Reviewer script (10 minutes)
+# Capstone 27 — Reviewer script (10 minutes)
 
 1. **Run** (2 min): `python3 starter/rag_chatbot.py --eval expected/golden_qa.json` (or the
    learner's extended set). Expect EVAL_PASS. If it fails, stop: reproducibility row ≤2.

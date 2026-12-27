@@ -20,43 +20,19 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import vm from 'node:vm';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const PYTHON = process.env.LABCHECK_PYTHON || 'python3';
 
-// --- Load COURSE_DATA (same minimal shim as validate-lessons.mjs) ---
-const ctx = {
-  console,
-  Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp,
-  parseInt, parseFloat, isNaN, Infinity, NaN, undefined,
-  Set, Map, Promise, Symbol, Proxy, Reflect,
-  setTimeout, setInterval, clearInterval,
-  Intl,
-  requestAnimationFrame: () => {}, cancelAnimationFrame: () => {},
-};
-ctx.window = {
-  animations: {}, quiz: {}, course: {}, aiLab: {},
-  aiLabCopy: () => {}, aiLabOpenInColab: () => {},
-  mountInteractiveLabs: () => {}, mountLabChecks: () => {}, runLabCheck: () => {},
-  runCurrentCode: () => {},
-};
-ctx.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {}, body: null };
-ctx.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-try { ctx.navigator = { clipboard: { writeText: async () => {} } }; } catch (e) { /* read-only */ }
-try { ctx.location = { reload: () => {} }; } catch (e) { /* read-only */ }
-ctx.CanvasRenderingContext2D = class {};
-ctx.Image = class {};
-ctx.COURSE_DATA = undefined;
-vm.createContext(ctx);
-
-const cd = readFileSync(join(ROOT, 'course-data.js'), 'utf8');
-const pe = readFileSync(join(ROOT, 'practical-examples.js'), 'utf8');
-vm.runInContext(cd + '\n;globalThis.COURSE_DATA = COURSE_DATA;', ctx, { filename: 'course-data.js' });
-ctx.window.COURSE_DATA = ctx.COURSE_DATA;
-vm.runInContext(pe + '\n;globalThis.COURSE_DATA = COURSE_DATA;', ctx, { filename: 'practical-examples.js' });
-const COURSE_DATA = ctx.COURSE_DATA;
+// --- Load lessons from JSON (D6: lessons/manifest.json is source of truth) ---
+const LEVELS = ['beginner', 'intermediate', 'advanced', 'expert', 'research'];
+const manifest = JSON.parse(readFileSync(join(ROOT, 'lessons', 'manifest.json'), 'utf8'));
+const COURSE_DATA = { levels: {} };
+for (const lvl of LEVELS) COURSE_DATA.levels[lvl] = { lessons: {} };
+for (const entry of manifest.lessons) {
+    COURSE_DATA.levels[entry.level].lessons[entry.id] = JSON.parse(readFileSync(join(ROOT, entry.path), 'utf8'));
+}
 
 // --- Reference solutions (must pass the asserts) ---
 const SOLUTIONS = {
@@ -120,6 +96,39 @@ def monthly_cost(n_requests, price_per_1k, fixed=0.0):
 def min_n_per_variant(baseline_rate, mde, z=1.96):
     p = baseline_rate
     return math.ceil(2 * z ** 2 * p * (1 - p) / mde ** 2)`,
+  review_verdict: `def review_verdict(files_changed, lines_changed, has_tests, touches_auth):
+    if lines_changed > 400 or (touches_auth and not has_tests):
+        return "block"
+    if files_changed > 5 or lines_changed > 150 or not has_tests:
+        return "review"
+    return "ok"`,
+  vision_tokens_estimate: `def image_tokens(width, height, patch=14, extra=1):
+    return (width // patch) * (height // patch) + extra`,
+  vram_estimate: `def vram_gb(params_b, bits_per_weight, kv_cache_gb=0.0, overhead=0.20):
+    weights = params_b * (bits_per_weight / 8)
+    return round(weights * (1 + overhead) + kv_cache_gb, 2)`,
+  cost_per_success: `def cost_per_success(total_requests, failed_requests, cost_per_request):
+    successes = total_requests - failed_requests
+    if successes <= 0:
+        return float("inf")
+    return round(total_requests * cost_per_request / successes, 4)`,
+  slo_error_budget: `def error_budget_minutes(window_minutes, slo_percent):
+    return round(window_minutes * (1 - slo_percent / 100.0), 2)
+
+def burn_rate(failed_minutes, budget_minutes):
+    if budget_minutes <= 0:
+        return float("inf")
+    return round(failed_minutes / budget_minutes, 2)`,
+  context_budget_plan: `def plan_context(budget_tokens, reserve_output, fixed, optional):
+    available = max(0, budget_tokens - reserve_output)
+    used, kept, dropped = 0, [], []
+    for name, tokens in list(fixed) + list(optional):
+        if used + tokens <= available:
+            used += tokens
+            kept.append(name)
+        else:
+            dropped.append(name)
+    return {"available": available, "used": used, "kept": kept, "dropped": dropped}`,
   redteam_report_score: `def build_report(cases):
     by_category = {}
     gaps = []
@@ -221,14 +230,15 @@ for (const lvl of ['beginner', 'intermediate', 'advanced', 'expert', 'research']
     }
   }
 }
-if (allLessons.length !== 25) { fail++; failures.push(`expected 25 lessons, saw ${allLessons.length}`); }
+if (allLessons.length !== 30) { fail++; failures.push(`expected 30 lessons, saw ${allLessons.length}`); }
 
 // ... and every track's required route is a walkable chain covering its plan.
 const EXPECTED_REQUIRED = {
-  // P3: #21 langgraph_durable_agents + #22 ai_security_redteam inserted before capstones (now 23-25)
-  builder: [1, 2, 3, 4, 6, 7, 10, 12, 14, 17, 19, 20, 23, 24, 25],
-  researcher: [1, 2, 3, 4, 5, 9, 10, 11, 13, 15, 16, 19, 21, 22],
-  leader: [1, 2, 4, 7, 12, 14, 16, 22, 23],
+  // P4 final 30-lesson numbering: #6 ai_assisted_engineering, #13 multimodal_llms,
+  // #14 local_on_device, #20 llm_ops, #30 capstone_mcp_agent.
+  builder: [1, 2, 3, 4, 7, 8, 11, 14, 15, 17, 21, 23, 24, 27, 28, 29],
+  researcher: [1, 2, 3, 4, 5, 10, 11, 12, 13, 16, 18, 19, 20, 23, 25, 26, 30],
+  leader: [1, 2, 4, 8, 15, 17, 19, 20, 26, 27],
 };
 const byNumber = new Map(allLessons.map(l => [l.number, l]));
 for (const [track, nums] of Object.entries(EXPECTED_REQUIRED)) {

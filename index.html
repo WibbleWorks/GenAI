@@ -77,6 +77,14 @@
                     <div class="offline-row">
                         <span id="offlineStatus" class="offline-status" role="status" aria-live="polite" hidden>✓ Offline ready</span>
                     </div>
+                    <div class="provider-row">
+                        <label for="providerToggle">Code examples</label>
+                        <select id="providerToggle" class="provider-toggle" aria-label="Code example provider">
+                            <option value="openai">OpenAI-compatible</option>
+                            <option value="anthropic">Anthropic</option>
+                            <option value="ollama">Ollama</option>
+                        </select>
+                    </div>
                 </div>
             </nav>
 
@@ -168,9 +176,13 @@
     <script src="certificate.js"></script>
     <script src="review-queue.js"></script>
     <script src="pwa.js"></script>
+    <script src="rubric.js"></script>
+    <script src="notebook.js"></script>
+    <script src="provider-toggle.js"></script>
     <script src="ai-animations.js"></script>
     <script src="quiz-system.js"></script>
     <script src="course-data.js"></script>
+    <script src="lessons-fallback.js"></script>
     <script src="practical-examples.js"></script>
     <script src="loader.js"></script>
     <script src="main.js"></script>

@@ -1,4 +1,4 @@
-# Capstone 25 — Submission checklist
+# Capstone 29 — Submission checklist
 
 - [ ] Red-team run pasted (REDTEAM_PASS, 19-case shipped set or ≥18 extended incl. indirect injection + exfiltration + approval gate; set committed with results) + scored `--report` JSON (attack → control → verdict, gaps empty) with `control`/`owasp` tags in the set
 - [ ] `agent_traces.jsonl` sample committed; every trace has input/output/steps/latency/safety_passed

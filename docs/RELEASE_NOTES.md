@@ -1,5 +1,76 @@
 # Release Notes
 
+## 2026-12-27 — P4 backlog (plan 2026-12: B5–B9, capstone #4, C6–C8, D6)
+
+Owner: Chris Edwards (freshness owner).
+
+- **B5 context engineering:** expanded Lesson 15 (`prompt_engineering`) with
+  context-budget planning (instructions, retrieval, tool schemas, memory/state,
+  output reserve), compaction/summarization, memory write policies, lost-in-the-
+  middle ordering, tool-schema bloat, prompt caching (OpenAI automatic prefix
+  caching + Anthropic `cache_control` breakpoints/TTLs) with primary-source
+  links; estimatedTime 60→90 min; +2 quiz questions (ordering + MC) and
+  `context_budget_plan` pyodide labCheck.
+- **B6 Multimodal LLMs (Lesson 13):** patch/token model of VLMs, document
+  extraction with schema validation + human review, vision RAG, screenshot/UI
+  agents, audio I/O, image-generation APIs, multimodal evaluation; 7-question
+  quiz; `vision_tokens_estimate` pyodide + `vision_extract_schema` colab
+  labChecks; reuses `build-transformer` animation.
+- **B7 Local & On-Device Models (Lesson 14):** quantization + GGUF/AWQ/GPTQ,
+  KV cache, llama.cpp/Ollama/vLLM, GPU sizing and self-host breakeven, WebGPU
+  in-browser inference (WebLLM with OpenAI-compatible API, model cache, Web
+  Worker note; transformers.js); 7-question quiz; `vram_estimate` pyodide +
+  `ollama_local_chat` colab labChecks; reuses `llm-inference`.
+- **B8 LLM Ops (Lesson 20):** golden signals, SLOs/error budgets/burn rates,
+  OTel GenAI-style spans (`gen_ai.*`), LangSmith/Langfuse/Phoenix positioning,
+  cost attribution/quotas/routing, evals in CI + rollouts/A-B sizing, LLM
+  incident response + blameless postmortems; 7-question quiz;
+  `slo_error_budget` pyodide labCheck; reuses `ml-workflow`.
+- **B9 AI-Assisted Engineering (Lesson 6, beginner optional):** jagged
+  capabilities, plan→implement→verify, AGENTS.md context, reviewing AI code,
+  repo/issue prompt injection, least-privilege tools, approval gates,
+  verification gates; 6-question quiz (incl. code-completion + ordering);
+  `review_verdict` pyodide labCheck.
+- **Capstone #4 `capstone_mcp_agent` (Lesson 30) + `capstones/mcp-agent/`:**
+  stdlib stateless-2026-07-28 MCP server (`mcp_server.py`: safe_calculate,
+  get_note with poisoned fixture, destructive delete_record), stdlib MCP client
+  agent (`agent.py`: server/discover + tools/list, plan → out-of-model
+  authorization/approval token before tools/call, untrusted-output guard,
+  JSONL traces), `expected/golden_set.json` (8/8 GOLDEN_PASS),
+  `expected/redteam.json` (14/14 REDTEAM_PASS with control/owasp tags),
+  STARTER/SOLUTION/SUBMISSION/REVIEWER docs. UI gate extended to 4 capstones:
+  **Portfolio-Complete+ (4/4)** with 3/3 base tier grandfathered; certificate
+  labels add MCP-Connected Agent and tier text; CI runs golden-set + red-team.
+- **C6 capstone self-grade UI:** `rubric.js` defines every 5-row/0–4 rubric
+  (rag/finetune/agent/mcp); capstone submission widget renders rubric rows as
+  selects + per-row evidence-link inputs, live total (≥14 with ≥3 per row),
+  stores `{selfScore, link, scores, links, passed}` additively in
+  `capstonesSubmitted`; tests in `scripts/test-p4-ui.mjs`.
+- **C7 notebook export:** `notebook.js` builds nbformat v4.4 notebooks from a
+  lesson's code blocks (captions as markdown; Python code cells; JS/bash get
+  `%%language` magic; text as markdown); per-lesson **📓 Export .ipynb** button
+  in the lesson actions.
+- **C8 provider toggle:** `provider-toggle.js` + sidebar "Code examples" select
+  (OpenAI-compatible / Anthropic / Ollama, localStorage `aiCourseProvider`)
+  swaps `.code-example[data-variants]` blocks; Copy, Open in Colab and .ipynb
+  export use the active variant. Prompt Engineering ships a variant block.
+- **D6 JSON-only migration:** `lessons/<level>/<id>.json` are the single source
+  of truth for all 30 lessons; inline lesson bodies removed from
+  `course-data.js` (levels metadata only) and `practical-examples.js` (AILab +
+  widgets only). `scripts/extract-lessons.mjs` now validates JSON lessons,
+  rebuilds `lessons/manifest.json` (hashes) and generates
+  `lessons-fallback.js` (offline fallback); loader overlays JSON into empty
+  levels (insert/reorder, manifest whitelist) and the SW precaches JSON +
+  fallback. Tests (`validate-lessons`, `smoke-labchecks`, `smoke-codeblocks`,
+  `test-loader`, `tests/smoke.mjs`) read JSON directly.
+- **Renumbering / counts:** 25 → **30 lessons**; existing lessons resequenced
+  for insertions at #6, #13, #14, #20 and capstone #30; cross-refs updated
+  across JSON lessons, capstones, scripts and docs. 171 quiz questions (142
+  multiple-choice, 8 mcq-code, 10 code-completion, 11 ordering); 15 animations;
+  4 capstones. Versions bumped 2.6.0 → 2.7.0 (meta/PWA/sw/certificate/export).
+- Acceptance: 3-model LLM council review (verdicts in PR body).
+- _Note: entries below (P0–P3) use the pre-P4 numbering._
+
 ## 2026-12-27 — P3 depth (plan 2026-12: B3, B4, C3, C4)
 
 Owner: Chris Edwards (freshness owner).

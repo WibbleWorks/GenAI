@@ -264,6 +264,9 @@
           course.certificateName = serverProgress.certificateName || '';
           course.reviewQueue = (window.ReviewQueue && window.ReviewQueue.parse)
             ? window.ReviewQueue.parse(serverProgress.reviewQueue) : (serverProgress.reviewQueue || {});
+          if (serverProgress.capstonesSubmitted && typeof serverProgress.capstonesSubmitted === 'object') {
+            course.capstonesSubmitted = serverProgress.capstonesSubmitted;
+          }
 
           if (serverProgress.learningPath) {
             course.setLearningPath(serverProgress.learningPath);
@@ -304,6 +307,7 @@
         certificateIssuedAt: course.certificateIssuedAt || null,
         certificateName: course.certificateName || '',
         reviewQueue: course.reviewQueue || {},
+        capstonesSubmitted: course.capstonesSubmitted || {},
       };
       const { error } = await supabase
         .from('progress')
