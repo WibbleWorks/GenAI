@@ -2,7 +2,7 @@
 """Fine-tune starter: data prep runs anywhere; QLoRA training needs a GPU (Colab).
 
 Step 1 (here, CPU):  prepare() dedups + splits a JSONL instruction file.
-Step 2 (Colab GPU):  training config below (PEFT + TRL + bitsandbytes, Lesson 16).
+Step 2 (Colab GPU):  training config below (PEFT + TRL + bitsandbytes, Lesson 15).
 Step 3 (here, CPU):  starter/eval.py scores base-vs-tuned on the held-out set.
 
 Usage:
@@ -99,7 +99,7 @@ model = get_peft_model(model, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
 args = SFTConfig(output_dir="./capstone-qlora-out", num_train_epochs=2,
     per_device_train_batch_size=2, learning_rate=2e-4, report_to="none")
 SFTTrainer(model=model, train_dataset=train_ds, args=args).train()
-model.save_pretrained("./capstone-adapter")  # then merge + eval per Lesson 16
+model.save_pretrained("./capstone-adapter")  # then merge + eval per Lesson 15
 '''
 
 

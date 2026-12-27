@@ -182,10 +182,10 @@ def main():
 
     check("langchain_chroma.Chroma importable (Lesson 14 / capstone 21)",
           lambda: __import__("langchain_chroma", fromlist=["Chroma"]).Chroma, hard=False)
-    check("langchain_huggingface.HuggingFaceEmbeddings importable (capstone 19)",
+    check("langchain_huggingface.HuggingFaceEmbeddings importable (capstone 21)",
           lambda: __import__("langchain_huggingface", fromlist=["HuggingFaceEmbeddings"]).HuggingFaceEmbeddings,
           hard=False)
-    check("langchain_tavily.TavilySearch importable (capstone 21)",
+    check("langchain_tavily.TavilySearch importable (capstone 23)",
           lambda: __import__("langchain_tavily", fromlist=["TavilySearch"]).TavilySearch, hard=False)
 
     # The old `langchain.text_splitter` re-export is GONE in 1.x - that is

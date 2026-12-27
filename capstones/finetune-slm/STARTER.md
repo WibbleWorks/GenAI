@@ -21,7 +21,7 @@ python3 eval.py --golden ../expected/golden_eval.json \
    prep on it: dedup + split + report. Keep the golden set disjoint.
 2. **Train (Colab GPU)** — `python3 train.py --show-config` prints the QLoRA
    recipe (rank 8, LR 2e-4, 2 epochs, 4-bit). Run the printed cell in Colab,
-   save `./capstone-adapter`, merge to `./capstone-merged` (Lesson 16).
+   save `./capstone-adapter`, merge to `./capstone-merged` (Lesson 15).
 3. **Eval** — generate preds for base and merged models on YOUR held-out set,
    score with `eval.py`. Report exact-match + keyword-hit + an LLM-as-judge
    sample (Lesson 16). Watch for catastrophic forgetting: hold out 10–20%

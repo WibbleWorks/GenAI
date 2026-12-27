@@ -61,7 +61,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Practical Examples
 - **Version-pinned code samples**: every `pip install` is enforced by `scripts/lint-version-pinning.js`; each block has a "Last verified: YYYY-MM" stamp.
-- **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), MCP Python SDK v2 (`MCPServer`; `langchain-mcp-adapters` 0.3.x with `mcp<2`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
+- **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), MCP Python SDK v2 (`MCPServer`, `mcp.Client`; 2026-07-28 stateless protocol) + `langchain.mcp` `MCPAdapter` (beta, `langchain[mcp]>=1.4.0`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
 - **Cloud guides surfaced**: Colab, SageMaker, Vertex AI, Azure ML, IBM Quantum, Amazon Braket, Google Quantum, Azure Quantum (was dead code in Phase 1; rendered into lessons in Phase 8).
 
 ## Supported Libraries & Frameworks
@@ -72,7 +72,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 - **PyTorch** - Meta's deep learning framework
 - **HuggingFace Transformers** >= 4.51 - NLP and multimodal models
 - **LangChain** >= 1.0 - LLM application framework (LCEL, `create_agent`)
-- **MCP** - Model Context Protocol Python SDK v2 (`MCPServer`) + `langchain-mcp-adapters`; stdlib server/client example in `examples/mcp/`
+- **MCP** - Model Context Protocol Python SDK v2 (`MCPServer`, `mcp.Client`) + `langchain.mcp` `MCPAdapter` (beta; legacy `langchain-mcp-adapters` is archived); stdlib server/client example in `examples/mcp/`
 
 ### Quantum Computing
 - **Qiskit** >= 1.1 - IBM's quantum framework with ML extensions
@@ -98,7 +98,7 @@ GenAI/
 ├── quiz-system.js          # Adaptive quiz with shuffle + review mode
 ├── course-data.js          # Foundations lessons (1-5)
 ├── practical-examples.js   # Applied lessons (6-23) with labs, cloud guides, capstones
-├── examples/mcp/           # Stdlib MCP stdio server + client smoke (runs in CI)
+├── examples/mcp/           # Stdlib MCP stdio server + client + official-SDK interop smoke (CI)
 ├── main.js                 # Course controller, resume, placement test, learning paths, progress export/import
 ├── auth.js                 # Social login (Google/GitHub/email) + server-side progress sync via Supabase
 ├── auth-config.example.json # Template for Supabase config (copy to auth-config.json, gitignored)

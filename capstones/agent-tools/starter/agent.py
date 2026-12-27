@@ -7,7 +7,7 @@ final answer. Every run appends a structured trace to agent_traces.jsonl.
 Tools: safe_calculator (ast-based, never eval), notes_search (word overlap
 over local NOTES; upgrade: Tavily/web search + Lesson 21 RAG retriever).
 
-Safety = defense in depth (Lesson 21), not a filter:
+Safety = defense in depth (Lesson 19), not a filter:
   1. least-privilege tools (calculator is arithmetic-only; notes_search is read-only)
   2. authorization OUTSIDE the model, BEFORE the tool runs (require_approval policy stub)
   3. human approval for high-impact/irreversible actions (stub; production:

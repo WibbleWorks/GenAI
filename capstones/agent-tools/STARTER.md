@@ -20,7 +20,7 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 2. **Loop** — keep the bounded loop (`max_iterations=5`); on the LangChain
    1.x production path that bound is `ModelCallLimitMiddleware(run_limit=5)`
    on `create_agent` (Lesson 17). Same trace shape.
-3. **Safety** — defense in depth (Lesson 21, OWASP LLM01:2026), the five
+3. **Safety** — defense in depth (Lesson 19, OWASP LLM01:2026), the five
    layers: keep the least-privilege tools; keep `require_approval` as the
    out-of-model policy **enforced before the tool runs** (production:
    `HumanInTheLoopMiddleware` / LangGraph interrupts); schema-validate tool

@@ -4860,7 +4860,7 @@ print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shap
 <-- {"jsonrpc":"2.0","id":2,"result":{"resultType":"complete","tools":[{"name":"safe_calculate","description":"Evaluate an arithmetic expression...","inputSchema":{"type":"object","properties":{"expression":{"type":"string"}},"required":["expression"]}}],"ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{...}}}}
 --> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"safe_calculate","arguments":{"expression":"6 * 7"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 <-- {"jsonrpc":"2.0","id":3,"result":{"resultType":"complete","content":[{"type":"text","text":"42"}],"isError":false,"_meta":{"io.modelcontextprotocol/serverInfo":{...}}}}
-                `, 'json', 'Modern MCP wire protocol (stateless 2026-07-28, JSON-RPC 2.0)')}
+                `, 'text', 'Modern MCP wire protocol (stateless 2026-07-28, JSON-RPC 2.0)')}
                 <p><strong>Try it:</strong> <code>python3 examples/mcp/mcp_server.py</code> (stdio) and, in another terminal, <code>python3 examples/mcp/client_smoke.py</code> - the CI smoke runs this <code>server/discover</code> + <code>tools/list</code> + <code>tools/call</code> exchange on every PR, including a wrong-version request that expects <code>-32022</code>. With the official SDK installed, <code>python3 examples/mcp/sdk_interop_smoke.py</code> proves the same server interoperates with the real MCP SDK v2 <code>Client</code>.</p>
                 <p>In production you would use the official Python SDK (v2 renamed FastMCP to <code>MCPServer</code>):</p>
                 ${createCodeBlock(`
@@ -5083,7 +5083,7 @@ print("LABCHECK_PASS")`,
         animation: {
             type: "mcp-flow",
             title: "MCP Message Flow",
-            description: "Step through agent <-> client <-> server exchanges: tools/list, tools/call, and a poisoned tool result.",
+            description: "Step through agent <-> client <-> server exchanges: server/discover, tools/list, tools/call, and a poisoned tool result (stateless 2026-07-28).",
             controls: ["mcpScenarioSelector", "nextMcpStep"]
         }
     };
