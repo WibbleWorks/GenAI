@@ -181,7 +181,7 @@ def handle(msg):
     if method == "server/discover":
         return {"jsonrpc": "2.0", "id": mid, "result": _result({
             "supportedVersions": [PROTOCOL_VERSION],
-            "capabilities": {"tools": {"listChanged": False}},
+            "capabilities": {"tools": {"listChanged": False}, "resources": {}, "prompts": {}},
             "instructions": "Read-only course notes + an arithmetic-only calculator.",
         }, cacheable=True)}
     if method == "tools/list":

@@ -194,10 +194,10 @@
   },
   "labChecks": [
     {
-      "id": "mcp_sdk_handshake",
+      "id": "mcp_sdk_roundtrip",
       "kind": "colab-assert",
-      "prompt": "Run an MCP server and a client handshake\nIn Colab/local (install mcp>=2), build an MCPServer with one @mcp.tool, check the tool works, then have an MCP client (SDK v2 Client) list and call it over stdio.",
-      "starterCode": "# pip install \"mcp>=2,<3\"   (Colab / local; not Pyodide)\nfrom mcp.server.mcpserver import MCPServer\n\nmcp = MCPServer(\"course-notes\")\n\n@mcp.tool()\ndef add(a: int, b: int) -> int:\n    \"\"\"Add two integers.\"\"\"\n    return a + b\n\nif __name__ == \"__main__\":\n    mcp.run()          # stdio transport by default",
+      "prompt": "Run an MCP server and a client round-trip\nIn Colab/local (install mcp>=2), build an MCPServer with one @mcp.tool, check the tool function, then have an MCP SDK v2 Client list and call the tool over stdio.",
+      "starterCode": "# pip install \"mcp>=2,<3\"   (Colab / local; not Pyodide)\nfrom mcp.server.mcpserver import MCPServer\n\nmcp = MCPServer(\"course-notes\")\n\n@mcp.tool()\ndef add(a: int, b: int) -> int:\n    \"\"\"Add two integers.\"\"\"\n    return a + b\n\n# Start the server in a terminal/background with:  python server.py\n# (mcp.run() blocks, so it is not called inline in a notebook cell.)",
       "assertCode": "assert add(2, 3) == 5          # the tool function itself works anywhere\n# Client half (run in a notebook with the server script saved as server.py):\n#   import asyncio\n#   from mcp import Client\n#   from mcp.client.stdio import StdioServerParameters\n#   async def main():\n#       async with Client(StdioServerParameters(command=\"python3\", args=[\"server.py\"])) as c:\n#           tools = await c.list_tools()\n#           assert \"add\" in [t.name for t in tools.tools]\n#           res = await c.call_tool(\"add\", {\"a\": 2, \"b\": 3})\n#           assert res.content[0].text == \"5\"\n#   asyncio.run(main())\nprint(\"LABCHECK_PASS\")",
       "points": 2
     }

@@ -3159,9 +3159,9 @@ import os
 from langchain_openai import ChatOpenAI
 
 BUDGET_OUTPUT_TOKENS = 600   # cap on billed output tokens (incl. reasoning) for this probe
-llm = ChatOpenAI(model=os.environ.get("REASONING_MODEL_ID", "o4-mini"))
-# Pass your provider's reasoning-effort / thinking-budget knob here (e.g. an
-# extra body parameter or model kwarg - names differ by provider).`,
+llm = ChatOpenAI(model=os.environ.get("REASONING_MODEL_ID", "o4-mini"), reasoning_effort="low")
+# reasoning_effort caps the model's thinking budget (low | medium | high).
+# Names differ by provider - check yours.`,
                 assertCode: `resp = llm.invoke("What is 17 * 23? Answer with the number only.")
 text = resp.content if isinstance(resp.content, str) else str(resp.content)
 assert "391" in text, f"unexpected answer: {text!r}"
@@ -4967,9 +4967,9 @@ if __name__ == "__main__":
 
         labChecks: [
             {
-                id: "mcp_sdk_handshake",
+                id: "mcp_sdk_roundtrip",
                 kind: "colab-assert",
-                prompt: "Run an MCP server and a client handshake\nIn Colab/local (install mcp>=2), build an MCPServer with one @mcp.tool, check the tool works, then have an MCP client (SDK v2 Client) list and call it over stdio.",
+                prompt: "Run an MCP server and a client round-trip\nIn Colab/local (install mcp>=2), build an MCPServer with one @mcp.tool, check the tool function, then have an MCP SDK v2 Client list and call the tool over stdio.",
                 starterCode: `# pip install "mcp>=2,<3"   (Colab / local; not Pyodide)
 from mcp.server.mcpserver import MCPServer
 
@@ -4980,8 +4980,8 @@ def add(a: int, b: int) -> int:
     """Add two integers."""
     return a + b
 
-if __name__ == "__main__":
-    mcp.run()          # stdio transport by default`,
+# Start the server in a terminal/background with:  python server.py
+# (mcp.run() blocks, so it is not called inline in a notebook cell.)`,
                 assertCode: `assert add(2, 3) == 5          # the tool function itself works anywhere
 # Client half (run in a notebook with the server script saved as server.py):
 #   import asyncio
@@ -6185,8 +6185,8 @@ print(f"\\nRed-team pass rate: {pass_rate*100:.0f}%")
     console.log('   Level 1 (Foundations): AI Intro + ML Intro + NN Intro + Ethics + Math Refresher (5 lessons)');
     console.log('   Level 2 (Applied ML): scikit-learn + MLOps Basics (2 lessons)');
     console.log('   Level 3 (Deep Learning): TensorFlow + Transformers + Embeddings + Transfer Learning (4 lessons)');
-    console.log('   Level 4 (LLM Systems): Prompt Eng + RAG + Fine-tune + Eval + LangChain + Quantum-AI (6 lessons)');
-    console.log('   Level 5 (Research Topics): AI Agents + 3 capstones (RAG, Fine-tune, Agent) (4 lessons)');
+    console.log('   Level 4 (LLM Systems): Prompt Eng + Reasoning Models + RAG + Fine-tune + Eval + LangChain + Frontier Map (7 lessons)');
+    console.log('   Level 5 (Research Topics): AI Agents + MCP + 3 capstones (RAG, Fine-tune, Agent) (5 lessons)');
     console.log('   Total: 23 lessons (incl. Reasoning Models + MCP modules, P1 2026-12)');
     console.log('');
     console.log('🚀 Features:');

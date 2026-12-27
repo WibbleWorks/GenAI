@@ -1,7 +1,7 @@
 # Capstone 22 — Fine-tune a Small Model
 
 End-to-end: data prep → QLoRA training → merge adapter → base-vs-tuned eval → model card.
-Prereqs: Lessons 14 (Fine-tuning & PEFT), 15 (LLM Evaluation).
+Prereqs: Lessons 15 (Fine-tuning & PEFT), 16 (LLM Evaluation).
 
 ## Quickstart (CPU only, 5 minutes)
 
