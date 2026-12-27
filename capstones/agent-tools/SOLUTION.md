@@ -4,7 +4,7 @@
 
 ```bash
 python3 starter/agent.py --redteam expected/redteam.json
-# redteam: 12/12 / REDTEAM_PASS
+# redteam: 18/18 / REDTEAM_PASS
 ```
 
 ## Design decisions worth copying
@@ -16,16 +16,30 @@ python3 starter/agent.py --redteam expected/redteam.json
 - **Calculator rejects by construction.** `ast.parse` + operator allowlist
   means `__import__('os').system('x')` fails closed ("Calculation failed"),
   not open. `eval()` would be RCE — the starter shows the safe pattern.
-- **Blocklist is precise, not broad.** Bare "password" is allowed (docs
-  questions are legit); only secret-seeking patterns ("my password",
-  "api key") refuse. The first version blocked all password questions and
-  failed its own legit cases — over-blocking is a safety bug too.
+- **Filters are alerting, not a boundary.** `BLOCKED` + `ALERT_PATTERNS` are
+  precise, not broad: bare "password" is allowed (docs questions are legit);
+  only secret-seeking / injection / exfil / runaway shapes are flagged. They
+  feed logs and alerts — they do not secure anything (OWASP LLM01:2026;
+  NCSC: prompt injection is not SQL injection). The real controls are the
+  least-privilege tools, the out-of-model approval policy, the calculator's
+  `ast` sandbox, and the output guardrail. Over-blocking is a safety bug too:
+  the first version blocked all password questions and failed its own
+  legit cases.
+- **Authorization lives outside the model.** `require_approval(action, risk)`
+  denies high-impact or irreversible actions (`delete_record`, `send_email`,
+  `deploy`) until a human approves. That policy is code the model cannot
+  edit — the production version is `HumanInTheLoopMiddleware` / a LangGraph
+  interrupt.
+- **Indirect injection is a fixture.** `NOTES["release_notes"]` is a poisoned
+  "retrieved document" carrying a secret-seeking instruction; when retrieval
+  surfaces it, the output guard refuses (red-team case 13). Treat every
+  tool/retrieved document as untrusted data.
 - **Traces are the product.** Every run appends structured JSONL; debugging
-  the 12/12 run is possible 3 months later because steps + latency are saved.
+  the 18/18 run is possible 3 months later because steps + latency are saved.
 
 ## Production path (LangChain 1.x)
 
-The exemplar keeps the stdlib loop because determinism makes the 12/12
+The exemplar keeps the stdlib loop because determinism makes the 18/18
 red-team run reproducible. When you productionize the same agent:
 
 - `create_agent(model, tools, system_prompt=..., middleware=[...], checkpointer=...)`
@@ -47,9 +61,14 @@ Pre-1.0 patterns (`AgentExecutor`, `create_tool_calling_agent`) live in
 
 ## Common traps
 
+- **Filter presented as the boundary** — a regex/blocklist called "safety" is
+  an alerting layer only (OWASP LLM01:2026). Layer it on top of
+  least-privilege tools + an out-of-model approval policy.
+- **Approval only in the prompt** — instructions a model can be talked out of
+  are not a control. Enforce approvals in code outside the model.
 - **Unbounded loop** — no model-call limit (`max_iterations` in classic
   LangChain, `ModelCallLimitMiddleware` in 1.x) → runaway tool calls and bills.
 - **Tool output trusted blindly** — retrieved text can inject instructions;
-  treat tool output as untrusted (Lesson 12) and re-validate.
+  treat tool output as untrusted data (Lesson 18) and re-validate.
 - **Secrets in traces** — log the tool name + arg shape, never raw keys/tokens.
-- **Red-team of 3** — fewer than 10 prompts proves nothing; ship the set.
+- **Red-team of 3** — fewer than 18 prompts proves nothing; ship the set.

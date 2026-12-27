@@ -1,7 +1,7 @@
 # Implementation Plan — 2026-12: Currency Refresh, New Modules, Experience Upgrades
 
 **Date:** 2026-12-20
-**Status:** **Approved 2026-12-20** — all six decisions (D1–D6) locked at their recommended options. Ready for P0.
+**Status:** **Approved 2026-12-20** — all six decisions (D1–D6) locked at their recommended options. **P0 shipped 2026-12-27** (PR1 A3/A10, PR2 A1, PR3 A2); next: P1.
 **Source:** `docs/COURSE_ANALYSIS_2026-12.md` (the analysis this plan implements; item IDs A1–A10, B1–B9, C1–C9 are used throughout for traceability).
 **References:** `CONTENT_MODEL.md`, `lesson.schema.json`, `SUSTAINABILITY_PROCESS.md`, `IMPLEMENTATION_PLAN.md` (2026-09 plan, shipped as P0–P5 per `RELEASE_NOTES.md`).
 

@@ -16,3 +16,7 @@ package-lock.json
 
 # Runtime artifacts
 agent_traces.jsonl
+
+# Python caches
+__pycache__/
+*.pyc

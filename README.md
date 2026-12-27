@@ -138,7 +138,7 @@ The course ships with three end-to-end capstone projects, each with scaffolded c
 |--------|-------|----------|
 | 19 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
 | 20 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
-| 21 | **Build an Agent with Tools** | Define tools → create_agent + middleware → safety guardrails → observability traces → red-team adversarial set |
+| 21 | **Build an Agent with Tools** | Define tools → create_agent + middleware → defense-in-depth safety → observability traces → red-team adversarial set (18 cases) |
 
 Every capstone has a 5-row×4-level rubric (14/20 to pass) and a 5-question quiz.
 

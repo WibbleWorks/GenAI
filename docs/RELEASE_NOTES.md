@@ -1,5 +1,28 @@
 # Release Notes
 
+## 2026-12-27 — P0 trust restoration (plan 2026-12: A1, A2, A3, A10)
+
+Owner: Chris Edwards (freshness owner).
+
+- **PR1 — A3 + A10:** EU AI Act regulatory table in Lesson 4 (Art. 4/5,
+  GPAI, Art. 50, Annex I/III dates per Reg. (EU) 2026/1744; amended Art. 4
+  wording); README fixes (Cyrillic header, honest-limitations, docs table);
+  supersession pointers in `CONTENT_ROADMAP.md` + old `IMPLEMENTATION_PLAN.md`.
+- **PR2 — A1:** agent stack migrated to LangChain/LangGraph 1.x
+  (`create_agent`, `ModelCallLimitMiddleware`, checkpointer + `thread_id`)
+  in Lessons 16/18/21 (+ partner-package swaps in 13/19); quiz fixes
+  (`create_agent` is now the correct answer); latent `ast.Numbers` bug
+  fixed; provider-agnostic `LANGCHAIN_MODEL`; new CI import-smoke leg
+  (`scripts/smoke-langchain-agents.py`, behavioral with a fake model, no
+  keys) in the `codeblocks` job.
+- **PR3 — A2:** agent safety reframed as defense in depth (Lesson 18 new
+  safety section; capstone 21 five-layer guardrails with out-of-model
+  `require_approval` policy); starter filters relabeled as alerting only;
+  red-team set 12 → 18 cases (adds indirect injection via poisoned doc,
+  tool abuse, exfiltration, memory poisoning, denial-of-wallet, jailbreak).
+- Acceptance: each PR passed 3-model LLM council review before merge; plan
+  deviations recorded in `docs/IMPLEMENTATION_PLAN_2026-12.md` execution notes.
+
 ## 2026-09-19 — Portfolio tracks release (PLAN P0–P5)
 
 Owner: repo maintainer.
