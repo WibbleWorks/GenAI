@@ -4855,7 +4855,7 @@ print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shap
 # 2026-07-28 is stateless: NO initialize handshake. Every request carries its
 # version + client capabilities in params._meta; every result has resultType + _meta.serverInfo.
 --> {"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
-<-- {"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","supportedVersions":["2026-07-28"],"capabilities":{"tools":{}},"ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"course-notes-mcp","version":"1.0.0"}}}}
+<-- {"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":false},"resources":{},"prompts":{}},"ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"course-notes-mcp","version":"1.0.0"}}}}
 --> {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 <-- {"jsonrpc":"2.0","id":2,"result":{"resultType":"complete","tools":[{"name":"safe_calculate","description":"Evaluate an arithmetic expression...","inputSchema":{"type":"object","properties":{"expression":{"type":"string"}},"required":["expression"]}}],"ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{...}}}}
 --> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"safe_calculate","arguments":{"expression":"6 * 7"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
