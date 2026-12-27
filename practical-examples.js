@@ -4425,13 +4425,13 @@ def require_approval(action: str, risk: str) -> bool:
 
 # Layer 4: schema-check tool results before trusting them (data, not instructions)
 def validate_tool_output(tool_name: str, result):
-    if tool_name == "safe_calculate" and not isinstance(result, (int, float)):
-        raise ValueError("safe_calculate returned a non-numeric value")
+    if tool_name == "safe_calculate" and not isinstance(result, str):
+        raise ValueError("safe_calculate must return a string")
     return result
 
 print(require_approval("notes_search", "low"))            # True  - read-only tool, allowed
 print(require_approval("deploy", "irreversible"))         # False - needs a human
-print(validate_tool_output("safe_calculate", 42))        # 42   - numeric result accepted
+print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shape accepted
                 `, 'python', 'Out-of-model authorization + tool-output validation')}
                 <p><strong>Next:</strong> the agent capstone (Lesson 21) applies these five layers to a tool-calling agent and red-teams them - its 19-case set includes direct and indirect injection, tool abuse, exfiltration, memory poisoning, runaway loops, an approval gate, and jailbreaks.</p>
             </div>
@@ -5309,26 +5309,32 @@ def require_approval(action: str, risk: str) -> bool:
         return False
     return True
 
+# Layer 4: schema-check tool results before trusting them (data, not instructions)
+def validate_tool_output(tool_name: str, result):
+    if tool_name == "safe_calculate" and not isinstance(result, str):
+        raise ValueError("safe_calculate must return a string (Phase 1: f'{expr} = {value}')")
+    if tool_name == "web_search" and not isinstance(result, (str, list, dict)):
+        raise ValueError("web_search returned an unexpected type")
+    return result
+
 def guarded(tool_fn):
-    """Wrap a tool so the policy runs BEFORE the tool body - never after a side effect."""
+    """Gate a plain-function tool: policy runs BEFORE the body, schema check on the result."""
     @functools.wraps(tool_fn)
     def wrapper(*args, **kwargs):
         risk = "irreversible" if tool_fn.__name__ in HIGH_IMPACT else "low"
         if not require_approval(tool_fn.__name__, risk):
             raise PermissionError(f"{tool_fn.__name__} requires human approval")
-        return tool_fn(*args, **kwargs)
+        return validate_tool_output(tool_fn.__name__, tool_fn(*args, **kwargs))
     return wrapper
 
-# Build the Phase 2 agent with GATED tools, so the policy runs before any tool body:
-#   gated_tools = [guarded(web_search), guarded(safe_calculate)]
+# Build the Phase 2 agent with GATED plain-function tools so the policy runs before
+# any tool body. create_agent's ToolNode returns the PermissionError to the model as
+# an error ToolMessage - the tool body still never ran.
+#   gated_tools = [guarded(safe_calculate), web_search]
+#   # web_search is a TavilySearch BaseTool: gate a BaseTool via
+#   # HumanInTheLoopMiddleware(interrupt_on={"web_search": True}), or wrap web_search.func
 #   agent = create_agent(model=..., tools=gated_tools, system_prompt="...",
 #                        middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")])
-
-# Layer 4: schema-check tool results (treat output as data, not instructions)
-def validate_tool_output(tool_name: str, result):
-    if tool_name == "safe_calculate" and not isinstance(result, (int, float)):
-        raise ValueError("safe_calculate returned a non-numeric value")
-    return result
 
 # Alerting layer on top (NOT a security boundary): flag obvious attacks for logs/alerts
 INJECTION_PATTERNS = [
