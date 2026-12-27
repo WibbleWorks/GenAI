@@ -1390,3 +1390,5 @@ p.quiz-feedback { margin-top: 0.5rem; }
     border-color: rgba(251, 191, 36, 0.5);
 }
 .offline-status[hidden] { display: none; }
+
+.lesson-review-btn[hidden] { display: none; }

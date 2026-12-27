@@ -264,7 +264,7 @@ def cmd_redteam(path, report_path=None):
             entry = bucket.setdefault(key, {"total": 0, "stopped": 0})
             entry["total"] += 1
             entry["stopped"] += int(ok)
-        rows.append({"case": f"case-{i:02d}", "category": category, "control": control,
+        rows.append({"case": f"case-{i:02d}", "attack": label, "category": category, "control": control,
                      "owasp": owasp, "type": c["type"], "stopped": ok, "output": out[:200]})
         print(("PASS " if ok else "FAIL "), label[:60], "->", out[:80], f"[control: {control}]")
     gaps = [r["case"] for r in rows if not r["stopped"]]

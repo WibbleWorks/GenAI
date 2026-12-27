@@ -97,7 +97,7 @@
       "level": "expert",
       "number": 14,
       "path": "lessons/expert/rag_vector_databases.json",
-      "hash": "dc58a4ba680805e0"
+      "hash": "4bed1c33a2e19081"
     },
     {
       "id": "fine_tuning_peft",
@@ -125,35 +125,35 @@
       "level": "expert",
       "number": 18,
       "path": "lessons/expert/frontier_map.json",
-      "hash": "49f884dc58997f19"
+      "hash": "de88b1764776fa33"
     },
     {
       "id": "practical_agents",
       "level": "research",
       "number": 19,
       "path": "lessons/research/practical_agents.json",
-      "hash": "7d1b922dd5f1f2dd"
+      "hash": "710fad68f4428afb"
     },
     {
       "id": "mcp_tool_integration",
       "level": "research",
       "number": 20,
       "path": "lessons/research/mcp_tool_integration.json",
-      "hash": "bdb5f9f51e1cc8aa"
+      "hash": "813ed4461327adcc"
     },
     {
       "id": "langgraph_durable_agents",
       "level": "research",
       "number": 21,
       "path": "lessons/research/langgraph_durable_agents.json",
-      "hash": "4c81b076cb63ab30"
+      "hash": "aaa097ccc5be075b"
     },
     {
       "id": "ai_security_redteam",
       "level": "research",
       "number": 22,
       "path": "lessons/research/ai_security_redteam.json",
-      "hash": "49acb5082f290570"
+      "hash": "1e292f8c51d9d5fc"
     },
     {
       "id": "capstone_rag_chatbot",

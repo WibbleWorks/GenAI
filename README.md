@@ -113,7 +113,7 @@ GenAI/
 ├── ai-animations.js        # 15 animation types
 ├── quiz-system.js          # Adaptive quiz: 4 question types, shuffle + review mode
 ├── course-data.js          # Foundations lessons (1-5)
-├── practical-examples.js   # Applied lessons (6-23) with labs, cloud guides, capstones
+├── practical-examples.js   # Applied lessons (6-25) with labs, cloud guides, capstones
 ├── examples/mcp/           # Stdlib MCP stdio server + client + official-SDK interop smoke (CI)
 ├── main.js                 # Course controller, resume, placement test, learning paths, progress export/import
 ├── auth.js                 # Social login (Google/GitHub/email) + server-side progress sync via Supabase

@@ -27,6 +27,7 @@ const page = await context.newPage();
 const pageErrors = [];
 page.on('pageerror', e => pageErrors.push(e.message));
 
+page.setDefaultTimeout(180000);
 await page.goto(BASE_URL, { waitUntil: 'load' });
 
 // 1. Service worker registers + activates (cache.addAll(SHELL) finishes before `ready`).
@@ -46,16 +47,21 @@ else fail('page is not controlled by the service worker');
 
 // 3. Warm Pyodide online (fetches runtime + numpy/pandas/sklearn/scipy -> SW cache).
 let warm;
+const withTimeout = (p, ms, label) => Promise.race([
+    p,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms)),
+]);
 try {
-    warm = await page.evaluate(async () => {
-        const out = await window.aiLab.runCode('print("WARM_" + str(6 * 7))');
+    warm = await withTimeout(page.evaluate(async () => {
+        const code = 'import numpy as np\nimport sklearn\nprint("WARM_" + str(int(np.prod([6, 7]))))';
+        const out = await window.aiLab.runCode(code);
         return { mode: out.mode, output: out.output };
-    });
+    }), 240000, 'Pyodide warmup');
 } catch (e) {
     warm = { mode: 'throw', output: String(e.message || e) };
 }
 if (warm.mode === 'pyodide' && String(warm.output).includes('WARM_42')) {
-    ok('online: Pyodide lab executed real Python (runtime + packages fetched)');
+    ok('online: Pyodide lab executed real Python with numpy + sklearn (runtime + packages fetched)');
 } else {
     fail('online Pyodide warmup failed: ' + JSON.stringify(warm).slice(0, 240));
 }
@@ -100,12 +106,13 @@ await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => !!window.course, null, { timeout: 20000 }).catch(() => {});
 let off;
 try {
-    off = await page.evaluate(async () => {
+    off = await withTimeout(page.evaluate(async () => {
         if (window.courseDataReady) { try { await window.courseDataReady; } catch (e) { /* inline fallback */ } }
         let total = 0;
         Object.values(COURSE_DATA.levels || {}).forEach(l => { total += Object.keys(l.lessons || {}).length; });
         const pilot = window.course && window.course.findLesson ? window.course.findLesson('ai_introduction') : null;
-        const res = await window.aiLab.runCode('print("OFFLINE_" + str(6 * 7))');
+        const code = 'import numpy as np\nimport sklearn\nprint("OFFLINE_" + str(int(np.prod([6, 7]))))';
+        const res = await window.aiLab.runCode(code);
         const el = document.getElementById('offlineStatus');
         return {
             total,
@@ -115,7 +122,7 @@ try {
             status: el ? el.textContent : null,
             statusHidden: el ? el.hidden : null,
         };
-    });
+    }), 240000, 'offline reload evaluate');
 } catch (e) {
     off = { error: String(e.message || e) };
 }
@@ -123,7 +130,7 @@ if (off.total === 25) ok('offline reload: all 25 lessons available');
 else fail('offline reload: lessons=' + off.total + ' ' + JSON.stringify(off).slice(0, 200));
 if (off.pilotChars > 1000) ok('offline reload: JSON overlay rendered (ai_introduction pilot content)');
 else fail('offline reload: pilot lesson content missing (' + off.pilotChars + ' chars)');
-if (off.mode === 'pyodide' && String(off.output).includes('OFFLINE_42')) ok('offline reload: Pyodide lab ran from cache');
+if (off.mode === 'pyodide' && String(off.output).includes('OFFLINE_42')) ok('offline reload: Pyodide lab ran from cache (numpy + sklearn imported)');
 else fail('offline reload: Pyodide lab failed: ' + JSON.stringify({ mode: off.mode, output: String(off.output || '').slice(0, 180), error: off.error }).slice(0, 260));
 if (off.statusHidden === false && /Offline/i.test(off.status || '')) ok('offline reload: indicator shows "Offline mode"');
 else fail('offline reload indicator: ' + JSON.stringify({ hidden: off.statusHidden, text: off.status }));

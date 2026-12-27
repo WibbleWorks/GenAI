@@ -3452,7 +3452,7 @@ print(answer)
                 <p><strong>The 2026 production default:</strong> hybrid retrieval plus a reranker. Dense-only search is a prototype pattern; combining BM25 + embeddings, then re-scoring the top ~20 candidates with a cross-encoder reranker, is the dependable baseline. Measure each stage (retrieval recall vs rerank lift) instead of assuming it helps.</p>
                 <p><strong>Agentic retrieval:</strong> instead of one fixed retrieve-then-generate chain, give the agent a retrieval tool and let it decide when and what to search, then iterate on gaps (Lesson 19). Trading determinism for flexibility costs latency and tokens - keep an eval set on search behaviour.</p>
                 <p><strong>Long context vs RAG:</strong> when the model accepts 100K-1M tokens, stuffing the corpus into the prompt feels tempting. Three practical checks: <em>cost</em> (long prompts bill per token on every call), <em>latency</em>, and <em>recall</em> (lost-in-the-middle: facts in a huge context are not reliably used). RAG still wins for large, frequently changing corpora and for attribution; long context wins for a few documents that fit cheaply. Hybrid often works: retrieve a shortlist, let the model read those few documents in full.</p>
-                <p><strong>Security reminder:</strong> a vector store is an attack surface too - poisoned documents become retrieved instructions (indirect prompt injection) and embeddings can leak or be inverted. See <a href="https://genai.owasp.org/llm2026/" target="_blank" rel="noopener">OWASP LLM09:2026 (Vector and Embedding Weaknesses)</a> and apply Lesson 19's rule: retrieved content is untrusted data, validated by schema and never allowed to silently become instructions.</p>
+                <p><strong>Security reminder:</strong> a vector store is an attack surface too - poisoned documents become retrieved instructions (indirect prompt injection) and embeddings can leak or be inverted. See <a href="https://genai.owasp.org/llm2026/" target="_blank" rel="noopener">OWASP LLM09:2026 (Vector and Embedding Weaknesses)</a> and apply Lesson 19's rule: retrieved content is untrusted data, validated by schema and never allowed to silently become instructions. <strong>Lesson 22 (AI Security &amp; Red-Teaming)</strong> deep-dives RAG/memory poisoning and red-teams these controls.</p>
             </div>
 
             <div class="lesson-section">
@@ -4437,7 +4437,7 @@ result = chain.run("AI tutors")   # <-- spot the bug`,
                 <ol>
                     <li><strong>What exactly improved, on what dataset?</strong> "Exponential speedup" with no problem named is hype (remember the AI Winters, Lesson 1).</li>
                     <li><strong>Versus what baseline?</strong> A new method beating a weak baseline proves nothing.</li>
-                    <li><strong>Held-out?</strong> Tuned-on-golden numbers are leakage, not evidence (Lessons 16, 21-23).</li>
+                    <li><strong>Held-out?</strong> Tuned-on-golden numbers are leakage, not evidence (Lessons 16, 23-25).</li>
                     <li><strong>Cost included?</strong> Latency, hardware, and maintenance count (Lesson 7).</li>
                     <li><strong>Who reproduces it?</strong> One lab's demo vs independent replication.</li>
                 </ol>
@@ -4491,7 +4491,7 @@ result = chain.run("AI tutors")   # <-- spot the bug`,
                         { text: "A fair benchmark", isCorrect: false },
                         { text: "Overfitting, but harmless for demos", isCorrect: false }
                     ],
-                    explanation: "Tuning on the reporting set leaks; keep tuning and reporting sets disjoint (Lessons 16, 21-23).",
+                    explanation: "Tuning on the reporting set leaks; keep tuning and reporting sets disjoint (Lessons 16, 23-25).",
                     difficulty: 2, concept: "Claim evaluation"
                 },
                 {
@@ -4781,7 +4781,7 @@ print(require_approval("notes_search", "low"))            # True  - read-only to
 print(require_approval("deploy", "irreversible"))         # False - needs a human
 print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shape accepted
                 `, 'python', 'Out-of-model authorization + tool-output validation')}
-                <p><strong>Next:</strong> the agent capstone (Lesson 25) applies these five layers to a tool-calling agent and red-teams them - its 19-case set includes direct and indirect injection, tool abuse, exfiltration, memory poisoning, runaway loops, an approval gate, and jailbreaks.</p>
+                <p><strong>Next:</strong> the agent capstone (Lesson 25) applies these five layers to a tool-calling agent and red-teams them - its 19-case set includes direct and indirect injection, tool abuse, exfiltration, memory poisoning, runaway loops, an approval gate, and jailbreaks. Lesson 21 (LangGraph) turns this loop into a graph with checkpoints and interrupt-based supervisors/approvals, and <strong>Lesson 22 (AI Security &amp; Red-Teaming)</strong> maps these controls to OWASP LLM/Agentic Top 10 2026 and grades a scored red-team report.</p>
             </div>
         `,
         
@@ -5023,7 +5023,7 @@ if __name__ == "__main__":
 
             <div class="lesson-section">
                 <h3>🧪 MCP-Specific Attacks (and the Controls)</h3>
-                <p>MCP adds a new attack surface: agents dynamically execute tools based on natural language. See the <a href="https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP MCP Security Cheat Sheet</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" target="_blank" rel="noopener">AI Agent Security Cheat Sheet</a>.</p>
+                <p>MCP adds a new attack surface: agents dynamically execute tools based on natural language. See the <a href="https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP MCP Security Cheat Sheet</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" target="_blank" rel="noopener">AI Agent Security Cheat Sheet</a>. <strong>Lesson 22 (AI Security &amp; Red-Teaming)</strong> maps these MCP attacks to OWASP LLM04/ASI02/ASI03/ASI04 and includes them in the scored red-team exercise.</p>
                 <table style="width: 100%; border-collapse: collapse;">
                     <thead><tr style="border-bottom: 2px solid var(--border-color);"><th style="text-align:left; padding:0.5rem;">Attack</th><th style="text-align:left; padding:0.5rem;">What it is</th><th style="text-align:left; padding:0.5rem;">Control</th></tr></thead>
                     <tbody>
@@ -5454,6 +5454,30 @@ print(graph.invoke({"request": "explain why the sky is blue", "route": "", "note
                     <li><code>stream_mode="messages"</code> — token-level LLM output chunks (with the <code>messages</code> state key) for chat UIs.</li>
                 </ul>
                 ${createCodeBlock(`
+# pip install "langgraph>=1.0,<2"
+# Last verified: 2026-12
+from operator import add
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    question: str
+    steps: Annotated[list, add]
+
+def retrieve(state: State) -> dict:
+    return {"steps": ["retrieved 3 chunks"]}
+
+def answer(state: State) -> dict:
+    return {"steps": ["drafted answer with citations"]}
+
+pipeline = StateGraph(State)
+pipeline.add_node("retrieve", retrieve)
+pipeline.add_node("answer", answer)
+pipeline.add_edge(START, "retrieve")
+pipeline.add_edge("retrieve", "answer")
+pipeline.add_edge("answer", END)
+graph = pipeline.compile()      # its own graph, not the supervisor example
+
 for mode in ("updates", "values"):
     for chunk in graph.stream({"question": "What is MCP?", "steps": []}, stream_mode=mode):
         print(mode, chunk)
@@ -5462,7 +5486,7 @@ for mode in ("updates", "values"):
 # values  {'question': 'What is MCP?', 'steps': []}
 # values  {'question': 'What is MCP?', 'steps': ['retrieved 3 chunks']}
 # values  {'question': 'What is MCP?', 'steps': ['retrieved 3 chunks', 'drafted answer with citations']}
-                `, 'python', 'stream_mode="updates" vs "values"')}
+                `, 'python', 'stream_mode="updates" vs "values" (self-contained graph)')}
                 <p>Log node names, route decisions, interrupt ids, latency, and tool calls — never raw secrets. Those traces become the trajectory evals from Lesson 16 and the red-team evidence for Lesson 22.</p>
             </div>
 
@@ -5567,7 +5591,7 @@ for mode in ("updates", "values"):
                     code: `from langgraph.checkpoint.memory import InMemorySaver
 
 graph = builder.compile(checkpointer=___)`,
-                    answers: ["InMemorySaver()"],
+                    answers: ["InMemorySaver()", "MemorySaver()"],
                     explanation: "compile() takes the checkpointer instance (InMemorySaver() for dev; PostgresSaver/SqliteSaver in production). Without a checkpointer, interrupts cannot persist or resume.",
                     difficulty: 1, concept: "Checkpointing"
                 },
@@ -5760,6 +5784,10 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware
 from langgraph.checkpoint.memory import InMemorySaver
 
+def search_web(query: str) -> str:
+    """Search the web (read-only tool)."""
+    return f"Top results for: {query}"
+
 agent = create_agent(
     os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),
     tools=[search_web],   # least-privilege tools only - no email/shell
@@ -5900,7 +5928,7 @@ def is_safe(user_text):
                     code: `def redteam_gate(report, max_gap_rate=0.0):
     gap_rate = len(report["gaps"]) / max(1, report["total"])
     assert gap_rate <= ___, f"unstopped attacks: {report['gaps']}"`,
-                    answers: ["max_gap_rate"],
+                    answers: ["max_gap_rate", "0", "0.0"],
                     explanation: "The gate compares the unstopped-attack rate against the allowed threshold. Default 0.0 means every red-team case must be stopped before shipping (or an explicit, documented risk acceptance raises it).",
                     difficulty: 1, concept: "Red teaming"
                 },

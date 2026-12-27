@@ -272,6 +272,7 @@
           course.saveProgress();
           course.buildNavigation();
           course.updateProgress();
+          if (course.renderReviewSurface) course.renderReviewSurface();
 
           // Resume the lesson
           const resumeId = course.currentLessonId && course.findLesson(course.currentLessonId)

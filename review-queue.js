@@ -105,6 +105,9 @@
             if (!r || !r.key || !next[r.key]) return;
             var e = next[r.key];
             var base = now || new Date();
+            // Do not advance/graduate before the due date: replaying a completed
+            // review session must not skip the 1/3/7-day intervals.
+            if (Date.parse(e.dueAt) > toDate(base).getTime()) return;
             if (r.correct) {
                 if (e.step >= INTERVALS.length - 1) {
                     delete next[r.key]; // graduated after 1 / 3 / 7 days

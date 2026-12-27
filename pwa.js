@@ -18,6 +18,7 @@
     var state = 'unknown';
     var listeners = [];
     var readyPromise = null;
+    var registered = false;
 
     function emit(next, cb) {
         state = next;
@@ -33,24 +34,25 @@
         if (typeof cb === 'function') listeners.push(cb);
         if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)
             || typeof window === 'undefined' || window.location.protocol === 'file:') {
-            emit('unsupported', cb);
+            emit('unsupported');
             return Promise.resolve(false);
         }
         if (readyPromise) return readyPromise;
         readyPromise = new Promise(function (resolve) {
-            window.addEventListener('online', function () { emit('ready'); });
-            window.addEventListener('offline', function () { emit('offline'); });
+            window.addEventListener('online', function () { if (registered) emit('ready'); });
+            window.addEventListener('offline', function () { if (registered) emit('offline'); });
             navigator.serviceWorker.register(SW_URL).then(function () {
                 return navigator.serviceWorker.ready;
             }).then(function () {
+                registered = true;
                 var next = (typeof navigator.onLine === 'boolean' && navigator.onLine === false) ? 'offline' : 'ready';
-                emit(next, cb);
+                emit(next);
                 resolve(true);
             }).catch(function (err) {
                 if (typeof console !== 'undefined') {
                     console.warn('[pwa] service worker registration failed:', (err && err.message) ? err.message : err);
                 }
-                emit('error', cb);
+                emit('error');
                 resolve(false);
             });
         });

@@ -772,9 +772,11 @@ class QuizSystem {
                 </div>
                 ${weakList}
                 <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                    <button class="btn-primary" onclick="quiz.restartQuiz()" style="flex: 1;">
+                    ${q.reviewMode
+                        ? '<button class="btn-primary" onclick="quiz.closeReviewSession()" style="flex: 1;">Done</button>'
+                        : `<button class="btn-primary" onclick="quiz.restartQuiz()" style="flex: 1;">
                         ${passed ? 'Continue' : 'Try Again'}
-                    </button>
+                    </button>`}
                     <button class="btn-secondary" onclick="quiz.showReview()" style="flex: 1;" aria-label="Review every question with explanations">
                         📋 Review answers
                     </button>
@@ -783,8 +785,21 @@ class QuizSystem {
         `;
     }
 
-    // Restart the most recent quiz from the snapshot kept in _lastQuiz
+    // End a spaced-review session (results screen "Done") and refresh the sidebar.
+    closeReviewSession() {
+        this.cancelQuiz();
+        if (window.course && window.course.renderReviewSurface) window.course.renderReviewSurface();
+    }
+
+    // Restart the most recent quiz from the snapshot kept in _lastQuiz.
+    // Review sessions rebuild from currently-due items instead of replaying a
+    // stale snapshot (which could otherwise re-grade the same cards).
     restartQuiz() {
+        if (this._lastQuiz && this._lastQuiz.reviewMode) {
+            this.cancelQuiz();
+            if (window.course && window.course.startReviewSession) window.course.startReviewSession();
+            return;
+        }
         if (this._lastQuiz) {
             this.startQuiz(this._lastQuiz);
         } else if (this.currentQuiz) {

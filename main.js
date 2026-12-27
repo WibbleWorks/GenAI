@@ -897,8 +897,8 @@ class AICourse {
                         🎮 Interactive Lab
                     </button>` : ''}
                 ${dueReviews > 0 ?
-                    `<button class="btn-secondary" onclick="course.startReviewSession()">
-                        🔁 Review ${dueReviews} due
+                    `<button class="btn-secondary lesson-review-btn" onclick="course.startReviewSession()" title="Spaced review across lessons">
+                        🔁 Spaced review (${dueReviews} due)
                     </button>` : ''}
             </div>
 
@@ -1186,6 +1186,15 @@ class AICourse {
             li.textContent = `+${summary.items.length - 6} more due`;
             listEl.appendChild(li);
         }
+        // Keep the currently-rendered lesson's review button in sync.
+        document.querySelectorAll('.lesson-review-btn').forEach(btn => {
+            if (summary.due > 0) {
+                btn.hidden = false;
+                btn.textContent = `🔁 Spaced review (${summary.due} due)`;
+            } else {
+                btn.hidden = true;
+            }
+        });
     }
 
     // C3: build a review quiz from due questions and start it (reviewMode).

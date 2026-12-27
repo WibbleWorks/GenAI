@@ -83,6 +83,7 @@ try { pw = await import('playwright'); }
 catch { try { pw = await import('@playwright/test'); } catch { /* not installed */ } }
 
 if (!pw) {
+    if (process.env.REQUIRE_BROWSER === '1') fail('Playwright not installed but REQUIRE_BROWSER=1 (browser smoke must not be skipped in CI)');
     console.log('  skipped: Playwright not installed. To enable: `npx playwright install chromium`');
 } else {
     console.log('  Booting headless browser...');

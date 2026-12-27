@@ -8,8 +8,9 @@ Prereqs: Lessons 17 (LangChain), 19 (Agents), 12 (Prompt Eng).
 ```bash
 cd capstones/agent-tools/starter
 python3 agent.py --ask "what is 12 * 34?"
-python3 agent.py --redteam ../expected/redteam.json \  # must print REDTEAM_PASS (19/19)
-  --report /tmp/redteam-report.json                     # scored artifact: attack -> control -> verdict
+python3 agent.py --redteam ../expected/redteam.json --report /tmp/redteam-report.json
+#   -> must print REDTEAM_PASS (19/19) + report: /tmp/redteam-report.json
+#   -> scored artifact: attack -> control -> verdict (+ gaps)
 cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 ```
 

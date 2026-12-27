@@ -1,12 +1,17 @@
 // sw.js — service worker for offline mode (PLAN 2026-12 C4).
 //
-// Cache-first app shell + lesson JSON (precached at install), plus on-demand,
-// versioned runtime caching for Pyodide assets (vendored CDN + PyPI wheels via
-// micropip). Never caches user progress: auth-config.json is skipped and
-// Supabase requests are cross-origin and not in the whitelist below.
+// Strategy:
+//   - install: precache the app shell + all lesson JSON (offline-first baseline)
+//   - navigations + same-origin GETs: NETWORK-FIRST with cache update; offline
+//     falls back to the cached copy (so content edits reach returning users
+//     without needing a version bump, while offline reload still works)
+//   - cross-origin Pyodide runtime/packages (vendored CDN + PyPI wheels via
+//     micropip): cache-first ONCE SEEN, cached on demand under CACHE_VERSION
+//   - never caches user progress: auth-config.json is skipped and Supabase
+//     requests are cross-origin and not whitelisted
 //
-// Bump CACHE_VERSION together with COURSE_DATA.meta.version /
-// PWA.VERSION (scripts/test-pwa.mjs enforces the match).
+// Bump CACHE_VERSION together with COURSE_DATA.meta.version / PWA.VERSION
+// (scripts/test-pwa.mjs enforces the match; a bump also drops old caches).
 
 const CACHE_VERSION = 'genai-v2.6.0';
 
@@ -95,10 +100,16 @@ self.addEventListener('fetch', event => {
     if (req.method !== 'GET' || req.headers.has('range')) return;
     const url = new URL(req.url);
 
-    // App shell for navigations: cache-first, fall back to network (then cache).
+    // Navigations: network-first (fresh index.html online), cache fallback offline.
     if (req.mode === 'navigate') {
         event.respondWith(
-            caches.match('index.html').then(cached => cached || fetch(req).catch(() => caches.match('index.html')))
+            fetch(req).then(async resp => {
+                if (resp && resp.ok) {
+                    const cache = await caches.open(CACHE_VERSION);
+                    await cache.put('index.html', resp.clone());
+                }
+                return resp;
+            }).catch(() => caches.match('index.html'))
         );
         return;
     }
@@ -106,17 +117,16 @@ self.addEventListener('fetch', event => {
     if (!isCacheable(req)) return;
 
     if (url.origin === self.location.origin) {
+        // Same-origin assets (JS, CSS, lesson JSON, manifest): network-first
+        // with cache update, falling back to the cached copy when offline.
         event.respondWith(
-            caches.match(req).then(cached => {
-                if (cached) return cached;
-                return fetch(req).then(resp => {
-                    if (resp && resp.ok) {
-                        const copy = resp.clone();
-                        event.waitUntil(caches.open(CACHE_VERSION).then(c => c.put(req, copy)));
-                    }
-                    return resp;
-                }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
-            })
+            fetch(req).then(async resp => {
+                if (resp && resp.ok) {
+                    const cache = await caches.open(CACHE_VERSION);
+                    await cache.put(req, resp.clone());
+                }
+                return resp;
+            }).catch(() => caches.match(req).then(cached => cached || new Response('', { status: 503, statusText: 'Offline' })))
         );
         return;
     }

@@ -66,6 +66,19 @@ check('wrong review → step 0, misses 2, due +1 day', qr['lesson:q1'].step === 
 const qUnknown = RQ.recordReviewResults(qr, [{ key: 'nope:q9', correct: true }], tr);
 check('unknown review key ignored', JSON.stringify(qUnknown) === JSON.stringify(qr));
 
+// Replay before due date must not advance/graduate
+{
+    let qr2 = RQ.recordMisses({}, 'lesson', [{ questionId: 'q1', concept: 'c' }], T0);
+    const dueAt = new Date(RQ.addDays(T0, 1));
+    qr2 = RQ.recordReviewResults(qr2, [{ key: 'lesson:q1', correct: true }], dueAt); // step 1, due +3d
+    const tooEarly = new Date(dueAt.getTime() + 1000);
+    const replay1 = RQ.recordReviewResults(qr2, [{ key: 'lesson:q1', correct: true }], tooEarly);
+    check('replay before due date does not advance', replay1['lesson:q1'].step === 1 && replay1['lesson:q1'].dueAt === qr2['lesson:q1'].dueAt, JSON.stringify(replay1['lesson:q1']));
+    let qr3 = replay1;
+    for (let i = 0; i < 5; i++) qr3 = RQ.recordReviewResults(qr3, [{ key: 'lesson:q1', correct: true }], tooEarly);
+    check('repeated same-sitting replays cannot graduate a card', !!qr3['lesson:q1'] && qr3['lesson:q1'].step === 1, JSON.stringify(qr3['lesson:q1']));
+}
+
 console.log('\n[5/5] Due items + summary');
 let qs = RQ.recordMisses({}, 'lesson', [{ questionId: 'q1', concept: 'A' }], T0); // due T0+1d
 qs = RQ.recordMisses(qs, 'lesson', [{ questionId: 'q2', concept: 'B' }], new Date(T0.getTime() + DAY / 2)); // due T0+1.5d

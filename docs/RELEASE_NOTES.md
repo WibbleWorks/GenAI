@@ -56,6 +56,24 @@ Owner: Chris Edwards (freshness owner).
   file tree, `CONTENT_MODEL.md`, `SUSTAINABILITY_PROCESS.md` (13 JS files,
   13 a11y states, offline smoke + red-team regression, version-bump checklist),
   plan P3 DoD + execution note.
+- **Council round-1 fixes applied:** spaced review cannot be replayed before
+  its due date (`recordReviewResults` skips non-due cards; review results use
+  **Done** — `restartQuiz` rebuilds from currently due items instead of a stale
+  snapshot); service worker is now **network-first** for navigations and
+  same-origin assets (cache fallback offline) so content updates reach
+  returning users without a version bump; CI smoke job installs the local
+  `playwright` package and runs `REQUIRE_BROWSER=1` (previously only `npx
+  playwright install` ran, so browser smoke could silently skip and
+  `tests/offline.mjs` would fail to import); offline test imports
+  `numpy` + `sklearn` offline with explicit warmup timeouts; Lesson 21's
+  streaming block is a self-contained graph; Lesson 22's guard example defines
+  `search_web`; capstone STARTER quickstart command fixed; B4 cross-links added
+  from Lessons 14/19/20; `frontier_map` stale "Lessons 16, 21-23" → "16, 23-25";
+  review sidebar refreshes after Supabase restore and after review completion
+  (incl. the lesson-level button); red-team report rows include the attack
+  label; B3 q6 accepts `MemorySaver()` too, B4 q6 accepts `0`/`0.0`; README,
+  SUSTAINABILITY (13 JS files incl. `auth.js`, 7 jobs), CONTENT_MODEL
+  (`redteam-flow`) counts/lists corrected.
 - Acceptance: 3-model LLM council review (verdicts in PR body).
 - _Note: entries below (P0–P2) refer to the pre-P3 numbering, where the three
   capstones were Lessons 21–23; they are now Lessons 23–25._
