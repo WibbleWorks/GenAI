@@ -687,6 +687,7 @@ class AICourse {
                 certificateIssuedAt: this.certificateIssuedAt,
                 certificateName: this.certificateName,
                 reviewQueue: this.reviewQueue,
+                capstonesSubmitted: this.capstonesSubmitted,
                 usefulness: (window.Usefulness && window.Usefulness.summary)
                     ? window.Usefulness.summary(this.usefulness || {}) : undefined,
             };
@@ -727,6 +728,9 @@ class AICourse {
             this.certificateName = data.certificateName || '';
             this.reviewQueue = (window.ReviewQueue && window.ReviewQueue.parse)
                 ? window.ReviewQueue.parse(data.reviewQueue) : (data.reviewQueue || {});
+            if (data.capstonesSubmitted && typeof data.capstonesSubmitted === 'object') {
+                this.capstonesSubmitted = data.capstonesSubmitted;
+            }
 
             if (data.learningPath) {
                 this.setLearningPath(data.learningPath);
@@ -1101,7 +1105,7 @@ class AICourse {
             lessonsCompleted: this.completedLessons.size,
             totalLessons: total,
             avgScore: avg,
-            capstones: gate.done,
+            capstones: gate.passedIds,
             portfolioComplete: gate.allDone,
             portfolioBase: gate.baseDone,
             version: (this.courseData && this.courseData.meta && this.courseData.meta.version) || undefined,
@@ -1499,11 +1503,19 @@ class AICourse {
         const baseIds = ids.slice(0, 3);
         const done = ids.filter(id => this.capstonesSubmitted[id]);
         const missing = ids.filter(id => !this.capstonesSubmitted[id]);
-        // P4: 4/4 is the new Portfolio-Complete+ tier; 3/3 base tier is grandfathered.
+        // A submission counts toward the portfolio tiers only if it passed the
+        // rubric; legacy records with no `passed` field (pre-C6 numeric form)
+        // are grandfathered. P4: 4/4 = Portfolio-Complete+, 3/3 base grandfathered.
+        const isPassed = (id) => {
+            const r = this.capstonesSubmitted[id];
+            return !!r && r.passed !== false;
+        };
+        const passedIds = ids.filter(isPassed);
+        const failed = done.filter(id => this.capstonesSubmitted[id].passed === false);
         return {
-            ids, done, missing, baseIds,
-            baseDone: baseIds.every(id => this.capstonesSubmitted[id]),
-            allDone: missing.length === 0,
+            ids, done, passedIds, failed, missing, baseIds,
+            baseDone: baseIds.every(isPassed),
+            allDone: ids.every(isPassed),
         };
     }
 
@@ -1703,21 +1715,26 @@ class AICourse {
                     message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
                         Congratulations! You've completed the entire AI & ML course from 101 to PhD level!<br>
                         You now have a comprehensive understanding of AI, ML, and Generative AI principles and applications.
-                        <br>🏅 <strong>Portfolio-Complete+:</strong> all 4 capstones submitted.
+                        <br>🏅 <strong>Portfolio-Complete+:</strong> all 4 capstones passed.
                     </p>`;
                 } else if (gate.baseDone || preGateSave) {
                     message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
                         Congratulations! You've completed the entire AI & ML course from 101 to PhD level!<br>
-                        🏅 <strong>Portfolio-Complete:</strong> ${gate.baseDone ? '3/3 core capstones submitted' : 'grandfathered (pre-gate save)'}.
+                        🏅 <strong>Portfolio-Complete:</strong> ${gate.baseDone ? '3/3 core capstones passed' : 'grandfathered (pre-gate save)'}.
                         <br>New badge tier: submit the <strong>MCP-Connected Agent</strong> capstone (${
                             (this.findLesson('capstone_mcp_agent') || {}).title ? 'Lesson ' + this.findLesson('capstone_mcp_agent').number : 'MCP capstone'
-                        }) for <strong>Portfolio-Complete+</strong> (4/4).
+                        }) for <strong>Portfolio-Complete+</strong> (4/4).${gate.failed.length ? ` Below pass: ${gate.failed.join(', ')} — revise and resubmit.` : ''}
+                    </p>`;
+                } else if (gate.missing.length === 0) {
+                    message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
+                        Lessons complete — all 4 capstones submitted, but below the pass bar (${gate.failed.join(', ')}).<br>
+                        Revise and resubmit them (≥14/20 with ≥3 on every rubric row) to earn <strong>Portfolio-Complete+</strong>.
                     </p>`;
                 } else {
                     message.innerHTML = `<p style="text-align: center; color: var(--text-secondary);">
-                        Lessons complete — ${gate.done.length}/4 capstones submitted.<br>
-                        Submit the portfolio capstones to earn the <strong>Portfolio-Complete</strong> badge:
-                        missing ${gate.missing.join(', ')}.<br>
+                        Lessons complete — ${gate.passedIds.length}/4 capstones passed (${gate.done.length} submitted).<br>
+                        Submit and pass the portfolio capstones to earn the <strong>Portfolio-Complete</strong> badge:
+                        missing ${gate.missing.join(', ')}.${gate.failed.length ? ` Below pass: ${gate.failed.join(', ')}.` : ''}<br>
                         Open each capstone lesson and use the self-grade rubric widget.
                     </p>`;
                 }

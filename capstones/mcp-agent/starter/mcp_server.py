@@ -5,6 +5,13 @@ Implements the stateless 2026-07-28 MCP wire shape (JSON-RPC 2.0 over
 newline-delimited stdin/stdout): per-request params._meta with protocolVersion
 + clientCapabilities, server/discover, tools/list, tools/call, resultType
 "complete", -32022 on unsupported versions, no initialize handshake.
+tools/call validates arguments against each tool's inputSchema (-32602 on
+invalid params).
+
+Trust model: this stdio server is a local in-repo demo. delete_record has NO
+server-side authorization; approval is enforced by the client agent before
+tools/call (trusted-client assumption). Production servers/gateways must enforce
+their own authz on destructive tools.
 
 Tools:
   safe_calculate(expression)  - ast allowlist, bounded exponent/magnitude (never eval)
@@ -158,6 +165,13 @@ def handle(msg):
         fn = TOOL_FUNCS.get(name)
         if fn is None:
             return _error(mid, -32602, f"unknown tool: {name}")
+        schema = next((t["inputSchema"] for t in TOOLS if t["name"] == name), {})
+        if not isinstance(arguments, dict):
+            return _error(mid, -32602, "arguments must be an object")
+        missing = [k for k in schema.get("required", []) if k not in arguments]
+        extra = sorted(set(arguments) - set(schema.get("properties", {})))
+        if missing or (schema.get("additionalProperties") is False and extra):
+            return _error(mid, -32602, f"invalid arguments for {name}: missing={missing} extra={extra}")
         try:
             result = _text_result(fn(**arguments))
         except Exception as exc:  # noqa: BLE001

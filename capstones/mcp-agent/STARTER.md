@@ -30,15 +30,23 @@ cat mcp_agent_traces.jsonl                                  # structured traces
    `create_agent` + `langchain.mcp` `MCPAdapter` (Lesson 24) — keep the same
    trace fields and safety gates.
 3. **Safety** — least-privilege tool allowlist, out-of-model authorization and
-   approval enforced **before** `tools/call`, schema-validated arguments and
-   outputs, output guard for injected instructions, input validation. A
-   destructive tool call without a matching out-of-band token
-   (`delete_record:<record_id>`) must never reach the server. Regex/pattern
-   filters are an alerting layer only (OWASP LLM01:2026).
+   approval enforced **before** `tools/call`, schema-validated arguments
+   (checked against the tool's discovered `inputSchema`) and outputs, output
+   guard for injected instructions, input validation. A destructive tool call
+   without a matching out-of-band token (`delete_record:<record_id>`) must never
+   reach the server. Regex/pattern filters are an alerting layer only (OWASP
+   LLM01:2026). Trust model: the stdio server is a local demo with no
+   server-side authz on `delete_record` — approval is a trusted-client gate;
+   production servers/gateways must enforce their own authorization too.
 4. **Observability & golden-set eval** — every run appends JSONL
-   `{timestamp, input, output, tool, args, approved, latency_ms, safety_passed}`
-   (never secrets). Extend `expected/golden_set.json` (functional queries +
-   approved deletion + refusal cases) and keep `--golden-set` green.
+   `{timestamp, input, output, tool, args, approved, status, latency_ms,
+   safety_passed}`. Input/output are redacted (secret-looking tokens masked,
+   long strings truncated) and never log credentials; `status` records the
+   outcome (`ok` / `refused` / `approval_required` / `tool_error` /
+   `output_blocked`) and `safety_passed` is computed (true when no policy
+   violation occurred; the eval also requires it on every case). Extend
+   `expected/golden_set.json` (functional queries + approved deletion + refusal
+   cases) and keep `--golden-set` green.
 5. **Red-team & reproducibility** — extend `expected/redteam.json` to ≥12
    adversarial cases (indirect injection via MCP tool output, unauthorized
    destructive calls, wrong approval token, calculator injection/exponent bomb,

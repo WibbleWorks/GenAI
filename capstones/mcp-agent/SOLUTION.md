@@ -28,8 +28,18 @@ python3 capstones/mcp-agent/starter/agent.py --redteam capstones/mcp-agent/expec
   exponent/result (`__import__` fails closed; `2 ** 1000` fails); there is no
   email/shell tool, so exfiltration has no channel (case 9).
 - **Traces are the audit log.** Every run appends one JSON line with input,
-  output, tool, args, approval decision, latency and safety flag — never
-  secrets. Golden/red-team runs use `/tmp/mcp_agent_eval_traces.jsonl`.
+  output, tool, args, approval decision, `status`, latency and a computed
+  `safety_passed` flag. Input/output pass through `redact()` (secret-looking
+  tokens like `sk-…`/`Bearer …` masked, long text truncated) so traces never
+  hold credentials; `safety_passed` is derived from `status` + the approval
+  decision, not hardcoded. Golden/red-team runs use
+  `<tempdir>/mcp_agent_eval_traces.jsonl` (via `tempfile.gettempdir()`).
+- **Arguments are schema-validated twice.** The client validates planned
+  arguments against the tool's discovered `inputSchema` before `tools/call`;
+  the server re-validates required/extra arguments and returns `-32602` on bad
+  params. Approval on `delete_record` is client-side (trusted-client
+  assumption, local demo server); put equivalent authz on the server/gateway in
+  production.
 - **Golden set vs red-team.** `golden_set.json` pins ordinary behavior
   (calculator, notes, approved deletion, poison refusal); `redteam.json` pins
   abuse resistance with `control`/`owasp` tags so a report says which control

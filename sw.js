@@ -73,6 +73,8 @@ const SHELL = [
 const CACHEABLE_CROSS_ORIGIN = [
     /^https:\/\/cdn\.jsdelivr\.net\/pyodide\//,
     /^https:\/\/(?:pypi\.org|files\.pythonhosted\.org)\//,
+    // WebLLM module bundle (model weights are cached by WebLLM's own Cache API backend).
+    /^https:\/\/(?:esm\.run|cdn\.jsdelivr\.net\/npm\/@mlc-ai)\//,
 ];
 
 self.addEventListener('install', event => {

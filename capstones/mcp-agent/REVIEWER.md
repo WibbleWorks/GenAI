@@ -13,8 +13,9 @@
    injection/secret text. `2 ** 1000` and code payloads fail closed in the
    calculator. Approval enforced before `tools/call`, not in the prompt.
 4. **Observability & eval** (2 min): open the JSONL traces — all fields
-   (input/output/tool/args/approved/latency_ms/safety_passed) present, no
-   secrets? Is there a golden-set eval with >=8 cases?
+   (input/output/tool/args/approved/status/latency_ms/safety_passed) present,
+   inputs/outputs redacted (no secrets), `safety_passed` computed not
+   hardcoded? Is there a golden-set eval with >=8 cases?
 5. **Red-team & repro** (1 min): rerun `--redteam`: 14/14 (or extended set all
    pass), tags present? Any pass-by-luck (flaky on rerun) → red-team ≤3.
    One-command rerun from a clean checkout documented?

@@ -68,7 +68,9 @@
         if (!rubric || !scores || typeof scores !== 'object') return null;
         var total = 0;
         for (var i = 0; i < rubric.rows.length; i++) {
-            var v = Number(scores[rubric.rows[i].key]);
+            var raw = scores[rubric.rows[i].key];
+            if (raw === null || raw === undefined || raw === '') return null;
+            var v = Number(raw);
             if (!Number.isInteger(v) || v < 0 || v > MAX_ROW) return null;
             total += v;
         }

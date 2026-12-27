@@ -41,7 +41,7 @@
       "level": "beginner",
       "number": 6,
       "path": "lessons/beginner/ai_assisted_engineering.json",
-      "hash": "d2bdef61ce2a9546"
+      "hash": "3cf52897db294ef6"
     },
     {
       "id": "practical_scikit",
@@ -69,7 +69,7 @@
       "level": "advanced",
       "number": 10,
       "path": "lessons/advanced/practical_transformers.json",
-      "hash": "5199d4f47c457a45"
+      "hash": "0abe1c8464942a72"
     },
     {
       "id": "embeddings",
@@ -83,28 +83,28 @@
       "level": "advanced",
       "number": 12,
       "path": "lessons/advanced/transfer_learning.json",
-      "hash": "223be75b7bbc1035"
+      "hash": "4c745132df2d23fe"
     },
     {
       "id": "multimodal_llms",
       "level": "advanced",
       "number": 13,
       "path": "lessons/advanced/multimodal_llms.json",
-      "hash": "2de5b918cad61872"
+      "hash": "bae0f62106af46d0"
     },
     {
       "id": "local_on_device",
       "level": "advanced",
       "number": 14,
       "path": "lessons/advanced/local_on_device.json",
-      "hash": "e516207480df6594"
+      "hash": "819b9d1b236f0484"
     },
     {
       "id": "prompt_engineering",
       "level": "expert",
       "number": 15,
       "path": "lessons/expert/prompt_engineering.json",
-      "hash": "a5c0780f81097964"
+      "hash": "9a7ec8df02a02178"
     },
     {
       "id": "reasoning_models",
@@ -139,7 +139,7 @@
       "level": "expert",
       "number": 20,
       "path": "lessons/expert/llm_ops.json",
-      "hash": "8ea821d4509db639"
+      "hash": "fbc1921ec9a7fe2d"
     },
     {
       "id": "practical_langchain",
@@ -181,28 +181,28 @@
       "level": "research",
       "number": 26,
       "path": "lessons/research/ai_security_redteam.json",
-      "hash": "df2d68e106ed8fc6"
+      "hash": "d61b02f4f01cf7d4"
     },
     {
       "id": "capstone_rag_chatbot",
       "level": "research",
       "number": 27,
       "path": "lessons/research/capstone_rag_chatbot.json",
-      "hash": "eec257f4e92831c6"
+      "hash": "9e2ee949d7e164a4"
     },
     {
       "id": "capstone_finetune",
       "level": "research",
       "number": 28,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "9090904646b38eea"
+      "hash": "3623305a5b7a7e53"
     },
     {
       "id": "capstone_agent",
       "level": "research",
       "number": 29,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "a74669125f729a1d"
+      "hash": "6c3519d97a84f447"
     },
     {
       "id": "capstone_mcp_agent",

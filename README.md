@@ -165,15 +165,16 @@ The course tracks, in `localStorage`:
 
 ## Capstone projects
 
-The course ships with three end-to-end capstone projects, each with scaffolded code, a rubric, and a "Definition of Done":
+The course ships with four end-to-end capstone projects, each with scaffolded code, a rubric, and a "Definition of Done":
 
 | Lesson | Title | Vertical |
 |--------|-------|----------|
-| 21 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
-| 22 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
-| 23 | **Build an Agent with Tools** | Define tools → create_agent + middleware → defense-in-depth safety → observability traces → red-team adversarial set (19 cases) |
+| 27 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
+| 28 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
+| 29 | **Build an Agent with Tools** | Define tools → create_agent + middleware → defense-in-depth safety → observability traces → red-team adversarial set (19 cases) |
+| 30 | **MCP-Connected Agent** | Stdlib MCP server → client agent → out-of-model approval gate → traces → golden-set eval → red-team (14 cases) |
 
-Every capstone has a 5-row×4-level rubric (14/20 to pass) and a 5-question quiz.
+Every capstone has a 5-row×4-level self-grade rubric (≥14/20 with ≥3 every row to pass) rendered in-app, and a 5–6-question quiz. Submitting all four earns **Portfolio-Complete+** (the 3-capstone tier is grandfathered).
 
 ## Quality gates in CI
 

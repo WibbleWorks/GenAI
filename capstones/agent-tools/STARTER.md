@@ -1,7 +1,7 @@
 # Capstone 29 — Build an Agent with Tools
 
 End-to-end: define tools → agent loop → defense-in-depth safety → observability traces → red-team.
-Prereqs: Lessons 21 (LangChain), 19 (Agents), 12 (Prompt Eng).
+Prereqs: Lessons 21 (LangChain), 23 (Agents), 15 (Prompt Eng).
 
 ## Quickstart (stdlib only, 5 minutes)
 

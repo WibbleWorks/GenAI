@@ -107,6 +107,11 @@ def min_n_per_variant(baseline_rate, mde, z=1.96):
   vram_estimate: `def vram_gb(params_b, bits_per_weight, kv_cache_gb=0.0, overhead=0.20):
     weights = params_b * (bits_per_weight / 8)
     return round(weights * (1 + overhead) + kv_cache_gb, 2)`,
+  cost_per_success: `def cost_per_success(total_requests, failed_requests, cost_per_request):
+    successes = total_requests - failed_requests
+    if successes <= 0:
+        return float("inf")
+    return round(total_requests * cost_per_request / successes, 4)`,
   slo_error_budget: `def error_budget_minutes(window_minutes, slo_percent):
     return round(window_minutes * (1 - slo_percent / 100.0), 2)
 

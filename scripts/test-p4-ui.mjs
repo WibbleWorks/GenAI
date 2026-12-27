@@ -38,6 +38,7 @@ check('missing row -> totalScore null + not passed', Rubric.totalScore('rag-chat
 check('out-of-range score rejected (5 / -1)', Rubric.totalScore('rag-chatbot', { ...perfect, eval: 5 }) === null && Rubric.totalScore('rag-chatbot', { ...perfect, eval: -1 }) === null);
 check('unknown rubric -> null/false', Rubric.getRubric('nope') === null && Rubric.passed('nope', perfect) === false);
 check('emptyScores has null for each row', Object.values(Rubric.emptyScores('mcp-agent')).every(v => v === null) && Object.keys(Rubric.emptyScores('mcp-agent')).length === 5);
+check('blank rows count as missing (totalScore null, not 0)', Rubric.totalScore('mcp-agent', Rubric.emptyScores('mcp-agent')) === null && Rubric.totalScore('rag-chatbot', { ...Rubric.emptyScores('rag-chatbot'), retrieval: 4, grounding: 4, safety: 4, eval: 4, craft: '' }) === null);
 check('mcp-agent includes server/client/safety/observability/redteam rows',
     Rubric.getRubric('mcp-agent').rows.map(r => r.key).join(',') === 'server,client,safety,observability,redteam');
 

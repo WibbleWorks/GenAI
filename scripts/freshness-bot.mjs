@@ -89,7 +89,7 @@ broke. Notes you add here (and below) are preserved by future bot runs. -->
 
 ### Suggested fix
 
-1. Update the lesson content / pins if needed (edit inline JS for non-pilot lessons, \`lessons/<level>/<id>.json\` for \`ai_introduction\`).
+1. Update the lesson content / pins if needed (edit \`lessons/<level>/<id>.json\` — JSON is the source of truth; run \`node scripts/extract-lessons.mjs\`).
 2. Bump the lesson's \`lastVerified\` to the current YYYY-MM.
 3. Bump any \`Last verified: YYYY-MM\` block stamps you actually re-verified.
 4. Run \`node scripts/extract-lessons.mjs\` and the gates in \`docs/SUSTAINABILITY_PROCESS.md\`.

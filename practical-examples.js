@@ -134,7 +134,7 @@ print(f"Test accuracy: {accuracy:.2f}")
             name: 'PyTorch',
             description: 'Deep learning framework by Meta',
             // Last verified: 2026-12
-            installation: 'pip install "torch>=2.4" torchvision',
+            installation: 'pip install "torch>=2.4" "torchvision>=0.19"',
             helloWorld: createCodeBlock(`
 import torch
 import torch.nn as nn
@@ -382,7 +382,7 @@ experiment.submit(config)
             name: 'Qiskit',
             description: 'IBM open-source quantum framework for AI/ML integration',
             // Last verified: 2026-12. Qiskit 1.0+ removed `from qiskit import Aer, execute`.
-            installation: 'pip install "qiskit>=1.1" qiskit-aer qiskit-machine-learning',
+            installation: 'pip install "qiskit>=1.1" "qiskit-aer>=0.14" "qiskit-machine-learning>=0.8"',
             helloWorld: createCodeBlock(`
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import ZZFeatureMap, RealAmplitudes
@@ -414,7 +414,7 @@ print("Qiskit Machine Learning ready. Test score:", qsvc.score(X_test[:10], y_te
             name: 'PennyLane',
             description: 'Xanadu quantum machine learning framework',
             // Last verified: 2026-12
-            installation: 'pip install "pennylane>=0.37" pennylane-lightning torch',
+            installation: 'pip install "pennylane>=0.37" "pennylane-lightning>=0.37" "torch>=2.4"',
             helloWorld: createCodeBlock(`
 import pennylane as qml
 import torch
@@ -538,7 +538,7 @@ print("Quantum feature embedding:", result.histogram(key='features'))
                 <h4>IBM Quantum Setup</h4>
                 <p><strong>Access:</strong> <a href="https://quantum-computing.ibm.com" target="_blank">quantum-computing.ibm.com</a></p>
                 <p><strong>Installation (Last verified: 2026-12):</strong></p>
-                <pre>pip install "qiskit>=1.1" qiskit-ibm-runtime</pre>
+                <pre>pip install "qiskit>=1.1" "qiskit-ibm-runtime>=0.30"</pre>
                 <p><strong>Authentication:</strong></p>
                 <pre>from qiskit_ibm_runtime import QiskitRuntimeService
 QiskitRuntimeService.save_account(channel="ibm_cloud", token="YOUR_TOKEN", overwrite=True)
@@ -1181,6 +1181,28 @@ print(f"Model Accuracy: {accuracy:.2f}")
         const passed = R.passed(capstoneId, scores);
         if (window.course) {
             window.course.markCapstoneSubmitted(capstoneId, total, linkValues[0], { scores: scores, links: links, passed: passed });
+        }
+    };
+
+    // P4 B7: in-browser WebGPU capability probe used by the local-on-device lesson.
+    window.runWebGPUProbe = async function(outputId) {
+        const el = document.getElementById(outputId);
+        if (!el) return;
+        if (typeof navigator === 'undefined' || !navigator.gpu) {
+            el.textContent = 'WebGPU not available in this browser (use a recent desktop Chrome/Edge).';
+            return;
+        }
+        try {
+            const adapter = await navigator.gpu.requestAdapter();
+            if (!adapter) {
+                el.textContent = 'No compatible WebGPU adapter found on this device.';
+                return;
+            }
+            const info = adapter.info || {};
+            const desc = [info.vendor, info.architecture].filter(Boolean).join(' ');
+            el.textContent = 'WebGPU adapter available' + (desc ? ` (${desc})` : '') + ' — WebLLM can run a quantized model here once weights are downloaded and cached.';
+        } catch (e) {
+            el.textContent = 'WebGPU probe failed: ' + (e && e.message ? e.message : String(e));
         }
     };
 

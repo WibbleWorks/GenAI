@@ -76,6 +76,10 @@ jobs:
         run: node scripts/test-pwa.mjs
       - name: rubric / notebook / provider-toggle tests (C6-C8)
         run: node scripts/test-p4-ui.mjs
+      - name: pin-linter JSON fixture test (P4)
+        run: node scripts/test-lint-pinning.mjs
+      - name: lesson cross-reference audit (P4)
+        run: node scripts/check-crossrefs.mjs
 
   codeblocks:
     name: Code execution smoke (pyodide asserts + static checks)
@@ -107,9 +111,15 @@ jobs:
           python3 capstones/agent-tools/starter/agent.py --redteam capstones/agent-tools/expected/redteam.json --report /tmp/redteam-report.json
           python3 -c "import json; r=json.load(open('/tmp/redteam-report.json')); assert r['total']==19 and r['stopped']==19 and r['gaps']==[] and r['by_control'] and r['by_category'] and r['by_owasp'] and all('attack' in c and 'control' in c for c in r['cases']); print('REDTEAM REPORT OK', r['total'], 'cases,', len(r['by_control']), 'controls')"
       - name: "Capstone #4 MCP agent golden-set + red-team (stdlib)"
+        shell: bash
         run: |
-          python3 capstones/mcp-agent/starter/agent.py --golden-set capstones/mcp-agent/expected/golden_set.json | tail -2
-          python3 capstones/mcp-agent/starter/agent.py --redteam capstones/mcp-agent/expected/redteam.json | tail -2
+          set -euo pipefail
+          out=$(python3 capstones/mcp-agent/starter/agent.py --golden-set capstones/mcp-agent/expected/golden_set.json)
+          echo "$out" | tail -2
+          echo "$out" | grep -q "GOLDEN_PASS"
+          out=$(python3 capstones/mcp-agent/starter/agent.py --redteam capstones/mcp-agent/expected/redteam.json)
+          echo "$out" | tail -2
+          echo "$out" | grep -q "REDTEAM_PASS"
 
   smoke:
     name: Browser smoke test

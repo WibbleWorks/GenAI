@@ -1,7 +1,7 @@
 # Capstone 27 — Mini RAG Chatbot
 
 End-to-end: ingest → chunk → embed → index → retrieve → rerank → cite → serve → eval.
-Prereqs: Lessons 15 (Prompt Eng), 14 (RAG), 16 (LLM Eval).
+Prereqs: Lessons 15 (Prompt Eng), 17 (RAG), 19 (LLM Eval).
 
 ## 30-minute quickstart
 

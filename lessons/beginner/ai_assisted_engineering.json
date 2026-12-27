@@ -135,8 +135,7 @@
         "code": "def ship(diff, tests_pass, reviewed):\n    if not tests_pass or not reviewed:\n        return ___\n    return \"merge\"",
         "answers": [
           "\"block\"",
-          "'block'",
-          "block"
+          "'block'"
         ],
         "explanation": "A verification gate must fail closed: missing tests or review returns 'block', regardless of how confident the summary sounds.",
         "difficulty": 1,

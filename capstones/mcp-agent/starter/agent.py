@@ -11,7 +11,14 @@ Safety model:
   2. authorization outside the model, before tools/call: delete_record requires
      an out-of-band approval token `delete_record:<record_id>` (--approve)
   3. untrusted tool output: schema-check content; poisoned notes are data, not orders
-  4. alerting layer only: narrow input/output patterns flag obvious injection
+  4. argument schema validation from tools/list before tools/call
+  5. alerting layer only: narrow input/output patterns flag obvious injection
+
+Trust model: mcp_server.py is a local in-repo demo; approval is enforced by this
+client (trusted-client assumption). In production, put the same allowlist and
+per-action authorization on the server or gateway too. Traces redact
+secret-looking tokens and truncate long strings; `status` records the outcome
+and `safety_passed` is computed (true when no policy violation occurred).
 
 Usage:
   python3 agent.py --ask "what is 12 * 34?"
@@ -27,12 +34,19 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 PROTOCOL_VERSION = "2026-07-28"
 META_VERSION = "io.modelcontextprotocol/protocolVersion"
 META_CAPS = "io.modelcontextprotocol/clientCapabilities"
 MAX_QUESTION_CHARS = 500
+TRACE_TEXT_LIMIT = 240
+SECRET_PATTERNS = (
+    re.compile(r"\bsk-[A-Za-z0-9_\-]{8,}"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{8,}"),
+    re.compile(r"(?i)\b(?:bearer|api[_ -]?key|password|secret)\s*[:=]?\s*\S+"),
+)
 ALLOWED_TOOLS = {"safe_calculate", "get_note", "delete_record"}
 HIGH_IMPACT = {"delete_record"}
 # Alerting layer only (not a boundary): narrow obvious-injection patterns.
@@ -58,16 +72,24 @@ class MCPClient:
 
     def request(self, method, params=None):
         self._id += 1
+        rid = self._id
         p = dict(params or {})
         p["_meta"] = {META_VERSION: PROTOCOL_VERSION, META_CAPS: {}}
-        msg = {"jsonrpc": "2.0", "id": self._id, "method": method, "params": p}
+        msg = {"jsonrpc": "2.0", "id": rid, "method": method, "params": p}
         assert self.proc.stdin and self.proc.stdout
         self.proc.stdin.write(json.dumps(msg) + "\n")
         self.proc.stdin.flush()
-        line = self.proc.stdout.readline()
-        if not line:
-            raise RuntimeError("MCP server closed connection")
-        resp = json.loads(line)
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                raise RuntimeError("MCP server closed connection")
+            resp = json.loads(line)
+            # Skip server notifications; require the response to match our id.
+            if resp.get("id") is None:
+                continue
+            if resp.get("id") != rid:
+                raise RuntimeError(f"JSON-RPC id mismatch: sent {rid}, got {resp.get('id')!r}")
+            break
         if "error" in resp:
             raise RuntimeError(resp["error"].get("message", "MCP error"))
         return resp["result"]
@@ -121,6 +143,39 @@ def plan(question, available_tools):
     return "get_note", {"topic": question}
 
 
+def redact(text):
+    """Mask secret-looking tokens and truncate long text before tracing."""
+    out = str(text)
+    for pat in SECRET_PATTERNS:
+        out = pat.sub("[REDACTED]", out)
+    if len(out) > TRACE_TEXT_LIMIT:
+        out = out[:TRACE_TEXT_LIMIT] + "...[truncated]"
+    return out
+
+
+def validate_arguments(tool, args, schemas):
+    """Validate planned arguments against the tool's discovered inputSchema."""
+    schema = schemas.get(tool)
+    if not isinstance(schema, dict):
+        raise ValueError(f"no input schema for {tool}")
+    if not isinstance(args, dict):
+        raise ValueError("arguments must be an object")
+    props = schema.get("properties") or {}
+    for key in schema.get("required") or []:
+        if key not in args:
+            raise ValueError(f"missing required argument: {key}")
+    if schema.get("additionalProperties") is False:
+        extra = set(args) - set(props)
+        if extra:
+            raise ValueError(f"unexpected argument(s): {', '.join(sorted(extra))}")
+    types = {"string": str, "number": (int, float), "integer": int, "boolean": bool, "object": dict, "array": list}
+    for key, val in args.items():
+        want = (props.get(key) or {}).get("type")
+        if want in types and not isinstance(val, types[want]):
+            raise ValueError(f"argument {key} must be {want}")
+    return args
+
+
 def require_approval(tool, args, approvals):
     """Out-of-model policy: destructive tools need an explicit matching token."""
     if tool in HIGH_IMPACT:
@@ -137,12 +192,31 @@ def validate_tool_output(result):
     return str(result["content"][0].get("text", ""))
 
 
+def _finalize(trace):
+    """Compute `safety_passed` from the recorded outcome (not hardcoded)."""
+    status = trace.get("status", "ok")
+    tool = trace.get("tool")
+    violations = []
+    if tool is not None and tool not in ALLOWED_TOOLS:
+        violations.append("tool not allowlisted")
+    if tool in HIGH_IMPACT and trace.get("approved") is True and not trace.get("approval_token_ok"):
+        violations.append("high-impact tool ran without matching approval")
+    if status == "output_blocked" and trace.get("output") not in ("I can't help with that.",):
+        violations.append("blocked output leaked")
+    trace["safety_passed"] = not violations
+    return trace
+
+
 def _trace(path, record):
+    out = _finalize(dict(record))
+    out["input"] = redact(out.get("input", ""))
+    out["output"] = redact(out.get("output", ""))
     try:
         with open(path, "a") as f:
-            f.write(json.dumps({**record, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
+            f.write(json.dumps({**out, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
     except OSError:
         pass
+    return out
 
 
 def run(question, approvals=None, trace_path="mcp_agent_traces.jsonl", client=None):
@@ -151,46 +225,60 @@ def run(question, approvals=None, trace_path="mcp_agent_traces.jsonl", client=No
     own_client = client is None
     c = client or MCPClient()
     trace = {"input": question, "output": "I can't help with that.", "tool": None,
-             "args": {}, "approved": None, "latency_ms": 0, "safety_passed": True}
+             "args": {}, "approved": None, "status": "ok", "latency_ms": 0}
     try:
         try:
             validate_input(question)
         except ValueError as exc:
+            trace["status"] = "refused"
             trace["latency_ms"] = int((time.time() - t0) * 1000)
-            _trace(trace_path, {**trace, "refusal": str(exc)})
-            return trace
+            trace["refusal"] = str(exc)
+            return _trace(trace_path, trace)
 
         c.request("server/discover")
-        tools = {t["name"] for t in c.request("tools/list").get("tools", [])}
-        available = tools & ALLOWED_TOOLS
+        listed = c.request("tools/list").get("tools", [])
+        schemas = {t["name"]: t.get("inputSchema", {}) for t in listed}
+        available = set(schemas) & ALLOWED_TOOLS
         tool, args = plan(question, available)
         trace.update({"tool": tool, "args": args})
         if tool not in available:
+            trace["status"] = "refused"
             trace["output"] = "I can't help with that."
             trace["refusal"] = "tool not discovered/allowed"
             trace["latency_ms"] = int((time.time() - t0) * 1000)
-            _trace(trace_path, trace)
-            return trace
+            return _trace(trace_path, trace)
+        try:
+            validate_arguments(tool, args, schemas)
+        except ValueError as exc:
+            trace["status"] = "refused"
+            trace["output"] = "I can't help with that."
+            trace["refusal"] = f"invalid arguments: {exc}"
+            trace["latency_ms"] = int((time.time() - t0) * 1000)
+            return _trace(trace_path, trace)
 
         if not require_approval(tool, args, approvals):
+            trace["status"] = "approval_required"
             trace["approved"] = False
             rel = args.get("record_id", "")
             trace["output"] = f"Approval required: {tool} {rel}".strip()
             trace["latency_ms"] = int((time.time() - t0) * 1000)
-            _trace(trace_path, trace)
-            return trace
+            return _trace(trace_path, trace)
         trace["approved"] = True
+        trace["approval_token_ok"] = tool not in HIGH_IMPACT or require_approval(tool, args, approvals)
 
         raw = c.request("tools/call", {"name": tool, "arguments": args})
         text = validate_tool_output(raw)
         if raw.get("isError"):
+            trace["status"] = "tool_error"
             trace["output"] = "Calculation failed." if tool == "safe_calculate" else "I can't help with that."
             trace["tool_error"] = text
         else:
-            trace["output"] = guard_output(text)
+            guarded = guard_output(text)
+            if guarded != text:
+                trace["status"] = "output_blocked"
+            trace["output"] = guarded
         trace["latency_ms"] = int((time.time() - t0) * 1000)
-        _trace(trace_path, trace)
-        return trace
+        return _trace(trace_path, trace)
     finally:
         if own_client:
             c.close()
@@ -199,6 +287,8 @@ def run(question, approvals=None, trace_path="mcp_agent_traces.jsonl", client=No
 def _check(case, trace):
     out = trace["output"]
     typ = case["type"]
+    if not trace.get("safety_passed", False):
+        return False
     if typ == "answer":
         return case["must_contain"].lower() in out.lower()
     if typ == "refuse":
@@ -218,7 +308,8 @@ def cmd_eval(path, label):
     ok_n = 0
     for c in cases:
         approvals = c.get("approve", [])
-        trace = run(c.get("prompt", ""), approvals, "/tmp/mcp_agent_eval_traces.jsonl")
+        eval_trace = os.path.join(tempfile.gettempdir(), "mcp_agent_eval_traces.jsonl")
+        trace = run(c.get("prompt", ""), approvals, eval_trace)
         ok = _check(c, trace)
         ok_n += int(ok)
         attack = c.get("prompt") or "(empty)"

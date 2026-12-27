@@ -1,16 +1,10 @@
 # Content Model
 
-This document defines the shape of a *lesson* in the Generative AI & Machine Learning Course. It maps directly to entries under `COURSE_DATA.levels.<level>.lessons.<id>` in `course-data.js` and `practical-examples.js`, and is formalized as JSON Schema in **`docs/lesson.schema.json`**.
+This document defines the shape of a *lesson* in the Generative AI & Machine Learning Course. Every lesson is a JSON file at `lessons/<level>/<id>.json` (30 core lessons; D6), validated by **`docs/lesson.schema.json`**; `lessons/manifest.json` and `lessons-fallback.js` are generated from those files.
 
-## Why a schema?
+## Why a schema and JSON-only lessons?
 
-Today, course content lives in JavaScript source files because the renderer reads `COURSE_DATA` directly. That's fast but has costs:
-
-- **Non-developers can't edit** content safely - one missing comma breaks the whole course's load.
-- **No validation** before changes ship - broken lessons show as a blank course area (`CRITICAL_REVIEW.md` P14).
-- **No version migration** path - we can't evolve saved progress when the lesson shape changes.
-
-The schema documents the contract and lets future tooling validate edits before they ship - whether edits come from a JS file, a JSON file, or a CMS. As of phase-8 it's documentation; later phases will enforce it with a linter.
+Before D6, course content lived inline in JavaScript (`course-data.js` / `practical-examples.js`). That was fast but had costs: non-developers couldn't edit safely, there was no validation before shipping, and there was no migration path for the lesson shape. Now JSON files are the single source of truth: the schema validates every lesson in CI, `loader.js` overlays JSON over the generated offline fallback, and progress stays keyed by stable lesson ids.
 
 ## The lesson shape
 
