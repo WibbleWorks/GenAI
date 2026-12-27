@@ -129,7 +129,7 @@
         ],
         "explanation": "LangChain 1.x replaced AgentExecutor / create_tool_calling_agent with create_agent (built on LangGraph), with middleware for limits and a checkpointer for memory. The old APIs survive only in langchain-classic for legacy code.",
         "difficulty": 2,
-        "concept": "Agents"
+        "concept": "AI Agents"
       },
       {
         "id": "q5",

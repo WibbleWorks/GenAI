@@ -3,17 +3,20 @@
 //
 // Modes:
 //   --report <freshness-report.json>
-//       Scheduled audit: opens or updates one GitHub issue per *critical* lesson
-//       (labels: stale-code, content), and closes the open issue when a lesson
-//       is fresh/stale again.
+//       Scheduled audit: opens one GitHub issue per *critical* lesson
+//       (labels: stale-code, content). On re-runs only the bot-owned status
+//       block between `<!-- freshness-bot-status:start/end -->` is refreshed,
+//       so maintainer notes added to the template are preserved. Closes the
+//       open issue when a lesson is fresh/stale again or vanishes from the
+//       report.
 //   --report <report.json> --pr <number> --changed-files <file>
 //       PR advisory (never blocks): if this PR touches lesson JSON files whose
 //       lesson is stale/critical, post one advisory comment (idempotent via a
 //       hidden marker).
 //
 // Dedupe: issue bodies carry `<!-- freshness-bot:<lessonId> -->`; PR comments
-// carry `<!-- freshness-advisory -->`. An existing open issue (or PR comment)
-// is updated/skipped instead of duplicated.
+// carry `<!-- freshness-advisory -->`. Issues are matched by marker only, and
+// list failures abort (fail closed) rather than risking duplicates.
 //
 // Exported functions take an injectable `ghFn(args) -> stdout string` so
 // scripts/test-freshness.mjs can exercise the whole flow offline.
@@ -24,6 +27,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ADVISORY_MARKER = '<!-- freshness-advisory -->';
+const STATUS_START = '<!-- freshness-bot-status:start -->';
+const STATUS_END = '<!-- freshness-bot-status:end -->';
 const issueMarker = (id) => `<!-- freshness-bot:${id} -->`;
 
 function defaultGh(args) {
@@ -44,23 +49,35 @@ export function issueTitle(l) {
     return `[Stale code] ${l.title} (${l.id}) - lesson content`;
 }
 
-export function issueBody(l, asof) {
+// Bot-owned status lines (the only part refreshed on re-runs).
+export function statusBlock(l, asof) {
     const age = l.ageMonths === null ? 'unknown' : `${l.ageMonths} months`;
-    const postdates = l.postdates && l.postdates.length
-        ? `- **Block "Last verified" stamp newer than lesson field:** ${l.postdates.join(', ')}\n`
-        : '';
+    const lines = [
+        `- **Lesson:** ${l.number}. ${l.title} (\`${l.path}\`)`,
+        `- **lastVerified:** ${l.lastVerified || 'missing'}` + (l.rawLastVerified ? ` (stored value: \`${l.rawLastVerified}\`)` : ''),
+        `- **Age:** ${age}`,
+        `- **Classification:** ${l.classification}` + (l.futureDated ? ' (future-dated)' : ''),
+        `- **Report as-of:** ${asof}`,
+    ];
+    if (l.postdates && l.postdates.length) {
+        lines.push(`- **Block "Last verified" stamps newer than the lesson field:** ${l.postdates.join(', ')}`);
+    }
+    return lines.join('\n');
+}
+
+export function issueBody(l, asof) {
     return `${issueMarker(l.id)}
 ## Stale lesson: ${l.title} (${l.id})
 
-- **Lesson:** ${l.number}. ${l.title} (\`${l.path}\`)
-- **lastVerified:** ${l.lastVerified || 'missing'} (report as-of ${asof})
-- **Age:** ${age}
-${postdates}- **Classification:** critical (older than 12 months, or missing/invalid \`lastVerified\`)
+${STATUS_START}
+${statusBlock(l, asof)}
+${STATUS_END}
 
 ### What currently fails?
 
-<!-- The bot only detects staleness by date. Run the lesson's examples against
-their pinned versions and check claims/links, then fill this in if something broke. -->
+<!-- The bot detects staleness by date only. Run the lesson's examples against
+their pinned versions and check claims/links, then fill this in if something
+broke. Notes you add here (and below) are preserved by future bot runs. -->
 
 \`\`\`
 # error output here (if any)
@@ -78,8 +95,20 @@ their pinned versions and check claims/links, then fill this in if something bro
 4. Run \`node scripts/extract-lessons.mjs\` and the gates in \`docs/SUSTAINABILITY_PROCESS.md\`.
 5. Close this issue once the lesson is fresh again.
 
-_This issue is maintained automatically by \`scripts/freshness-bot.mjs\` (report as-of ${asof}); re-running the audit updates it in place._
+_This issue is maintained automatically by \`scripts/freshness-bot.mjs\` (report as-of ${asof}). Only the bot status block above is rewritten on re-runs; your notes are kept._
 `;
+}
+
+// Refresh ONLY the bot-owned status block of an existing issue body. Returns
+// null when the body has no bot status markers (never overwrite a human body).
+export function updateIssueBody(existingBody, l, asof) {
+    const body = String(existingBody || '');
+    const start = body.indexOf(STATUS_START);
+    const end = body.indexOf(STATUS_END);
+    if (start === -1 || end === -1 || end < start) return null;
+    return body.slice(0, start)
+        + STATUS_START + '\n' + statusBlock(l, asof) + '\n' + STATUS_END
+        + body.slice(end + STATUS_END.length);
 }
 
 export function selectCritical(report) {
@@ -117,7 +146,7 @@ export function ensureLabels(ghFn) {
         const raw = ghFn(['label', 'list', '--limit', '200', '--json', 'name']);
         existing = (JSON.parse(raw || '[]') || []).map(x => x.name);
     } catch (e) {
-        return; // label API not available in tests / restricted token: create will report
+        return; // label API unavailable: create call below reports it if needed
     }
     for (const l of wanted) {
         if (existing.includes(l.name)) continue;
@@ -127,77 +156,79 @@ export function ensureLabels(ghFn) {
     }
 }
 
+// Fail closed: a transient `gh issue list` error aborts the audit instead of
+// looking like "no open issues" and creating duplicates.
 export function listOpenStaleIssues(ghFn) {
-    let raw = '[]';
-    try {
-        raw = ghFn(['issue', 'list', '--state', 'open', '--label', 'stale-code', '--limit', '200', '--json', 'number,title,body']);
-    } catch (e) {
-        return [];
-    }
-    try {
-        return JSON.parse(raw || '[]') || [];
-    } catch (e) {
-        return [];
-    }
+    const raw = ghFn(['issue', 'list', '--state', 'open', '--label', 'stale-code', '--limit', '200', '--json', 'number,title,body']);
+    const parsed = JSON.parse(raw || '[]');
+    if (!Array.isArray(parsed)) throw new Error('gh issue list returned unexpected JSON');
+    return parsed;
 }
 
+// Match by the hidden marker only (never by title: a human-written issue could
+// share a title fragment and must not be overwritten).
 export function findOpenIssue(openIssues, id) {
     const marker = issueMarker(id);
-    return openIssues.find(i => (i.body && i.body.includes(marker)) || (i.title && i.title.includes(`(${id})`))) || null;
+    return openIssues.find(i => i.body && i.body.includes(marker)) || null;
 }
 
-// Scheduled audit: open/update one issue per critical lesson, close resolved ones.
+// Scheduled audit: open one issue per critical lesson, refresh the bot status
+// block on re-runs (preserving human edits), close resolved/vanished ones.
 // Returns { opened: [ids], updated: [ids], closed: [ids] }.
 export function runIssues(report, ghFn = defaultGh) {
     const result = { opened: [], updated: [], closed: [] };
-    const critical = selectCritical(report);
     const openIssues = listOpenStaleIssues(ghFn);
+    const critical = selectCritical(report);
     if (critical.length) ensureLabels(ghFn);
 
     for (const l of critical) {
         const title = issueTitle(l);
-        const body = issueBody(l, report.asof);
         const existing = findOpenIssue(openIssues, l.id);
         if (existing) {
-            ghFn(['issue', 'edit', String(existing.number), '--title', title, '--body', body]);
+            const merged = updateIssueBody(existing.body || '', l, report.asof);
+            if (merged !== null) {
+                ghFn(['issue', 'edit', String(existing.number), '--title', title, '--body', merged]);
+            } else {
+                // Marker present but no bot-owned block: never overwrite the body.
+                ghFn(['issue', 'comment', String(existing.number), '--body',
+                    `Freshness status (report as-of ${report.asof}):\n${statusBlock(l, report.asof)}`]);
+            }
             result.updated.push(l.id);
         } else {
-            ghFn(['issue', 'create', '--title', title, '--body', body, '--label', 'stale-code', '--label', 'content']);
+            ghFn(['issue', 'create', '--title', title, '--body', issueBody(l, report.asof), '--label', 'stale-code', '--label', 'content']);
             result.opened.push(l.id);
         }
     }
 
-    // Close issues for lessons that now classify fresh/stale (idempotent).
-    if (openIssues.length) {
-        const byId = {};
-        for (const l of report.lessons || []) byId[l.id] = l;
-        for (const issue of openIssues) {
-            const m = /<!-- freshness-bot:([a-z0-9_]+) -->/.exec(issue.body || '');
-            if (!m) continue;
-            const id = m[1];
-            const lesson = byId[id];
-            if (!lesson || lesson.classification === 'critical') continue;
-            ghFn(['issue', 'comment', String(issue.number), '--body',
-                `Resolved automatically by \`scripts/freshness-bot.mjs\`: \`${id}\` now classifies **${lesson.classification}** (lastVerified ${lesson.lastVerified || 'missing'}, report as-of ${report.asof}).`]);
-            ghFn(['issue', 'close', String(issue.number)]);
-            result.closed.push(id);
-        }
+    // Close issues for lessons that now classify fresh/stale, or vanished from the report.
+    const byId = {};
+    for (const l of report.lessons || []) byId[l.id] = l;
+    for (const issue of openIssues) {
+        const m = /<!-- freshness-bot:([a-z0-9_]+) -->/.exec(issue.body || '');
+        if (!m) continue;
+        const id = m[1];
+        const lesson = byId[id];
+        if (lesson && lesson.classification === 'critical') continue;
+        const note = lesson
+            ? `\`${id}\` now classifies **${lesson.classification}** (lastVerified ${lesson.lastVerified || 'missing'}, report as-of ${report.asof}).`
+            : `\`${id}\` is no longer present in the freshness report (renamed or removed from lessons/manifest.json, report as-of ${report.asof}).`;
+        ghFn(['issue', 'comment', String(issue.number), '--body',
+            `Resolved automatically by \`scripts/freshness-bot.mjs\`: ${note}`]);
+        ghFn(['issue', 'close', String(issue.number)]);
+        result.closed.push(id);
     }
     return result;
 }
 
 // PR advisory: one idempotent comment when the PR touches a stale/critical lesson.
+// Fail closed: if existing comments cannot be read, abort instead of risking a duplicate.
 // Returns { posted: boolean, lessons: [ids] }.
 export function runPrAdvisory(report, pr, changedFiles, ghFn = defaultGh) {
     const touched = touchedStale(report, changedFiles);
     if (!touched.length) return { posted: false, lessons: [] };
-    let comments = [];
-    try {
-        const raw = ghFn(['pr', 'view', String(pr), '--json', 'comments']);
-        comments = (JSON.parse(raw || '{}').comments) || [];
-    } catch (e) {
-        comments = [];
-    }
+    const raw = ghFn(['pr', 'view', String(pr), '--json', 'comments']);
+    const parsed = JSON.parse(raw || '{}');
+    const comments = parsed.comments || [];
     if (comments.some(c => c.body && c.body.includes(ADVISORY_MARKER))) {
         return { posted: false, lessons: touched.map(l => l.id), alreadyPresent: true };
     }

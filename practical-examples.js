@@ -3269,12 +3269,12 @@ print("reasoning budget probe ok; output_tokens=", used, "/", BUDGET_OUTPUT_TOKE
                     id: "q6", type: "ordering",
                     question: "Order the steps of a cost-aware reasoning request (cheapest path first).",
                     items: [
-                        "Send the request to the small, non-reasoning model first",
                         "Validate the answer against the acceptance criteria",
                         "Escalate only failed or hard cases to a reasoning model with a capped reasoning_effort",
+                        "Send the request to the small, non-reasoning model first",
                         "Log token spend and route traces into the eval set"
                     ],
-                    correctOrder: [0, 1, 2, 3],
+                    correctOrder: [2, 0, 1, 3],
                     explanation: "Route the easy majority to a cheap model, check the result, escalate only when it fails validation with a capped reasoning budget, and feed traces/spend back into evaluation and routing.",
                     difficulty: 2, concept: "Model routing"
                 }
@@ -4853,7 +4853,7 @@ result = agent.invoke({"input": "What's the weather in Paris?"})  # <-- spot the
                     ],
                     explanation: "LangChain 1.x replaced AgentExecutor / create_tool_calling_agent with create_agent (built on LangGraph), with middleware for limits and a checkpointer for memory. The old APIs survive only in langchain-classic for legacy code.",
                     difficulty: 2,
-                    concept: "Agents"
+                    concept: "AI Agents"
                 },
                 {
                     id: "q5",
@@ -5180,7 +5180,7 @@ async def main():
         print(result.content[0].text)   # 1
 
 asyncio.run(main())`,
-                    answers: ["\"safe_calculate\"", "'safe_calculate'", "safe_calculate"],
+                    answers: ["\"safe_calculate\"", "'safe_calculate'"],
                     explanation: "call_tool takes the tool name from tools/list (\"safe_calculate\") as its first argument and the JSON-schema arguments dict as its second; the example calculator rejects code payloads and oversized powers.",
                     difficulty: 2, concept: "MCP"
                 },

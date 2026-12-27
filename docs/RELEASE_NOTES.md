@@ -35,8 +35,9 @@ Owner: Chris Edwards (freshness owner).
   (name prefilled from the auth profile when signed in, else typed). Canvas
   PNG (`certificate.js`, 1200×800) with recipient, date, track, lesson count,
   average score, submitted capstones and Portfolio-Complete when 3/3.
-  `certificateIssuedAt` / `certificateName` stored in progress (additive; syncs
-  with the existing Supabase JSON blob) and included in export/import.
+  `certificateIssuedAt` / `certificateName` stored in progress (additive;
+  included in the Supabase sync payload/restore in `auth.js`) and in
+  export/import. “Start Over” resets the certificate record.
   No verification theater — phrased as a personal record. Unit tests in
   `scripts/test-p2-ui.mjs` (model + stubbed-canvas draw calls).
 - **C9 polish:** `prefers-reduced-motion` handling in `ai-animations.js`
@@ -53,8 +54,25 @@ Owner: Chris Edwards (freshness owner).
 - **A11y fixes surfaced by the expanded audit:** completion-modal stat numbers
   and weak-areas heading/empty-state now meet AA contrast; redundant
   `aria-label`s on text animation buttons were removed so the visible label is
-  the accessible name (fixes `label-content-name-mismatch`); smoke test now
-  matches known-harmless network 404s (`auth-config.json`) by console location.
+  the accessible name (fixes `label-content-name-mismatch`); quiz code blocks
+  are keyboard-focusable (`tabindex="0"` + region label) for
+  `scrollable-region-focusable`; smoke test now matches known-harmless network
+  404s (`auth-config.json`) by console location.
+- **Council round-1 fixes applied:** `check-freshness.mjs` now classifies
+  **strictly** from the schema `lastVerified` field (block stamps only feed
+  the postdate check; missing/invalid/future-dated fields are critical, with
+  fixtures); `freshness-bot.mjs` preserves human issue edits by refreshing
+  only a bot-owned status block, matches issues by marker only, fails closed
+  if GitHub listing fails, and also closes issues for vanished lesson ids;
+  unconfirmed `code-completion` drafts and `ordering` arrangements are counted
+  as answers on submit/timeout; MCP q7 accepts only quoted `"safe_calculate"`
+  Python literals; Reasoning q6 uses a non-identity `correctOrder` in
+  production; `validate-lessons.mjs` requires exactly one `___` blank and
+  distinct ordering items; badge labels are status-specific (`⚠`/`✗`, no
+  misleading ✓ for stale/critical) and future-dated stamps are critical;
+  certificate fields now sync with the Supabase progress payload/restore;
+  “Start Over” clears the certificate record; usefulness/per-device scope,
+  quantum-lesson scope and score-ladder wording clarified in docs.
 - Acceptance: 3-model LLM council review (verdicts in PR body).
 
 ## 2026-12-27 — P1 flagship content (plan 2026-12: B1, B2, A4–A9)

@@ -226,7 +226,7 @@ class QuizSystem {
             // mcq-code shows its snippet above the options. code-completion
             // renders the template (with the inline blank) inside the options area.
             const code = (type === 'mcq-code' && question.code)
-                ? `<pre class="quiz-code"><code>${this._escapeHtml(question.code)}</code></pre>` : '';
+                ? `<pre class="quiz-code" tabindex="0" role="region" aria-label="Code block"><code>${this._escapeHtml(question.code)}</code></pre>` : '';
             questionElement.innerHTML = `<h3>${question.question}</h3>${tag}${code}`;
 
             // Update progress
@@ -360,7 +360,7 @@ class QuizSystem {
             : '<p class="quiz-feedback" id="quizBlankFeedback" role="status">Fill in the blank, then check your answer.</p>';
 
         let html = `<p class="quiz-instruction">Complete the code by filling in the blank.</p>
-            <pre class="quiz-code quiz-code-completion"><code>${codeHtml}</code></pre>
+            <pre class="quiz-code quiz-code-completion" tabindex="0" role="region" aria-label="Code block with blank"><code>${codeHtml}</code></pre>
             ${feedback}`;
         if (!answered) html += '<button type="button" class="btn-primary" id="quizCheckBtn">Check answer</button>';
         container.innerHTML = html;
@@ -529,18 +529,28 @@ class QuizSystem {
             let answered = false;
 
             if (type === 'code-completion') {
-                if (typeof displayAns === 'string' && displayAns.trim() !== '') {
+                // An unconfirmed draft typed into the blank still counts as the
+                // learner's answer when the quiz is submitted / times out.
+                const draft = (typeof displayAns === 'string') ? displayAns : this.textDrafts[displayQIdx];
+                if (typeof draft === 'string' && draft.trim() !== '') {
                     answered = true;
-                    correct = this._isCodeAnswerCorrect(q, displayAns);
-                    record = { origQuestionIdx, type, answer: displayAns, correct };
+                    correct = this._isCodeAnswerCorrect(q, draft);
+                    record = { origQuestionIdx, type, answer: draft, correct };
                 } else {
                     record = { origQuestionIdx, type, answer: null, correct: false };
                 }
             } else if (type === 'ordering') {
-                if (Array.isArray(displayAns)) {
+                // Same discipline: the arrangement currently on screen is the
+                // answer even if the learner never pressed "Check order".
+                let picks = displayAns;
+                const current = this.orderingPicks[displayQIdx];
+                if (!Array.isArray(picks) && Array.isArray(current) && current.length === ((q.items || []).length)) {
+                    picks = current.slice();
+                }
+                if (Array.isArray(picks)) {
                     answered = true;
-                    correct = this._isOrderingCorrect(q, displayAns);
-                    record = { origQuestionIdx, type, answer: displayAns.slice(), correct };
+                    correct = this._isOrderingCorrect(q, picks);
+                    record = { origQuestionIdx, type, answer: picks.slice(), correct };
                 } else {
                     record = { origQuestionIdx, type, answer: null, correct: false };
                 }
@@ -626,7 +636,7 @@ class QuizSystem {
             html += `<p style="font-weight:600;">Q${displayQIdx + 1}. ${question.question}</p>`;
 
             if (type === 'mcq-code' && question.code) {
-                html += `<pre class="quiz-code"><code>${escape(question.code)}</code></pre>`;
+                html += `<pre class="quiz-code" tabindex="0" role="region" aria-label="Code block"><code>${escape(question.code)}</code></pre>`;
             }
 
             if (type === 'code-completion') {

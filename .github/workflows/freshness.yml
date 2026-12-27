@@ -15,7 +15,6 @@ on:
   pull_request:
     paths:
       - 'lessons/**'
-      - 'quantum-course/lessons/**'
       - 'scripts/check-freshness.mjs'
       - 'scripts/freshness-bot.mjs'
       - 'freshness.js'

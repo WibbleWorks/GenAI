@@ -46,7 +46,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 ## Features
 
 ### Interactive Learning
-- **Adaptive Quizzes**: 5–8 questions per lesson, **60% pass threshold** (math is meaningful: 0/20/40/60/80/100 are all achievable), four question types (multiple-choice, `mcq-code` spot-the-bug, `code-completion` with a normalized blank, `ordering` with keyboard-accessible Up/Down buttons and `aria-live` announcements). Every type scores 0/1 per question; question and option order shuffled per attempt to prevent memorization (Roadmap T5.7).
+- **Adaptive Quizzes**: 5–8 questions per lesson, **60% pass threshold** (for 5-question quizzes the score ladder is 0/20/40/60/80/100 — all achievable; 6- and 8-question quizzes use their own even steps), four question types (multiple-choice, `mcq-code` spot-the-bug, `code-completion` with a normalized blank, `ordering` with keyboard-accessible Up/Down buttons and `aria-live` announcements). Every type scores 0/1 per question; question and option order shuffled per attempt to prevent memorization (Roadmap T5.7).
 - **End-of-quiz Review mode** (Roadmap T5.8): see every question, your pick, the correct answer, and the explanation per question.
 - **Confidence Tracking**: monitors learning progress and confidence levels; mastered = confidence >= 80.
 - **Resume**: the course remembers the last lesson you viewed and reopens it on reload.

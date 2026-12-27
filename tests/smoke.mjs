@@ -103,7 +103,7 @@ if (!pw) {
             if (window.courseDataReady) { try { await window.courseDataReady; } catch (e) { /* inline fallback */ } }
             const out = { lessons: 0, quizzes: 0, anims: 0, renderErrs: [], quizErrs: [], animErrs: [], pilotContentChars: 0,
                 quizTypeCounts: { 'code-completion': 0, ordering: 0, 'mcq-code': 0 }, quizTypeResults: {},
-                freshnessBadges: 0, usefulnessWidgets: 0, certificate: null, reducedMotion: 'not-run' };
+                freshnessBadges: 0, usefulnessWidgets: 0, certificate: null, certificatePanelVisible: false, reducedMotion: 'not-run' };
             // P5 pilot proof: ai_introduction ships without inline content and must
             // render from lessons/beginner/ai_introduction.json via the loader.
             const pilot = window.course.findLesson('ai_introduction');
@@ -203,6 +203,14 @@ if (!pw) {
                 out.certificate = { w: canvas.width, h: canvas.height, pngBytes: url.length };
             } catch (e) { out.renderErrs.push('certificate: ' + e.message); }
 
+            // C5: completion modal shows the certificate panel at 100% completion
+            try {
+                window.course.completeCourse();
+                const panel = document.getElementById('certificatePanel');
+                out.certificatePanelVisible = !!(panel && panel.style.display === 'block');
+                document.getElementById('completionModal')?.classList.remove('show');
+            } catch (e) { out.renderErrs.push('certificate-panel: ' + e.message); }
+
             // C9: reduced-motion path runs statically without errors
             try {
                 const anims = window.animations;
@@ -251,6 +259,8 @@ if (!pw) {
         if (!summary.certificate || summary.certificate.w !== 1200 || summary.certificate.h !== 800 || summary.certificate.pngBytes < 1000) {
             fail(`certificate render: ${JSON.stringify(summary.certificate)}`);
         } else ok(`certificate PNG rendered (${summary.certificate.pngBytes} data-url chars)`);
+        if (!summary.certificatePanelVisible) fail('certificate panel not visible in completion modal at 100%');
+        else ok('certificate panel visible in completion modal at 100%');
         if (summary.reducedMotion !== 'ok') fail(`reduced-motion path: ${summary.reducedMotion}`);
         else ok('reduced-motion static path ran without errors');
     } catch (e) {

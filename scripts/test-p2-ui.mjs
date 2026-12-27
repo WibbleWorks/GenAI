@@ -110,6 +110,9 @@ console.log('\n[bonus] Freshness helper used by the badges');
     check('stale badge status', Freshness.classify('2026-03', now).status === 'stale');
     check('critical badge status', Freshness.classify('2024-01', now).status === 'critical');
     check('missing badge status unverified', Freshness.classify(undefined, now).label === 'unverified');
+    check('stale badge does not claim a ✓', Freshness.classify('2026-03', now).label.startsWith('⚠') && Freshness.classify('2026-03', now).chip.startsWith('⚠'));
+    check('critical badge uses ✗ (no misleading ✓)', Freshness.classify('2024-01', now).label.startsWith('✗') && Freshness.classify('2024-01', now).chip.startsWith('✗'));
+    check('future-dated badge is critical', Freshness.classify('2027-01', now).status === 'critical');
 }
 
 console.log('\n----');

@@ -188,8 +188,7 @@
         "code": "import asyncio\nfrom mcp import Client, StdioServerParameters\n\nasync def main():\n    params = StdioServerParameters(command=\"python3\", args=[\"examples/mcp/mcp_server.py\"])\n    async with Client(params) as client:\n        result = await client.call_tool(___, {\"expression\": \"10 % 3\"})\n        print(result.content[0].text)   # 1\n\nasyncio.run(main())",
         "answers": [
           "\"safe_calculate\"",
-          "'safe_calculate'",
-          "safe_calculate"
+          "'safe_calculate'"
         ],
         "explanation": "call_tool takes the tool name from tools/list (\"safe_calculate\") as its first argument and the JSON-schema arguments dict as its second; the example calculator rejects code payloads and oversized powers.",
         "difficulty": 2,

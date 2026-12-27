@@ -1161,7 +1161,7 @@ body {
 .freshness-badge.fresh { color: #34d399; border-color: rgba(16, 185, 129, 0.5); }
 .freshness-badge.stale { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
 .freshness-badge.critical { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
-.nav-item .freshness-badge { font-size: 0.575rem; padding: 0.05rem 0.35rem; }
+.nav-item .freshness-badge { font-size: 0.65rem; padding: 0.05rem 0.35rem; }
 .lesson-badges {
     display: flex;
     flex-direction: column;

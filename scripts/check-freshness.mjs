@@ -49,27 +49,31 @@ function asOfDate(ym) {
 }
 
 // Pure classification of one lesson object (exported for tests/bot).
+// STRICT: classification uses ONLY the schema `lastVerified` field. Content
+// block stamps are informational (postdate check / reporting) and can never
+// upgrade a missing or invalid field to fresh — the bot and the UI badge call
+// the same Freshness.classify(field) and cannot disagree.
 export function classifyLesson(lesson, pathLabel, asof) {
     const blockStamps = [...new Set(
         [...String(lesson.content || '').matchAll(/Last verified:\s*(\d{4}-\d{2})/g)].map(m => m[1])
     )].sort();
     const maxBlock = blockStamps.length ? blockStamps[blockStamps.length - 1] : null;
-    const fieldValue = Freshness.monthIndex(lesson.lastVerified) !== null ? lesson.lastVerified : null;
-    const effective = fieldValue || maxBlock || null;
+    const fieldValid = Freshness.monthIndex(lesson.lastVerified) !== null;
     const ref = asOfDate(asof);
-    const result = Freshness.classify(effective, ref);
-    const postdates = fieldValue ? blockStamps.filter(s => s > fieldValue) : [];
+    const result = Freshness.classify(fieldValid ? lesson.lastVerified : null, ref);
+    const postdates = fieldValid ? blockStamps.filter(s => s > lesson.lastVerified) : [];
     return {
         id: lesson.id,
         title: lesson.title,
         number: lesson.number,
         level: lesson.level,
         path: pathLabel,
-        lastVerified: fieldValue,
-        effectiveVerified: effective,
+        lastVerified: fieldValid ? lesson.lastVerified : null,
+        rawLastVerified: lesson.lastVerified === undefined ? null : lesson.lastVerified,
         maxBlockStamp: maxBlock,
         ageMonths: result.ageMonths,
         classification: result.status,
+        futureDated: !!result.future,
         postdates,
         blockStamps,
     };

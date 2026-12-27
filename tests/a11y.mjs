@@ -108,6 +108,14 @@ await page.evaluate(() => {
 });
 await page.waitForTimeout(200);
 await audit('quiz: code-completion question');
+// answered state too (feedback colour/contrast)
+await page.evaluate(() => {
+    const input = document.getElementById('quizBlankInput');
+    const check = document.getElementById('quizCheckBtn');
+    if (input && check) { input.value = 'Verdict'; input.dispatchEvent(new Event('input', { bubbles: true })); check.click(); }
+});
+await page.waitForTimeout(150);
+await audit('quiz: code-completion answered');
 
 await page.evaluate(() => {
     document.getElementById('placementOverlay')?.remove();
@@ -120,14 +128,27 @@ await page.evaluate(() => {
 });
 await page.waitForTimeout(200);
 await audit('quiz: ordering question');
+// answered state too (correct/incorrect markers)
+await page.evaluate(() => {
+    const move = Array.from(document.querySelectorAll('.ordering-move')).find(b => !b.disabled);
+    if (move) move.click();
+    const check = document.getElementById('quizCheckBtn');
+    if (check) check.click();
+});
+await page.waitForTimeout(150);
+await audit('quiz: ordering answered');
 
 // 3b. C5 completion modal + certificate panel
-await page.evaluate(() => {
+const certPanelVisible = await page.evaluate(() => {
     document.getElementById('placementOverlay')?.remove();
     window.course.completeCourse();
     const name = document.getElementById('certificateName');
     if (name && !name.value) name.value = 'A11y Tester';
+    const panel = document.getElementById('certificatePanel');
+    return !!(panel && panel.style.display === 'block');
 });
+if (!certPanelVisible) fail('certificate panel hidden in completion modal at 100%');
+else ok('certificate panel visible in completion modal at 100%');
 await page.waitForTimeout(200);
 await audit('completion modal + certificate panel');
 await page.evaluate(() => document.getElementById('completionModal')?.classList.remove('show'));

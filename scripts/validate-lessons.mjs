@@ -184,10 +184,12 @@ function validateQuizSemantics(id, lesson) {
             else if (q.options.filter(o => o && o.isCorrect).length !== 1) errs.push(`${p}: exactly one option must be correct`);
             if (type === 'mcq-code' && (typeof q.code !== 'string' || !q.code.trim())) errs.push(`${p}: mcq-code needs a non-empty code snippet`);
         } else if (type === 'code-completion') {
-            if (typeof q.code !== 'string' || !q.code.includes('___')) errs.push(`${p}: code-completion needs code containing a ___ blank`);
+            const blanks = typeof q.code === 'string' ? (q.code.match(/___/g) || []).length : 0;
+            if (blanks !== 1) errs.push(`${p}: code-completion needs code containing exactly one ___ blank (found ${blanks})`);
             if (!Array.isArray(q.answers) || q.answers.length === 0 || q.answers.some(a => typeof a !== 'string' || !a.trim())) errs.push(`${p}: code-completion needs non-empty answers[]`);
         } else if (type === 'ordering') {
             if (!Array.isArray(q.items) || q.items.length !== 4 || q.items.some(x => typeof x !== 'string' || !x.trim())) errs.push(`${p}: ordering needs exactly 4 string items`);
+            else if (new Set(q.items).size !== 4) errs.push(`${p}: ordering items must be distinct`);
             const co = q.correctOrder;
             const perm = Array.isArray(co) && co.length === 4 && [...co].sort((a, b) => a - b).join(',') === '0,1,2,3';
             if (!perm) errs.push(`${p}: ordering correctOrder must be a permutation of 0..3`);

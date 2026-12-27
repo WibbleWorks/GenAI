@@ -37,6 +37,9 @@
     }
 
     // Classify a YYYY-MM stamp against a reference date (default: today, UTC).
+    // Strict: a missing/invalid/future-dated stamp is critical (never silently
+    // treated as fresh). Labels are status-specific so red/amber chips don't
+    // show a misleading check mark.
     function classify(lastVerified, now) {
         var vIdx = monthIndex(lastVerified);
         if (vIdx === null) {
@@ -45,17 +48,35 @@
                 lastVerified: null,
                 ageMonths: null,
                 label: 'unverified',
+                chip: '? unverified',
             };
         }
-        var ageMonths = Math.max(0, nowIndex(now) - vIdx);
-        var status = ageMonths < 6 ? 'fresh' : (ageMonths <= 12 ? 'stale' : 'critical');
         var m = YEAR_MONTH.exec(String(lastVerified));
         var ym = m[1] + '-' + m[2];
+        var nIdx = nowIndex(now);
+        if (vIdx > nIdx) {
+            return {
+                status: 'critical',
+                lastVerified: ym,
+                ageMonths: 0,
+                future: true,
+                label: '\u26a0 future-dated ' + ym,
+                chip: '\u2717 ' + ym,
+            };
+        }
+        var ageMonths = nIdx - vIdx;
+        var status = ageMonths < 6 ? 'fresh' : (ageMonths <= 12 ? 'stale' : 'critical');
+        var label = status === 'fresh' ? '\u2713 verified ' + ym
+            : (status === 'stale' ? '\u26a0 verified ' + ym + ' (stale)'
+                : '\u2717 verified ' + ym + ' (stale)');
+        var chip = status === 'fresh' ? '\u2713 ' + ym
+            : (status === 'stale' ? '\u26a0 ' + ym : '\u2717 ' + ym);
         return {
             status: status,
             lastVerified: ym,
             ageMonths: ageMonths,
-            label: '\u2713 verified ' + ym,
+            label: label,
+            chip: chip,
         };
     }
 

@@ -772,7 +772,7 @@ class AICourse {
                         ? '<span class="track-tag" title="Optional for your current track">· optional</span>' : '';
                     if (trackNote) classes += ' track-optional';
                     const fresh = this.freshnessInfo(lesson);
-                    const freshBadge = `<span class="freshness-badge ${fresh.status}" title="Last verified ${fresh.lastVerified || 'unknown'}">${fresh.status === 'critical' && !fresh.lastVerified ? '? unverified' : '✓ ' + fresh.lastVerified}</span>`;
+                    const freshBadge = `<span class="freshness-badge ${fresh.status}" title="Last verified ${fresh.lastVerified || 'unknown'}">${fresh.chip}</span>`;
 
                     html += `
                         <li class="${classes}" data-lesson="${lesson.id}" tabindex="0" aria-label="${isUnlocked ? 'Open lesson' : 'Locked lesson'}: ${lesson.number}. ${lesson.title}">
@@ -989,7 +989,7 @@ class AICourse {
     // (green <6 mo, amber 6-12, red >12 / missing). Shared logic in freshness.js.
     freshnessInfo(lesson) {
         if (window.Freshness) return window.Freshness.classify(lesson && lesson.lastVerified, new Date());
-        return { status: 'critical', lastVerified: null, ageMonths: null, label: 'unverified' };
+        return { status: 'critical', lastVerified: null, ageMonths: null, label: 'unverified', chip: '? unverified' };
     }
 
     // C9: local-only "was this useful?" store (never synced with progress)
@@ -1442,6 +1442,13 @@ class AICourse {
         this.currentLessonId = null;
         this.labChecksPassed = {};
         this.capstonesSubmitted = {};
+        // C5: Start Over resets the certificate record too (local-only usefulness votes stay).
+        this.certificateIssuedAt = null;
+        this.certificateName = '';
+        const certName = document.getElementById('certificateName');
+        if (certName) certName.value = '';
+        const certStatus = document.getElementById('certificateStatus');
+        if (certStatus) certStatus.textContent = '';
 
         this.saveProgress();
         location.reload();

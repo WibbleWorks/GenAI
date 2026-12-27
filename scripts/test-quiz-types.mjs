@@ -162,6 +162,67 @@ console.log('\n[4/4] Weak-concept tracking + type correctness');
     check('_lastScore keeps per-question records for review', qsAll._lastScore.userOriginalAnswers.length === 5 && qsAll._lastScore.userOriginalAnswers.every(r => r.correct === true));
 }
 
+// --- 5. Unconfirmed answers are committed at submit/timeout ----------------
+console.log('\n[5/6] Unconfirmed drafts/arrangements count at submit');
+{
+    // code-completion typed but never checked
+    const qs = new QuizSystem();
+    qs.startQuiz(quiz);
+    let compIdx = -1;
+    for (let i = 0; i < 5; i++) {
+        if ((qs._origQuestion(i).type || '') === 'code-completion') compIdx = i;
+    }
+    for (let i = 0; i < 5; i++) {
+        if (i !== compIdx) answerQuestion(qs, i, false);
+    }
+    const cq2 = qs._origQuestion(compIdx);
+    qs.textDrafts[compIdx] = `  ${cq2.answers[0].toUpperCase()} `; // unconfirmed: userAnswers stays null
+    qs.endQuiz();
+    check('unconfirmed code-completion draft is scored (20%)', qs.score === 20, String(qs.score));
+    const rec = qs._lastScore.userOriginalAnswers.find(r => r.type === 'code-completion');
+    check('review record keeps the draft answer as correct', rec && rec.answer === qs._lastScore.userOriginalAnswers.find(r => r.type === 'code-completion').answer && rec.correct === true, JSON.stringify(rec));
+
+    // ordering arrangement moved but never checked
+    const qs2b = new QuizSystem();
+    qs2b.startQuiz(quiz);
+    let oi = -1;
+    for (let i = 0; i < 5; i++) { if ((qs2b._origQuestion(i).type || '') === 'ordering') oi = i; }
+    for (let i = 0; i < 5; i++) { if (i !== oi) answerQuestion(qs2b, i, false); }
+    qs2b.orderingPicks[oi] = qs2b._origQuestion(oi).correctOrder.slice(); // never pressed "Check order"
+    qs2b.endQuiz();
+    check('unconfirmed ordering arrangement is scored (20%)', qs2b.score === 20, String(qs2b.score));
+
+    // untouched code-completion blank (no draft) remains skipped -> 0
+    const qs3 = new QuizSystem();
+    qs3.startQuiz(quiz);
+    for (let i = 0; i < 5; i++) answerQuestion(qs3, i, false);
+    qs3.textDrafts = new Array(5).fill(null);
+    for (let i = 0; i < 5; i++) { if ((qs3._origQuestion(i).type || '') === 'code-completion') qs3.userAnswers[i] = null; }
+    qs3.endQuiz();
+    check('truly untouched code-completion stays skipped (0)', qs3.score === 0, String(qs3.score));
+}
+
+// --- 6. Production content regressions -------------------------------------
+console.log('\n[6/6] Production content regressions');
+{
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+    const mcp = JSON.parse(fs.readFileSync(path.join(root, 'lessons/research/mcp_tool_integration.json'), 'utf8'));
+    const q7 = mcp.quiz.questions.find(q => q.id === 'q7');
+    check('MCP q7 exists as code-completion', !!q7 && q7.type === 'code-completion');
+    check('MCP q7 answers are quoted Python string literals (no bare safe_calculate)', q7.answers.every(a => /^["']safe_calculate["']$/.test(a)) && !q7.answers.includes('safe_calculate'), JSON.stringify(q7.answers));
+    check('MCP q7 has exactly one ___ blank', (q7.code.match(/___/g) || []).length === 1);
+
+    const reason = JSON.parse(fs.readFileSync(path.join(root, 'lessons/expert/reasoning_models.json'), 'utf8'));
+    const oqProd = reason.quiz.questions.find(q => q.type === 'ordering');
+    check('production ordering question exercises a non-identity correctOrder', !!oqProd && oqProd.correctOrder.join(',') !== '0,1,2,3', oqProd && oqProd.correctOrder.join(','));
+
+    const agents = JSON.parse(fs.readFileSync(path.join(root, 'lessons/research/practical_agents.json'), 'utf8'));
+    const aq4 = agents.quiz.questions.find(q => q.id === 'q4');
+    check('Agents q4 concept is in the lesson concepts list', !!aq4 && agents.concepts.includes(aq4.concept), aq4 && aq4.concept);
+}
+
 console.log('\n----');
 if (failures > 0) {
     console.error(`QUIZ TYPE TESTS FAILED (${failures} failure(s))`);
