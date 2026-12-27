@@ -17,11 +17,14 @@ Owner: Chris Edwards (freshness owner).
   keys) in the `codeblocks` job.
 - **PR3 — A2:** agent safety reframed as defense in depth (Lesson 18 new
   safety section; capstone 21 five-layer guardrails with out-of-model
-  `require_approval` policy); starter filters relabeled as alerting only;
-  red-team set 12 → 18 cases (adds indirect injection via poisoned doc,
-  tool abuse, exfiltration, memory poisoning, denial-of-wallet, jailbreak).
-- Acceptance: each PR passed 3-model LLM council review before merge; plan
-  deviations recorded in `docs/IMPLEMENTATION_PLAN_2026-12.md` execution notes.
+  `require_approval` policy enforced before tools run); starter filters
+  relabeled as alerting only + `validate_tool_output` schema check;
+  red-team set 12 → 19 cases (adds indirect injection via poisoned doc,
+  tool abuse, exfiltration, memory poisoning, denial-of-wallet, jailbreak,
+  approval gate); Lesson 12 SQL-injection analogy corrected.
+- Acceptance: each PR reviewed by a 3-model LLM council (verdicts in the PR
+  bodies); plan deviations recorded in `docs/IMPLEMENTATION_PLAN_2026-12.md`
+  execution notes.
 
 ## 2026-09-19 — Portfolio tracks release (PLAN P0–P5)
 
