@@ -5,7 +5,7 @@ const COURSE_DATA = {
     meta: {
         title: "Generative AI & Machine Learning Course",
         description: "AI/ML course from foundations to applied LLM systems and research topics",
-        version: "2.5.0",
+        version: "2.6.0",
         totalLessons: 0,
         levels: ["beginner", "intermediate", "advanced", "expert", "research"]
     },

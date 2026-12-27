@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Generative AI &amp; ML Course">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="40" y="40" width="432" height="432" rx="72" fill="none" stroke="#3b82f6" stroke-width="8" opacity="0.7"/>
+  <!-- neural graph motif -->
+  <g stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.9">
+    <line x1="150" y1="170" x2="256" y2="256"/>
+    <line x1="362" y1="170" x2="256" y2="256"/>
+    <line x1="150" y1="342" x2="256" y2="256"/>
+    <line x1="362" y1="342" x2="256" y2="256"/>
+  </g>
+  <g fill="url(#accent)">
+    <circle cx="150" cy="170" r="26"/>
+    <circle cx="362" cy="170" r="26"/>
+    <circle cx="150" cy="342" r="26"/>
+    <circle cx="362" cy="342" r="26"/>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="url(#accent)"/>
+  <text x="256" y="272" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700" fill="#f8fafc">AI</text>
+</svg>

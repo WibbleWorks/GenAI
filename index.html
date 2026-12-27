@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generative AI & Machine Learning Course</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -47,6 +50,12 @@
                         <!-- Navigation will be populated by JavaScript -->
                     </ul>
                 </div>
+                <div class="nav-section" id="reviewSection">
+                    <h3>🔁 Review</h3>
+                    <p class="review-summary" id="reviewSummary">No reviews yet — missed quiz questions enter the queue here.</p>
+                    <ul class="review-list" id="reviewList"></ul>
+                    <button class="btn-secondary review-start" id="startReviewBtn" type="button" disabled>🔁 Start review</button>
+                </div>
                 <div class="nav-section">
                     <h3>🎯 Quick Stats</h3>
                     <div class="stats-grid">
@@ -64,6 +73,9 @@
                             <span class="stat-label">Avg Score</span>
                             <span class="stat-value" id="avgScore">0</span>%
                         </div>
+                    </div>
+                    <div class="offline-row">
+                        <span id="offlineStatus" class="offline-status" role="status" aria-live="polite" hidden>✓ Offline ready</span>
                     </div>
                 </div>
             </nav>
@@ -154,6 +166,8 @@
     <script src="freshness.js"></script>
     <script src="usefulness.js"></script>
     <script src="certificate.js"></script>
+    <script src="review-queue.js"></script>
+    <script src="pwa.js"></script>
     <script src="ai-animations.js"></script>
     <script src="quiz-system.js"></script>
     <script src="course-data.js"></script>

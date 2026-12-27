@@ -18,7 +18,7 @@
 
     var WIDTH = 1200;
     var HEIGHT = 800;
-    var COURSE_VERSION = '2.5.0';
+    var COURSE_VERSION = '2.6.0';
 
     var TRACK_LABELS = { builder: 'Builder', researcher: 'Researcher', leader: 'Manager' };
     var CAPSTONE_LABELS = {

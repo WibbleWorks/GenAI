@@ -189,7 +189,8 @@
             "build-transformer",
             "bias-dashboard",
             "loss-landscape",
-            "mcp-flow"
+            "mcp-flow",
+            "redteam-flow"
           ]
         },
         "title": { "type": "string" },

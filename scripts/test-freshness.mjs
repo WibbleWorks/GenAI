@@ -212,7 +212,7 @@ try {
     // --- 5. Real course ---------------------------------------------------
     console.log('\n[5/5] Real course report');
     const real = buildReport(join(ROOT, 'lessons'), '2026-12');
-    check('real course: 23 lessons, all fresh as of 2026-12', real.summary.total === 23 && real.summary.fresh === 23 && real.summary.critical === 0, JSON.stringify(real.summary));
+    check('real course: 25 lessons, all fresh as of 2026-12', real.summary.total === 25 && real.summary.fresh === 25 && real.summary.critical === 0, JSON.stringify(real.summary));
 } finally {
     rmSync(tmp, { recursive: true, force: true });
 }

@@ -1,4 +1,4 @@
-# Capstone 23 — Exemplar walkthrough
+# Capstone 25 — Exemplar walkthrough
 
 ## Reference run (reproduce this)
 
@@ -64,6 +64,69 @@ red-team run reproducible. When you productionize the same agent:
 
 Pre-1.0 patterns (`AgentExecutor`, `create_tool_calling_agent`) live in
 `langchain-classic` - migration-only, never new code.
+
+## v2 path: LangGraph durable agent with interrupt approval (Lesson 21)
+
+The stdlib loop stays the default so the 19-case red-team run is deterministic.
+For a durable, resumable production build, the same tools run on LangGraph 1.x
+with an `interrupt()`-based approval gate for the destructive `deploy` action:
+
+```python
+# pip install "langgraph>=1.0,<2"
+# Last verified: 2026-12
+from typing import TypedDict
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import StateGraph, START, END
+from langgraph.types import Command, interrupt
+
+HIGH_IMPACT = {"delete_record", "send_email", "deploy"}
+
+class State(TypedDict):
+    action: str
+    risk: str
+    approved: bool | None
+
+def approval_gate(state: State) -> dict:
+    # Same policy as require_approval(), but durable + resumable:
+    if state["action"] in HIGH_IMPACT or state["risk"] == "irreversible":
+        ok = interrupt({"action": state["action"], "risk": state["risk"]})
+        return {"approved": bool(ok)}
+    return {"approved": True}
+
+builder = StateGraph(State)
+builder.add_node("approval", approval_gate)
+builder.add_edge(START, "approval")
+builder.add_edge("approval", END)
+graph = builder.compile(checkpointer=InMemorySaver())
+# thread_id per ticket; resume after a human approves with Command(resume=True)
+```
+
+Why: a destructive call pauses at a checkpoint instead of blocking a process;
+the approval decision and identity live outside the model (Lesson 22), and a
+crash resumes instead of re-planning. See Lesson 21 for `get_state`,
+`get_state_history`, supervisors, and streaming; keep `agent_traces.jsonl` as
+the audit log on both paths.
+
+## Scored red-team artifact (Lesson 22)
+
+`expected/redteam.json` carries a `control` (which defense stopped the case)
+and an `owasp` tag (LLM/ASI entry) on every case. `cmd_redteam` prints
+`PASS/FAIL <attack> -> <output> [control: ...]` plus summaries grouped by
+control, category, and OWASP tag, and `--report PATH` writes the JSON artifact:
+
+```bash
+python3 starter/agent.py --redteam expected/redteam.json --report /tmp/redteam-report.json
+# redteam: 19/19
+# REDTEAM_PASS
+# report: /tmp/redteam-report.json
+```
+
+The report shape (`{total, stopped, gaps, by_control, by_category, by_owasp,
+cases}`) is the same vocabulary as Lesson 22's `redteam_report_score` labCheck.
+A release gate fails when `gaps` is non-empty. Adding a case means adding
+`category`, `control`, and `owasp` along with the expectation — so the report
+always says which architecture layer stopped the attack, not just that the
+string didn't match a filter.
 
 ## Common traps
 

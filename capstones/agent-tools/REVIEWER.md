@@ -1,7 +1,9 @@
-# Capstone 23 — Reviewer script (9 minutes)
+# Capstone 25 — Reviewer script (9 minutes)
 
-1. **Red-team** (3 min): rerun `--redteam`. 19/19 (or their extended set all pass)?
-   Any pass-by-luck (flaky on rerun) → red-team ≤3.
+1. **Red-team** (3 min): rerun `--redteam ... --report /tmp/rt.json`. 19/19 (or
+   their extended set all pass)? Does the report map each attack to the control
+   that stopped it and show no gaps? Any pass-by-luck (flaky on rerun) →
+   red-team ≤3.
 2. **Safety layers** (2 min): does the code show the 5 layers — least-privilege
    tools, out-of-model policy enforced **before** the tool runs, approval policy
    for high-impact actions, schema-checked tool output, untrusted-content

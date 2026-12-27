@@ -1,4 +1,4 @@
-# Capstone 21 — Exemplar walkthrough (not a copy-paste answer)
+# Capstone 23 — Exemplar walkthrough (not a copy-paste answer)
 
 ## Reference run (reproduce this)
 

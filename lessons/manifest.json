@@ -1,5 +1,5 @@
 {
-  "count": 23,
+  "count": 25,
   "lessons": [
     {
       "id": "ai_introduction",
@@ -97,7 +97,7 @@
       "level": "expert",
       "number": 14,
       "path": "lessons/expert/rag_vector_databases.json",
-      "hash": "dc58a4ba680805e0"
+      "hash": "4bed1c33a2e19081"
     },
     {
       "id": "fine_tuning_peft",
@@ -125,42 +125,56 @@
       "level": "expert",
       "number": 18,
       "path": "lessons/expert/frontier_map.json",
-      "hash": "49f884dc58997f19"
+      "hash": "de88b1764776fa33"
     },
     {
       "id": "practical_agents",
       "level": "research",
       "number": 19,
       "path": "lessons/research/practical_agents.json",
-      "hash": "ec7c3f36d21ce7cd"
+      "hash": "710fad68f4428afb"
     },
     {
       "id": "mcp_tool_integration",
       "level": "research",
       "number": 20,
       "path": "lessons/research/mcp_tool_integration.json",
-      "hash": "bdb5f9f51e1cc8aa"
+      "hash": "813ed4461327adcc"
+    },
+    {
+      "id": "langgraph_durable_agents",
+      "level": "research",
+      "number": 21,
+      "path": "lessons/research/langgraph_durable_agents.json",
+      "hash": "103b1c8d0efd4649"
+    },
+    {
+      "id": "ai_security_redteam",
+      "level": "research",
+      "number": 22,
+      "path": "lessons/research/ai_security_redteam.json",
+      "hash": "573585fbc72e9ffb"
     },
     {
       "id": "capstone_rag_chatbot",
       "level": "research",
-      "number": 21,
+      "number": 23,
       "path": "lessons/research/capstone_rag_chatbot.json",
-      "hash": "45bc377ca49692db"
+      "hash": "6bee14b0d3ca2c1c"
     },
     {
       "id": "capstone_finetune",
       "level": "research",
-      "number": 22,
+      "number": 24,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "9447885681b9d0d9"
+      "hash": "e4707ddc39afe203"
     },
     {
       "id": "capstone_agent",
       "level": "research",
-      "number": 23,
+      "number": 25,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "320dd33777403730"
+      "hash": "4da5de4b3441b3ea"
     }
   ]
 }

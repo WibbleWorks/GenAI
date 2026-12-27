@@ -1340,3 +1340,55 @@ p.quiz-feedback { margin-top: 0.5rem; }
         transition-duration: 0.01ms !important;
     }
 }
+
+/* C3: spaced-repetition review surface in the sidebar */
+.review-summary {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
+}
+.review-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+}
+.review-item {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    padding: 0.25rem 0.4rem;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+.review-item.review-more { color: var(--text-muted); font-style: italic; }
+.review-start {
+    width: 100%;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.8rem;
+}
+.review-start:disabled { opacity: 0.6; cursor: default; }
+
+/* C4: offline-ready indicator in the sidebar quick stats */
+.offline-row { margin-top: 0.35rem; }
+.offline-status {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: #0f172a;
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #34d399;
+}
+.offline-status.offline {
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.5);
+}
+.offline-status[hidden] { display: none; }
+
+.lesson-review-btn[hidden] { display: none; }

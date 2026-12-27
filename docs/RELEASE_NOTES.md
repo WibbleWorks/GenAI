@@ -1,5 +1,85 @@
 # Release Notes
 
+## 2026-12-27 — P3 depth (plan 2026-12: B3, B4, C3, C4)
+
+Owner: Chris Edwards (freshness owner).
+
+- **B3 — LangGraph: Durable Agents (Lesson 21):** `create_agent` vs
+  `StateGraph`, typed state + reducers, `InMemorySaver` dev vs
+  Postgres/SQLite savers, `thread_id`, durable execution / `get_state` /
+  `get_state_history`, `interrupt()` + `Command(resume=...)` HITL approvals
+  (and `HumanInTheLoopMiddleware` for `create_agent`), supervisor graphs with
+  conditional edges, `stream_mode` updates/values/messages, checkpoint
+  security/retention pitfalls. Reuses the `agent-simulator` animation
+  (honest: the loop a StateGraph makes explicit). `langgraph_checkpoint_roundtrip`
+  colab-assert labCheck; 7-question quiz (incl. mcq-code, code-completion,
+  ordering). CI import-smoke extended with StateGraph/checkpointer/interrupt/
+  supervisor behavioral checks. Capstone 25 SOLUTION.md documents the v2
+  path (LangGraph + interrupt approval for the destructive tool).
+- **B4 — AI Security & Red-Teaming (Lesson 22):** OWASP Top 10 for LLM
+  Applications 2026 (LLM01–LLM10, published 2026-08-04) and Agentic Top 10
+  2026 (ASI01–ASI10, Dec 2025) tables; deep dives on indirect injection,
+  memory/RAG/embedding poisoning, MCP attacks (tool poisoning, rug pulls,
+  shadowing, confused deputy, token theft), supply chain, excessive agency,
+  denial-of-wallet (LLM06:2026), output handling; guardrails survey (NeMo
+  Guardrails, Guardrails AI, Invariant, Llama Guard class) as alerting layers;
+  red-team loop. Hands-on: `capstones/agent-tools/expected/redteam.json` now
+  tags every case with `control` + `owasp`; `starter/agent.py --redteam ...
+  --report PATH` prints attack → control → verdict summaries and writes a
+  scored JSON report (CI regression asserts 19/19 + no gaps). New
+  `redteam-flow` animation (4 scenarios, attack → control → verdict);
+  `redteam_report_score` pyodide-assert labCheck; 7-question quiz.
+- **Renumbering (D1):** new lessons inserted as 21 (LangGraph, research) and
+  22 (AI Security, research — plan said expert; filed in research for
+  monotonic numbering, same precedent as MCP in P1); capstones renumber
+  21/22/23 → 23/24/25 (single-pass) across lessons, capstone docs/starter,
+  README, quantum/lesson docs and scripts. **25 lessons; 136 quiz questions**
+  (121 multiple-choice, 5 each mcq-code / code-completion / ordering).
+- **C3 — spaced repetition:** `review-queue.js` SM-2-lite queue (intervals
+  1/3/7 days; missed questions enter on quiz miss; review correct advances
+  and graduates, wrong resets to 1 day); sidebar Review surface (due count,
+  queued concepts, Start review) + lesson-level “Review N due” button;
+  review quiz sessions (`reviewMode`) update the queue instead of re-scoring
+  the lesson; persisted additively as `progress.reviewQueue` (export/import
+  + Supabase payload/restore; progress version stays 2). Unit tests
+  `scripts/test-review-queue.mjs` + browser smoke due-flow.
+- **C4 — PWA / offline:** `manifest.webmanifest` + `icons/icon.svg`,
+  `pwa.js` registration/status, `sw.js` service worker (precache app shell +
+  all lesson JSON at install; cache-first; on-demand versioned caching for
+  Pyodide CDN + PyPI wheels; old `genai-*` caches pruned; `auth-config.json`
+  never cached; Supabase not whitelisted). “✓ Offline ready / ⚠ Offline mode”
+  indicator in sidebar. `scripts/test-pwa.mjs` enforces manifest/shell/
+  version sync; `tests/offline.mjs` warms Pyodide, goes offline, reloads and
+  asserts 25 lessons + the Pyodide lab still run from cache (CI smoke job).
+- **Version/docs:** `meta.version` 2.5.0 → 2.6.0 (PWA/service-worker/certificate
+  versions in lockstep; export version 2.6.0); README learning path/features/
+  file tree, `CONTENT_MODEL.md`, `SUSTAINABILITY_PROCESS.md` (13 JS files,
+  13 a11y states, offline smoke + red-team regression, version-bump checklist),
+  plan P3 DoD + execution note.
+- **Council round-1 fixes applied:** spaced review cannot be replayed before
+  its due date (`recordReviewResults` skips non-due cards; review results use
+  **Done** — `restartQuiz` rebuilds from currently due items instead of a stale
+  snapshot); service worker is now **network-first** for navigations and
+  same-origin assets (cache fallback offline) so content updates reach
+  returning users without a version bump; CI smoke job installs the local
+  `playwright` package and runs `REQUIRE_BROWSER=1` (previously only `npx
+  playwright install` ran, so browser smoke could silently skip and
+  `tests/offline.mjs` would fail to import); offline test imports
+  `numpy` + `sklearn` offline with explicit warmup timeouts; Lesson 21's
+  streaming block is a self-contained graph; Lesson 22's guard example defines
+  `search_web`; capstone STARTER quickstart command fixed; B4 cross-links added
+  from Lessons 14/19/20; `frontier_map` stale "Lessons 16, 21-23" → "16, 23-25";
+  review sidebar refreshes after Supabase restore and after review completion
+  (incl. the lesson-level button); red-team report rows include the attack
+  label; README, SUSTAINABILITY (13 JS files incl. `auth.js`, 7 jobs),
+  CONTENT_MODEL (`redteam-flow`) counts/lists corrected. Round-2 polish:
+  offline-test timers cleared on success; SW navigation cache only overwrites
+  `index.html` for `/` or `/index.html`; code-completion answers kept strict
+  (`InMemorySaver()` only; `max_gap_rate` only).
+- Acceptance: 3-model LLM council review (verdicts in PR body).
+- _Note: entries below (P0–P2) refer to the pre-P3 numbering, where the three
+  capstones were Lessons 21–23; they are now Lessons 23–25._
+
 ## 2026-12-27 — P2 experience & durability (plan 2026-12: C1, C2, C5, C9)
 
 Owner: Chris Edwards (freshness owner).

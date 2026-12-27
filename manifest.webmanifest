@@ -1,0 +1,25 @@
+{
+  "name": "Generative AI & Machine Learning Course",
+  "short_name": "GenAI Course",
+  "description": "Interactive AI/ML course with in-browser Python labs (Pyodide), spaced review, and offline support.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
