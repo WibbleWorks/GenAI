@@ -454,6 +454,23 @@ const COURSE_DATA = {
                         </div>
 
                         <div class="lesson-section">
+                            <h3>🏛️ Regulatory Landscape: EU AI Act (as of 2026-12)</h3>
+                            <p>The EU AI Act (Regulation (EU) 2024/1689) phases in obligations by risk level. The Digital Omnibus on AI (Regulation (EU) 2026/1744, in force 2026-07-27) amended the timeline:</p>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead><tr style="border-bottom: 2px solid var(--border-color);"><th style="text-align:left; padding:0.5rem;">Applies from</th><th style="text-align:left; padding:0.5rem;">What kicks in</th></tr></thead>
+                                <tbody>
+                                    <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">2025-02-02</td><td style="padding:0.5rem;">Prohibited AI practices (Art. 5) + the AI-literacy duty (Art. 4)</td></tr>
+                                    <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">2025-08-02</td><td style="padding:0.5rem;">General-purpose AI (GPAI) model obligations: transparency, copyright, systemic-risk rules</td></tr>
+                                    <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">2026-08-02</td><td style="padding:0.5rem;">General application, incl. Art. 50 transparency: disclose chatbots, label deepfakes, mark synthetic content</td></tr>
+                                    <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">2026-12-02</td><td style="padding:0.5rem;">Additional Art. 5 prohibitions; marking deadline for generative systems placed on the market before 2026-08-02</td></tr>
+                                    <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding:0.5rem;">2027-12-02</td><td style="padding:0.5rem;">High-risk rules for Annex III systems (employment, education, biometrics, critical infrastructure...)</td></tr>
+                                    <tr><td style="padding:0.5rem;">2028-08-02</td><td style="padding:0.5rem;">High-risk rules for Annex I systems (AI embedded in regulated products)</td></tr>
+                                </tbody>
+                            </table>
+                            <p><strong>Why this matters to you:</strong> the Art. 4 AI-literacy duty requires organizations deploying AI to take measures to support the development of AI literacy among their staff - this course is exactly that kind of training. Dates move; verify against the <a href="https://ai-act-service-desk.ec.europa.eu/">EU AI Act Service Desk</a> (official) before relying on them. This table reflects the consolidated text as amended with effect from 2026-07-27.</p>
+                        </div>
+
+                        <div class="lesson-section">
                             <h3>🎯 Bias and Fairness</h3>
                             <p><strong>Where bias enters:</strong> Training data (historical bias, sampling bias), label bias, model bias, deployment bias.</p>
                             <p><strong>Fairness definitions</strong> (no single "fair" - they conflict):</p>

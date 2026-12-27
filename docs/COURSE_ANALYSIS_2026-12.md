@@ -158,7 +158,7 @@ Beyond A4's content fix: a small per-code-block provider toggle (OpenAI-compatib
 - Progress-schema versioning exists (v2) — keep the migration discipline as the schema grows (C1's `lastVerified`, C6's rubric scores).
 - Reduced-motion support for the 13 animations (a11y nicety beyond axe's static checks).
 - Per-lesson "was this useful?" signal feeding the audit (the review recommended analytics; a local-only counter avoids privacy concerns).
-- Naming cleanup: `leader` track vs "Manager" in release notes (A10c).
+- Naming: no cleanup needed - `leader` id with "Manager" display is the intentional 2026-09-19 decision (A10c corrected); new content follows the same convention.
 
 ---
 

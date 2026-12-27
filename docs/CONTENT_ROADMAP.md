@@ -1,5 +1,7 @@
 # Content Improvement & Extension Roadmap
 
+> **Superseded for new work (2026-12-20):** see `docs/IMPLEMENTATION_PLAN_2026-12.md`. This roadmap remains the historical record of Tiers 1-6, all shipped.
+
 **Date:** 2025-07-25 (created) / 2025-07-26 (completed)
 **Status:** **ALL TIERS IMPLEMENTED.** This roadmap was the plan of record for content work following the critical review (`CRITICAL_REVIEW.md`) and remediation (`REMEDIATION_LOG.md`). Every item in Tiers 1-6 has been shipped across Phases 8-14.
 **Scope:** What was done to improve and extend the training content after the critical bugs were fixed.
