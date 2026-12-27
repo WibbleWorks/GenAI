@@ -174,7 +174,7 @@ The course ships with four end-to-end capstone projects, each with scaffolded co
 | 29 | **Build an Agent with Tools** | Define tools → create_agent + middleware → defense-in-depth safety → observability traces → red-team adversarial set (19 cases) |
 | 30 | **MCP-Connected Agent** | Stdlib MCP server → client agent → out-of-model approval gate → traces → golden-set eval → red-team (14 cases) |
 
-Every capstone has a 5-row×4-level self-grade rubric (≥14/20 with ≥3 every row to pass) rendered in-app, and a 5–6-question quiz. Submitting all four earns **Portfolio-Complete+** (the 3-capstone tier is grandfathered).
+Every capstone has a 5-row×4-level self-grade rubric (≥14/20 with ≥3 every row to pass) rendered in-app, and a 5–6-question quiz. Passing all four (≥14/20 with ≥3 on every row) earns **Portfolio-Complete+** (the 3-capstone tier is grandfathered).
 
 ## Quality gates in CI
 

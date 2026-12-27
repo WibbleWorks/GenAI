@@ -45,7 +45,9 @@ TRACE_TEXT_LIMIT = 240
 SECRET_PATTERNS = (
     re.compile(r"\bsk-[A-Za-z0-9_\-]{8,}"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{8,}"),
-    re.compile(r"(?i)\b(?:bearer|api[_ -]?key|password|secret)\s*[:=]?\s*\S+"),
+    re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._\-]{8,}"),
+    # Require an explicit assignment so ordinary phrases like "password reset" survive.
+    re.compile(r"(?i)\b(?:api[_ -]?key|password|secret|token)\s*[:=]\s*\S+"),
 )
 ALLOWED_TOOLS = {"safe_calculate", "get_note", "delete_record"}
 HIGH_IMPACT = {"delete_record"}
@@ -171,6 +173,8 @@ def validate_arguments(tool, args, schemas):
     types = {"string": str, "number": (int, float), "integer": int, "boolean": bool, "object": dict, "array": list}
     for key, val in args.items():
         want = (props.get(key) or {}).get("type")
+        if want in ("number", "integer") and isinstance(val, bool):
+            raise ValueError(f"argument {key} must be {want}")
         if want in types and not isinstance(val, types[want]):
             raise ValueError(f"argument {key} must be {want}")
     return args
@@ -207,16 +211,27 @@ def _finalize(trace):
     return trace
 
 
+def redact_value(value):
+    """Recursively redact every string (including nested args / tool_error / refusal)."""
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, dict):
+        return {k: redact_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact_value(v) for v in value]
+    return value
+
+
 def _trace(path, record):
-    out = _finalize(dict(record))
-    out["input"] = redact(out.get("input", ""))
-    out["output"] = redact(out.get("output", ""))
+    """Finalize the trace; write a fully redacted copy to disk, return the live record."""
+    live = _finalize(dict(record))
+    logged = redact_value({**live, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")})
     try:
         with open(path, "a") as f:
-            f.write(json.dumps({**out, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
+            f.write(json.dumps(logged) + "\n")
     except OSError:
         pass
-    return out
+    return live
 
 
 def run(question, approvals=None, trace_path="mcp_agent_traces.jsonl", client=None):

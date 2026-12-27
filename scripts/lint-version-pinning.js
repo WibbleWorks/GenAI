@@ -43,12 +43,13 @@ function scanText(text, label) {
     const lines = String(text || '').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const re = /!?\s*pip\s+install\s+([^<\n]+)/g;
+        // `<` is allowed inside specifiers like "pkg>=1,<2"; it only starts an HTML tag when followed by a letter or `/`.
+        const re = /!?\s*pip\s+install\s+((?:[^<\n]|<(?![A-Za-z/]))+)/g;
         let m;
         while ((m = re.exec(line)) !== null) {
             let args = m[1];
-            // Stop at comments, shell separators, or parenthetical notes.
-            args = args.split(/[#;`(]/)[0];
+            // Stop at HTML tags, comments, shell separators, or parenthetical notes.
+            args = args.split(/(?:<\/?[A-Za-z])|[#;`(]/)[0];
             // Quoted groups (e.g. `pip install "foo>=1" "bar>=2,<3"`) stay together.
             const tokens = [];
             const tokRe = /"[^"]*"|'[^']*'|[^\s]+/g;

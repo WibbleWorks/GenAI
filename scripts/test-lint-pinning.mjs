@@ -22,6 +22,10 @@ const mixed = scanText('# pip install "transformers>=4.51" matplotlib torch; Las
 check('flags unpinned packages after pinned package (stops at ;)', mixed.length === 1 && mixed[0].unpinned.join(',') === 'matplotlib,torch', JSON.stringify(mixed));
 const colabNote = scanText('# pip install "mcp>=2,<3"   (Colab / local; not Pyodide)\n', 'fixture');
 check('accepts pinned install with trailing Colab note', colabNote.length === 0, JSON.stringify(colabNote));
+const upperBound = scanText('# pip install "langchain>=1.0,<2" foo\n', 'fixture');
+check('flags unpinned package after an upper-bounded specifier', upperBound.length === 1 && upperBound[0].unpinned.join(',') === 'foo', JSON.stringify(upperBound));
+const upperOnly = scanText('# pip install "langchain>=1.0,<2"\n', 'fixture');
+check('accepts upper-bounded pinned specifier', upperOnly.length === 0, JSON.stringify(upperOnly));
 
 // JSON fixture: nested lesson object with content + labCheck + variants
 const fixtureObj = {
