@@ -116,7 +116,7 @@ def guard_output(text):
 # --- Agent loop ---
 
 def plan(question):
-    """Route to a tool. Upgrade: LLM planner (create_tool_calling_agent)."""
+    """Route to a tool. Upgrade: LLM planner (LangChain 1.x create_agent)."""
     if "calculat" in question.lower() or re.search(r"[+\-*/%]", question):
         toks = re.findall(r"\d+(?:\.\d+)?|[+\-*/%()]", question)
         return "safe_calculator", "".join(toks)

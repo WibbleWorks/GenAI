@@ -59,7 +59,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Practical Examples
 - **Version-pinned code samples**: every `pip install` is enforced by `scripts/lint-version-pinning.js`; each block has a "Last verified: YYYY-MM" stamp.
-- **Modern APIs**: LangChain >=0.3 (LCEL, `langchain_openai`, `invoke`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
+- **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
 - **Cloud guides surfaced**: Colab, SageMaker, Vertex AI, Azure ML, IBM Quantum, Amazon Braket, Google Quantum, Azure Quantum (was dead code in Phase 1; rendered into lessons in Phase 8).
 
 ## Supported Libraries & Frameworks
@@ -69,7 +69,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 - **TensorFlow** >= 2.16 - Deep learning with Keras
 - **PyTorch** - Meta's deep learning framework
 - **HuggingFace Transformers** >= 4.44 - NLP and multimodal models
-- **LangChain** >= 0.3 - LLM application framework (LCEL)
+- **LangChain** >= 1.0 - LLM application framework (LCEL, `create_agent`)
 
 ### Quantum Computing
 - **Qiskit** >= 1.1 - IBM's quantum framework with ML extensions
@@ -128,7 +128,7 @@ The course tracks, in `localStorage`:
 
 - **Browser**: Chrome, Firefox, Safari, or Edge (latest versions)
 - **Internet**: Required only for cloud platform links (Colab, IBM Quantum, etc.)
-- **Python**: Recommended for running code locally (Python 3.10+)
+- **Python**: Recommended for running code locally (Python 3.11+ — LangChain 1.x requires it; course CI uses 3.12)
 
 ## Capstone projects
 
@@ -138,7 +138,7 @@ The course ships with three end-to-end capstone projects, each with scaffolded c
 |--------|-------|----------|
 | 19 | **Mini RAG Chatbot** | Ingest → chunk → embed → index → retrieve → MMR rerank → cite → serve (FastAPI) → eval (Ragas) |
 | 20 | **Fine-tune a Small Model** | Data prep → QLoRA training → merge adapter → eval base vs fine-tuned → model card |
-| 21 | **Build an Agent with Tools** | Define tools → create_tool_calling_agent → safety guardrails → observability traces → red-team adversarial set |
+| 21 | **Build an Agent with Tools** | Define tools → create_agent + middleware → safety guardrails → observability traces → red-team adversarial set |
 
 Every capstone has a 5-row×4-level rubric (14/20 to pass) and a 5-question quiz.
 

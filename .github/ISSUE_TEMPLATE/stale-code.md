@@ -9,7 +9,7 @@ assignees: []
 ## Where is the broken code?
 
 - **Lesson:** <!-- e.g. Lesson 16: Hands-on LangChain -->
-- **Code block caption:** <!-- e.g. "Tool-Calling Agent (LangChain >=0.2)" -->
+- **Code block caption:** <!-- e.g. "Tool-Calling Agent (LangChain 1.x)" -->
 - **"Last verified" stamp in the lesson:** <!-- e.g. 2025-07 -->
 - **Today's date:**
 
@@ -23,7 +23,7 @@ assignees: []
 
 ## What changed upstream?
 
-<!-- e.g. "LangChain 0.3 removed initialize_agent; new API is create_tool_calling_agent + AgentExecutor" -->
+<!-- e.g. "LangChain 1.0 moved AgentExecutor to langchain-classic; new API is create_agent + middleware" -->
 
 <!-- If you can, link to the upstream changelog, migration guide, or release notes -->
 
@@ -33,7 +33,7 @@ assignees: []
 
 ## Pin / version info
 
-- The package(s) and version(s) you tested with: <!-- e.g. langchain==0.3.7 -->
+- The package(s) and version(s) you tested with: <!-- e.g. langchain==1.7.0 -->
 - Python version:
 - OS / environment:
 

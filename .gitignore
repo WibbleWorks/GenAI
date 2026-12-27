@@ -13,3 +13,6 @@ package-lock.json
 .DS_Store
 # Worktrees
 .worktrees/
+
+# Runtime artifacts
+agent_traces.jsonl

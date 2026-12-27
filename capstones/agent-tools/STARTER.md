@@ -17,8 +17,9 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 1. **Tools** — keep `safe_calculator` (ast, never `eval`), extend `notes_search`
    with a real retriever (Tavily/DuckDuckGo, or your Lesson 19 RAG as a tool).
    Each tool gets: name, schema, timeout, error contract.
-2. **Loop** — keep `max_iterations=5`; upgrade `plan()` to
-   `create_tool_calling_agent` + `AgentExecutor` (Lesson 16). Same trace shape.
+2. **Loop** — keep the bounded loop (`max_iterations=5`); on the LangChain
+   1.x production path that bound is `ModelCallLimitMiddleware(run_limit=5)`
+   on `create_agent` (Lesson 16). Same trace shape.
 3. **Safety** — input validation + output guardrails stay; add per-tool
    allowlists and a secret-redaction pass over traces before writing.
 4. **Observability** — every run appends to `agent_traces.jsonl` with
@@ -30,8 +31,42 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 ## Pinned env (real stack)
 
 ```bash
-pip install "langchain>=0.3" "langchain-openai>=0.2"
+pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0"
 ```
+
+## Production path (LangChain 1.x)
+
+The starter hand-rolls the loop on purpose: stdlib-only, runnable anywhere,
+deterministic enough to red-team. The production wiring of the same design:
+
+```python
+import os
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware
+from langgraph.checkpoint.memory import InMemorySaver  # PostgresSaver in prod
+
+agent = create_agent(
+    model=os.environ.get("LANGCHAIN_MODEL", "openai:gpt-4o-mini"),  # provider-agnostic
+    tools=[safe_calculate, notes_search],   # plain functions; add type hints + docstring for their schemas
+    system_prompt="You are a research assistant. Cite sources; say so when you can't find an answer.",
+    middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")],  # replaces max_iterations=5
+    checkpointer=InMemorySaver(),           # durable memory keyed by thread_id
+)
+
+config = {"configurable": {"thread_id": "user-42"}}
+result = agent.invoke({"messages": [{"role": "user", "content": question}]}, config)
+print(result["messages"][-1].content)
+```
+
+Give the starter's functions type hints and a one-line docstring first
+(e.g. `def safe_calculate(expr: str) -> int:`) - `create_agent` infers each
+tool's schema from the signature and docstring.
+
+For approval gates on destructive tools, LangChain 1.x ships
+`HumanInTheLoopMiddleware` (LangGraph interrupts under the hood) - see the
+LangGraph docs. Keep the starter's JSONL trace shape either way: your
+red-team harness and rubric are framework-agnostic. Pre-1.0 code
+(`AgentExecutor`) lives in `langchain-classic` - don't start new builds there.
 
 ## Submit
 
