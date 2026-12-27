@@ -167,6 +167,10 @@ def handle(msg):
         return None  # notification - no response
     if not isinstance(params, dict):
         return _error(mid, -32602, "params must be an object")
+    if method == "initialize":
+        # legacy handshake removed in 2026-07-28; tell old clients what we speak (SHOULD)
+        return _error(mid, -32022, "Unsupported protocol version",
+                      {"supported": [PROTOCOL_VERSION], "requested": params.get("protocolVersion")})
 
     meta = params.get("_meta")
     if not isinstance(meta, dict) or META_VERSION not in meta or META_CAPS not in meta:

@@ -16,8 +16,7 @@ import asyncio
 import pathlib
 import sys
 
-from mcp import Client
-from mcp.client.stdio import StdioServerParameters
+from mcp import Client, StdioServerParameters
 
 SERVER = pathlib.Path(__file__).with_name("mcp_server.py")
 

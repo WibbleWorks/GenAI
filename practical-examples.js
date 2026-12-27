@@ -3160,7 +3160,7 @@ from langchain_openai import ChatOpenAI
 
 BUDGET_OUTPUT_TOKENS = 600   # cap on billed output tokens (incl. reasoning) for this probe
 llm = ChatOpenAI(model=os.environ.get("REASONING_MODEL_ID", "o4-mini"), reasoning_effort="low")
-# reasoning_effort caps the model's thinking budget (low | medium | high).
+# reasoning_effort (langchain-openai>=1.4.1) caps the thinking budget: low | medium | high.
 # Names differ by provider - check yours.`,
                 assertCode: `resp = llm.invoke("What is 17 * 23? Answer with the number only.")
 text = resp.content if isinstance(resp.content, str) else str(resp.content)
@@ -4861,12 +4861,12 @@ print(validate_tool_output("safe_calculate", "2**5 = 32"))  # "2**5 = 32" - shap
 --> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"safe_calculate","arguments":{"expression":"6 * 7"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
 <-- {"jsonrpc":"2.0","id":3,"result":{"resultType":"complete","content":[{"type":"text","text":"42"}],"isError":false,"_meta":{"io.modelcontextprotocol/serverInfo":{...}}}}
                 `, 'text', 'Modern MCP wire protocol (stateless 2026-07-28, JSON-RPC 2.0)')}
-                <p><strong>Try it:</strong> <code>python3 examples/mcp/mcp_server.py</code> (stdio) and, in another terminal, <code>python3 examples/mcp/client_smoke.py</code> - the CI smoke runs this <code>server/discover</code> + <code>tools/list</code> + <code>tools/call</code> exchange on every PR, including a wrong-version request that expects <code>-32022</code>. With the official SDK installed, <code>python3 examples/mcp/sdk_interop_smoke.py</code> proves the same server interoperates with the real MCP SDK v2 <code>Client</code>.</p>
+                <p><strong>Try it:</strong> <code>python3 examples/mcp/client_smoke.py</code> - it spawns <code>examples/mcp/mcp_server.py</code> over stdio itself and runs this <code>server/discover</code> + <code>tools/list</code> + <code>tools/call</code> exchange on every PR, including a wrong-version request that expects <code>-32022</code>. (You can also run <code>python3 examples/mcp/mcp_server.py</code> directly and type JSON-RPC lines at it.) With the official SDK installed, <code>python3 examples/mcp/sdk_interop_smoke.py</code> proves the same server interoperates with the real MCP SDK v2 <code>Client</code>.</p>
                 <p>In production you would use the official Python SDK (v2 renamed FastMCP to <code>MCPServer</code>):</p>
                 ${createCodeBlock(`
 # pip install "mcp>=2,<3"
 # Last verified: 2026-12
-from mcp.server.mcpserver import MCPServer
+from mcp.server import MCPServer
 
 mcp = MCPServer("course-notes")
 
@@ -4971,7 +4971,7 @@ if __name__ == "__main__":
                 kind: "colab-assert",
                 prompt: "Run an MCP server and a client round-trip\nIn Colab/local (install mcp>=2), build an MCPServer with one @mcp.tool, check the tool function, then have an MCP SDK v2 Client list and call the tool over stdio.",
                 starterCode: `# pip install "mcp>=2,<3"   (Colab / local; not Pyodide)
-from mcp.server.mcpserver import MCPServer
+from mcp.server import MCPServer
 
 mcp = MCPServer("course-notes")
 
@@ -4980,13 +4980,13 @@ def add(a: int, b: int) -> int:
     """Add two integers."""
     return a + b
 
-# Start the server in a terminal/background with:  python server.py
-# (mcp.run() blocks, so it is not called inline in a notebook cell.)`,
+# To run this as a standalone file (server.py), add:
+#   if __name__ == "__main__":
+#       mcp.run()          # blocks - start it in a terminal/background first`,
                 assertCode: `assert add(2, 3) == 5          # the tool function itself works anywhere
 # Client half (run in a notebook with the server script saved as server.py):
 #   import asyncio
-#   from mcp import Client
-#   from mcp.client.stdio import StdioServerParameters
+#   from mcp import Client, StdioServerParameters
 #   async def main():
 #       async with Client(StdioServerParameters(command="python3", args=["server.py"])) as c:
 #           tools = await c.list_tools()

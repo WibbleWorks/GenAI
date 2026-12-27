@@ -90,7 +90,7 @@
       "level": "expert",
       "number": 13,
       "path": "lessons/expert/reasoning_models.json",
-      "hash": "f98d4d05cc02f742"
+      "hash": "37a0397564977d74"
     },
     {
       "id": "rag_vector_databases",
@@ -139,7 +139,7 @@
       "level": "research",
       "number": 20,
       "path": "lessons/research/mcp_tool_integration.json",
-      "hash": "272a6e7375985158"
+      "hash": "608af37814bbbf26"
     },
     {
       "id": "capstone_rag_chatbot",
