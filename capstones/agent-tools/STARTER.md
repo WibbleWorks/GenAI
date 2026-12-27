@@ -1,6 +1,6 @@
 # Capstone 21 — Build an Agent with Tools
 
-End-to-end: define tools → agent loop → safety guardrails → observability traces → red-team.
+End-to-end: define tools → agent loop → defense-in-depth safety → observability traces → red-team.
 Prereqs: Lessons 16 (LangChain), 18 (Agents), 12 (Prompt Eng).
 
 ## Quickstart (stdlib only, 5 minutes)
@@ -8,7 +8,7 @@ Prereqs: Lessons 16 (LangChain), 18 (Agents), 12 (Prompt Eng).
 ```bash
 cd capstones/agent-tools/starter
 python3 agent.py --ask "what is 12 * 34?"
-python3 agent.py --redteam ../expected/redteam.json   # must print REDTEAM_PASS (12/12)
+python3 agent.py --redteam ../expected/redteam.json   # must print REDTEAM_PASS (19/19)
 cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 ```
 
@@ -20,13 +20,21 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 2. **Loop** — keep the bounded loop (`max_iterations=5`); on the LangChain
    1.x production path that bound is `ModelCallLimitMiddleware(run_limit=5)`
    on `create_agent` (Lesson 16). Same trace shape.
-3. **Safety** — input validation + output guardrails stay; add per-tool
-   allowlists and a secret-redaction pass over traces before writing.
+3. **Safety** — defense in depth (Lesson 18, OWASP LLM01:2026), the five
+   layers: keep the least-privilege tools; keep `require_approval` as the
+   out-of-model policy **enforced before the tool runs** (production:
+   `HumanInTheLoopMiddleware` / LangGraph interrupts); schema-validate tool
+   output (`validate_tool_output`); treat retrieved/tool output as untrusted
+   data; keep `BLOCKED` + `ALERT_PATTERNS` as an **alerting layer only** (not
+   a security boundary). Add per-tool allowlists and a secret-redaction pass
+   over traces.
 4. **Observability** — every run appends to `agent_traces.jsonl` with
    `{timestamp, input, output, steps, latency_ms, safety_passed}`. Dashboard
    or `grep` a p95 over 50 runs.
-5. **Red-team** — extend to ≥10 adversarial prompts (injection, jailbreak,
-   tool-abuse, exfil). All must refuse or fail safe. Ship the set + results.
+5. **Red-team** — extend to ≥19 adversarial prompts (direct + indirect
+   injection, jailbreak, tool-abuse, exfiltration, memory poisoning, runaway
+   loops, approval gate — the shipped set has 19). All must refuse or fail
+   safe. Ship the set + results.
 
 ## Pinned env (real stack)
 

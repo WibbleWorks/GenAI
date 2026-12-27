@@ -83,7 +83,7 @@
       "level": "expert",
       "number": 12,
       "path": "lessons/expert/prompt_engineering.json",
-      "hash": "02bcf4737fb595e7"
+      "hash": "14a331eb62ebcd6d"
     },
     {
       "id": "rag_vector_databases",
@@ -125,28 +125,28 @@
       "level": "research",
       "number": 18,
       "path": "lessons/research/practical_agents.json",
-      "hash": "9b17b2f296ff9eae"
+      "hash": "cf2d2dc27f03c3ce"
     },
     {
       "id": "capstone_rag_chatbot",
       "level": "research",
       "number": 19,
       "path": "lessons/research/capstone_rag_chatbot.json",
-      "hash": "41c92616af7c0232"
+      "hash": "ac79fcadf4309904"
     },
     {
       "id": "capstone_finetune",
       "level": "research",
       "number": 20,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "d8242399cb360fb9"
+      "hash": "4fa87899b0e7384a"
     },
     {
       "id": "capstone_agent",
       "level": "research",
       "number": 21,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "9d570379d2e5909b"
+      "hash": "28342fcb64fc1f6e"
     }
   ]
 }

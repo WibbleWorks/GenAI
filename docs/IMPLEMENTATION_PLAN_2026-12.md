@@ -1,7 +1,7 @@
 # Implementation Plan — 2026-12: Currency Refresh, New Modules, Experience Upgrades
 
 **Date:** 2026-12-20
-**Status:** **Approved 2026-12-20** — all six decisions (D1–D6) locked at their recommended options. Ready for P0.
+**Status:** **Approved 2026-12-20** — all six decisions (D1–D6) locked at their recommended options. **P0 implementation complete 2026-12-27** (PR1 A3/A10, PR2 A1, PR3 A2 — pending merge); next: P1.
 **Source:** `docs/COURSE_ANALYSIS_2026-12.md` (the analysis this plan implements; item IDs A1–A10, B1–B9, C1–C9 are used throughout for traceability).
 **References:** `CONTENT_MODEL.md`, `lesson.schema.json`, `SUSTAINABILITY_PROCESS.md`, `IMPLEMENTATION_PLAN.md` (2026-09 plan, shipped as P0–P5 per `RELEASE_NOTES.md`).
 
@@ -67,6 +67,8 @@ Fixes the trust problem first. Ships in P0 (A1–A3, A10) and P1 (A4–A9).
 - `capstones/agent-tools/`: starter keeps `BLOCKED` list (relabeled as alerting), adds approval-policy stub; `expected/redteam.json` gains ≥6 cases: indirect injection via poisoned retrieval doc, tool-abuse escalation, exfiltration via a legitimate channel (search query / email subject), memory-poisoning probe, denial-of-wallet loop. REVIEWER.md scoring updated.
 
 **Acceptance:** no lesson or capstone doc presents input filtering as a security boundary; red-team set ≥18 cases; REVIEWER.md walkthrough <10 min.
+
+> **Execution note — PR3 (2026-12-27):** five layers follow the plan's numbering (1 least-privilege tools, 2 authorization outside the model enforced *before* the tool runs, 3 human approval for high-impact/irreversible actions, 4 schema-validated tool output, 5 untrusted retrieved/tool content), with alerting filters explicitly **on top**, not a numbered boundary layer; capstone Phase 3 uses a pre-execution `guarded()` wrapper plus a `HumanInTheLoopMiddleware` pointer; starter adds `validate_tool_output` and an `approval_deny` red-team case (**19 cases**, ≥18); narrow `ALERT_PATTERNS` after council review (broad email/"from now on"/runaway regexes over-blocked legitimate questions); Lesson 12's "treat prompts like a SQL query" analogy corrected; REVIEWER walkthrough 9 min.
 
 ### A3. EU AI Act update  *(P0)*
 
@@ -249,10 +251,10 @@ PR strategy for P0 (small, reviewable): **PR1** = A10 + A3 (docs + ethics table)
 ## 6. Definition of Done (whole plan)
 
 **P0:**
-- [ ] `grep -r "AgentExecutor\|create_tool_calling_agent" lessons/ capstones/` → only legacy-note mentions; Lesson 18 quiz teaches `create_agent` as correct.
-- [ ] No lesson/capstone doc presents filtering as a security boundary; capstone red-team set ≥18 cases incl. indirect injection.
-- [ ] Lesson 4 regulatory table matches consolidated AI Act text (as amended 2026-07-27).
-- [ ] README fixed (typo, honest-limitations, docs table); CI import-smoke leg green.
+- [x] `grep -r "AgentExecutor\|create_tool_calling_agent" lessons/ capstones/` → only legacy-note mentions; Lesson 18 quiz teaches `create_agent` as correct.
+- [x] No lesson/capstone doc presents filtering as a security boundary; capstone red-team set ≥18 cases incl. indirect injection.
+- [x] Lesson 4 regulatory table matches consolidated AI Act text (as amended 2026-07-27).
+- [x] README fixed (typo, honest-limitations, docs table); CI import-smoke leg green.
 
 **P1:**
 - [ ] 23 lessons, sequential numbers, all gates green; `reasoning_models` + `mcp_tool_integration` shipped with quizzes, labChecks, tracks, animations.
