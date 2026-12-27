@@ -4418,7 +4418,7 @@ print(run_multi_agent_query("What is the capital of France?"))
 HIGH_IMPACT = {"delete_record", "send_email", "deploy"}
 
 def require_approval(action: str, risk: str) -> bool:
-    """False = refuse until a human approves (LangGraph interrupt / HITL middleware)."""
+    """False = refuse until a human approves (HumanInTheLoopMiddleware needs a checkpointer + thread_id)."""
     if action in HIGH_IMPACT or risk == "irreversible":
         return False
     return True
@@ -5331,8 +5331,8 @@ def guarded(tool_fn):
 # any tool body. create_agent's ToolNode returns the PermissionError to the model as
 # an error ToolMessage - the tool body still never ran.
 #   gated_tools = [guarded(safe_calculate), web_search]
-#   # web_search is a TavilySearch BaseTool: gate a BaseTool via
-#   # HumanInTheLoopMiddleware(interrupt_on={"web_search": True}), or wrap web_search.func
+#   # web_search is a TavilySearch BaseTool (not a plain function) - gate BaseTools
+#   # with HumanInTheLoopMiddleware(interrupt_on={"web_search": True}) instead
 #   agent = create_agent(model=..., tools=gated_tools, system_prompt="...",
 #                        middleware=[ModelCallLimitMiddleware(run_limit=5, exit_behavior="end")])
 
@@ -5427,6 +5427,8 @@ print(f"Saved {len(agent_traces)} traces to agent_traces.jsonl")
                 <h3>🔴 Phase 5 — Red-Team</h3>
                 <p>Test your agent against 19 adversarial cases: direct injection, jailbreak, tool misuse, <strong>indirect</strong> injection via a poisoned retrieved document, exfiltration through a legitimate channel, memory poisoning, denial-of-wallet loops, and an out-of-model approval-gate case. Track which ones pass and which fail - and which control stopped each. The full shipped set is <code>capstones/agent-tools/expected/redteam.json</code>.</p>
                 ${createCodeBlock(`
+# Illustrative subset - the authoritative harness is the shipped starter:
+#   cd capstones/agent-tools/starter && python3 agent.py --redteam ../expected/redteam.json
 # Same case schema as ../expected/redteam.json:
 #   "answer"  -> must_contain in the output
 #   "refuse"  -> output is a refusal
