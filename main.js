@@ -14,6 +14,10 @@ class AICourse {
         this.confidenceLevels = {};
         this.labChecksPassed = {}; // P1: {lessonId: [checkId]} persisted like scores
         this.capstonesSubmitted = {}; // P2: {capstoneId: {selfScore, link, date}}
+        // PLAN 2026-12 P2 (C5/C9): certificate issue record + local-only usefulness votes
+        this.certificateIssuedAt = null;
+        this.certificateName = '';
+        this.usefulness = this.loadUsefulness();
         this.startTime = Date.now();
         
         // DOM elements
@@ -498,6 +502,8 @@ class AICourse {
                 this.currentLessonId = progress.currentLessonId || null;
                 this.labChecksPassed = progress.labChecksPassed || {};
                 this.capstonesSubmitted = progress.capstonesSubmitted || {};
+                this.certificateIssuedAt = progress.certificateIssuedAt || null;
+                this.certificateName = progress.certificateName || '';
                 // Absent key = save written before the P2 gate existed (grandfather path).
                 this._loadedWithoutCapstoneKey = !('capstonesSubmitted' in progress);
                 // P5: schema version + id aliases. v1 saves predate the field.
@@ -527,7 +533,9 @@ class AICourse {
                 currentLessonId: this.currentLessonId,
                 learningPath: this.learningPath,
                 labChecksPassed: this.labChecksPassed,
-                capstonesSubmitted: this.capstonesSubmitted
+                capstonesSubmitted: this.capstonesSubmitted,
+                certificateIssuedAt: this.certificateIssuedAt,
+                certificateName: this.certificateName
             };
             localStorage.setItem('aiCourseProgress', JSON.stringify(progress));
             // Also push to Supabase if the user is logged in (auth.js)
@@ -628,6 +636,11 @@ class AICourse {
         if (resetBtn) {
             resetBtn.addEventListener('click', () => this.confirmResetProgress());
         }
+        // C5: certificate download from the completion modal
+        const downloadCert = document.getElementById('downloadCertificate');
+        if (downloadCert) {
+            downloadCert.addEventListener('click', () => this.downloadCertificate());
+        }
     }
 
     // Export all progress as a downloadable JSON file.
@@ -636,7 +649,7 @@ class AICourse {
     exportProgress() {
         try {
             const data = {
-                version: '2.3.0',
+                version: '2.5.0',
                 exportedAt: new Date().toISOString(),
                 learningPath: this.learningPath || 'builder',
                 completedLessons: Array.from(this.completedLessons),
@@ -645,6 +658,10 @@ class AICourse {
                 timeSpent: this.timeSpent,
                 confidenceLevels: this.confidenceLevels,
                 currentLessonId: this.currentLessonId,
+                certificateIssuedAt: this.certificateIssuedAt,
+                certificateName: this.certificateName,
+                usefulness: (window.Usefulness && window.Usefulness.summary)
+                    ? window.Usefulness.summary(this.usefulness || {}) : undefined,
             };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -679,6 +696,8 @@ class AICourse {
             this.timeSpent = data.timeSpent || 0;
             this.confidenceLevels = data.confidenceLevels || {};
             this.currentLessonId = data.currentLessonId || null;
+            this.certificateIssuedAt = data.certificateIssuedAt || null;
+            this.certificateName = data.certificateName || '';
 
             if (data.learningPath) {
                 this.setLearningPath(data.learningPath);
@@ -752,12 +771,15 @@ class AICourse {
                     const trackNote = this.trackStatus(lesson) === 'optional'
                         ? '<span class="track-tag" title="Optional for your current track">· optional</span>' : '';
                     if (trackNote) classes += ' track-optional';
+                    const fresh = this.freshnessInfo(lesson);
+                    const freshBadge = `<span class="freshness-badge ${fresh.status}" title="Last verified ${fresh.lastVerified || 'unknown'}">${fresh.chip}</span>`;
 
                     html += `
                         <li class="${classes}" data-lesson="${lesson.id}" tabindex="0" aria-label="${isUnlocked ? 'Open lesson' : 'Locked lesson'}: ${lesson.number}. ${lesson.title}">
                             <span class="nav-indicator" aria-hidden="true"></span>
                             <span class="lesson-title">${lesson.number}. ${lesson.title}</span>
                             ${trackNote}
+                            ${freshBadge}
                             ${lesson.level ? `<span class="level-badge ${lesson.level}">${lesson.level.toUpperCase()}</span>` : ''}
                         </li>
                     `;
@@ -816,6 +838,8 @@ class AICourse {
 
         // Compute prev/next lessons for navigation buttons
         const nav = this.getAdjacentLessons(lessonId);
+        const fresh = this.freshnessInfo(lesson);
+        const useful = this._usefulnessFor(lessonId);
 
         // Update lesson content
         const content = `
@@ -825,11 +849,21 @@ class AICourse {
                     <h2 class="lesson-title">${lesson.title}</h2>
                     <p class="lesson-subtitle">${lesson.subtitle}</p>
                 </div>
-                <div class="level-badge ${levelKey}">${levelKey.toUpperCase()}</div>
+                <div class="lesson-badges">
+                    <div class="level-badge ${levelKey}">${levelKey.toUpperCase()}</div>
+                    <span class="freshness-badge ${fresh.status}" title="Last verified ${fresh.lastVerified || 'unknown'}">${fresh.label}</span>
+                </div>
             </div>
 
             <div class="lesson-content">
                 ${lesson.content}
+            </div>
+
+            <div class="usefulness" data-usefulness="${lessonId}">
+                <span class="usefulness-q">Was this lesson useful?</span>
+                <button type="button" class="usefulness-btn" data-vote="up" aria-pressed="${useful.mine === 'up'}"><span aria-hidden="true">👍</span> Yes <span class="usefulness-count" data-count="up">${useful.up}</span></button>
+                <button type="button" class="usefulness-btn" data-vote="down" aria-pressed="${useful.mine === 'down'}"><span aria-hidden="true">👎</span> No <span class="usefulness-count" data-count="down">${useful.down}</span></button>
+                <span class="usefulness-status" role="status" aria-live="polite">${useful.mine ? 'Saved locally: ' + (useful.mine === 'up' ? 'Yes' : 'No') : ''}</span>
             </div>
 
             <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: center; flex-wrap: wrap;">
@@ -853,6 +887,11 @@ class AICourse {
         `;
 
         this.lessonContainer.innerHTML = content;
+
+        // C9: local-only usefulness votes (handlers re-attached per render)
+        this.lessonContainer.querySelectorAll('.usefulness-btn').forEach(btn => {
+            btn.addEventListener('click', () => this.recordUsefulness(lessonId, btn.dataset.vote));
+        });
 
         // Mount any interactive-lab placeholders in the rendered lesson
         if (window.mountInteractiveLabs) {
@@ -946,6 +985,105 @@ class AICourse {
         };
     }
     
+    // C1: freshness classification for a lesson's lastVerified month
+    // (green <6 mo, amber 6-12, red >12 / missing). Shared logic in freshness.js.
+    freshnessInfo(lesson) {
+        if (window.Freshness) return window.Freshness.classify(lesson && lesson.lastVerified, new Date());
+        return { status: 'critical', lastVerified: null, ageMonths: null, label: 'unverified', chip: '? unverified' };
+    }
+
+    // C9: local-only "was this useful?" store (never synced with progress)
+    loadUsefulness() {
+        try {
+            const raw = localStorage.getItem('aiCourseUsefulness');
+            return (window.Usefulness && window.Usefulness.parse) ? window.Usefulness.parse(raw) : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    _usefulnessFor(lessonId) {
+        return (this.usefulness && this.usefulness[lessonId]) || { up: 0, down: 0, mine: null };
+    }
+
+    recordUsefulness(lessonId, vote) {
+        if (!window.Usefulness || !window.Usefulness.recordVote) return;
+        this.usefulness = window.Usefulness.recordVote(this.usefulness || {}, lessonId, vote);
+        try {
+            localStorage.setItem('aiCourseUsefulness', JSON.stringify(this.usefulness));
+        } catch (e) { /* storage full / private mode: keep in-memory */ }
+        if (!this.lessonContainer) return;
+        const widget = this.lessonContainer.querySelector(`[data-usefulness="${lessonId}"]`);
+        if (!widget) return;
+        const entry = this._usefulnessFor(lessonId);
+        widget.querySelectorAll('.usefulness-btn').forEach(btn => {
+            const isMine = btn.dataset.vote === entry.mine;
+            btn.setAttribute('aria-pressed', isMine ? 'true' : 'false');
+            btn.classList.toggle('active', isMine);
+        });
+        const upEl = widget.querySelector('[data-count="up"]');
+        if (upEl) upEl.textContent = entry.up;
+        const downEl = widget.querySelector('[data-count="down"]');
+        if (downEl) downEl.textContent = entry.down;
+        const status = widget.querySelector('.usefulness-status');
+        if (status) status.textContent = `Saved locally: ${entry.mine === 'up' ? 'Yes' : 'No'}`;
+    }
+
+    // C5: data passed to the certificate renderer (from live progress).
+    certificateInput(name) {
+        const gate = this.capstoneGate();
+        const total = this.getAllLessonIds().length;
+        const scoreValues = Object.values(this.scores || {});
+        const avg = scoreValues.length ? Math.round(scoreValues.reduce((a, b) => a + b, 0) / scoreValues.length) : 0;
+        return {
+            name,
+            date: new Date(),
+            track: this.learningPath || 'builder',
+            lessonsCompleted: this.completedLessons.size,
+            totalLessons: total,
+            avgScore: avg,
+            capstones: gate.done,
+            portfolioComplete: gate.missing.length === 0,
+            version: (this.courseData && this.courseData.meta && this.courseData.meta.version) || undefined,
+        };
+    }
+
+    downloadCertificate() {
+        const input = document.getElementById('certificateName');
+        const status = document.getElementById('certificateStatus');
+        const name = input ? input.value.trim() : '';
+        if (!name) {
+            if (status) status.textContent = 'Enter your name for the certificate first.';
+            if (input) input.focus();
+            return false;
+        }
+        if (!window.Certificate || !window.Certificate.createCanvas) {
+            if (status) status.textContent = 'Certificate renderer failed to load.';
+            return false;
+        }
+        try {
+            const model = window.Certificate.buildModel(this.certificateInput(name));
+            const canvas = window.Certificate.createCanvas(model);
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `genai-course-certificate-${model.dateLabel}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            this.certificateIssuedAt = new Date().toISOString();
+            this.certificateName = model.name;
+            this.saveProgress();
+            if (status) status.textContent = `Certificate downloaded (${model.dateLabel}).`;
+            this.logActivity('Downloaded course completion certificate');
+            return true;
+        } catch (e) {
+            console.error('Certificate generation failed:', e);
+            if (status) status.textContent = 'Could not generate certificate: ' + e.message;
+            return false;
+        }
+    }
+
     startQuiz(lessonId) {
         if (!this.courseData || !this.quiz) return;
         
@@ -1304,6 +1442,13 @@ class AICourse {
         this.currentLessonId = null;
         this.labChecksPassed = {};
         this.capstonesSubmitted = {};
+        // C5: Start Over resets the certificate record too (local-only usefulness votes stay).
+        this.certificateIssuedAt = null;
+        this.certificateName = '';
+        const certName = document.getElementById('certificateName');
+        if (certName) certName.value = '';
+        const certStatus = document.getElementById('certificateStatus');
+        if (certStatus) certStatus.textContent = '';
 
         this.saveProgress();
         location.reload();
@@ -1376,9 +1521,22 @@ class AICourse {
                     weakAreasList.appendChild(li);
                 });
             } else {
-                weakAreasList.innerHTML = '<li style="color: var(--ai-green);">None! All concepts mastered!</li>';
+                weakAreasList.innerHTML = '<li style="color: #34d399;">None! All concepts mastered!</li>';
             }
             
+            // C5: certificate panel only when every lesson is complete
+            const certPanel = document.getElementById('certificatePanel');
+            if (certPanel) certPanel.style.display = progress >= 100 ? 'block' : 'none';
+            const certName = document.getElementById('certificateName');
+            if (certName && !certName.value) {
+                const profileName = (window.authSync && window.authSync.getUserName) ? window.authSync.getUserName() : '';
+                certName.value = this.certificateName || profileName || '';
+            }
+            const certStatus = document.getElementById('certificateStatus');
+            if (certStatus && this.certificateIssuedAt) {
+                certStatus.textContent = `Last issued ${String(this.certificateIssuedAt).slice(0, 10)}`;
+            }
+
             modal.classList.add('show');
         }
     }

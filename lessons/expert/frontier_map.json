@@ -152,6 +152,26 @@
         "explanation": "Quantum lives next door as cited research material — track it, don't plan launches around it.",
         "difficulty": 1,
         "concept": "Quantum positioning"
+      },
+      {
+        "id": "q6",
+        "type": "ordering",
+        "question": "Order the steps for rigorously evaluating a frontier claim.",
+        "items": [
+          "Define the task and lock a held-out eval set before seeing results",
+          "Run the baseline and the new method under matched compute and data budgets",
+          "Report variance across seeds and a FLOPs-matched comparison",
+          "Release code/data so an independent team can reproduce the claim"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "A credible frontier claim pre-registers the eval, matches compute/data budgets, reports variance, and ships artifacts for independent reproduction; a demo that skips any step deserves skepticism.",
+        "difficulty": 2,
+        "concept": "Claim evaluation"
       }
     ]
   },
@@ -164,6 +184,7 @@
       "previousStep"
     ]
   },
+  "lastVerified": "2026-12",
   "tracks": {
     "builder": "recommended",
     "researcher": "recommended",

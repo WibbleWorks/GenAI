@@ -260,6 +260,8 @@
           course.timeSpent = serverProgress.timeSpent || 0;
           course.confidenceLevels = serverProgress.confidenceLevels || {};
           course.currentLessonId = serverProgress.currentLessonId || null;
+          course.certificateIssuedAt = serverProgress.certificateIssuedAt || null;
+          course.certificateName = serverProgress.certificateName || '';
 
           if (serverProgress.learningPath) {
             course.setLearningPath(serverProgress.learningPath);
@@ -296,6 +298,8 @@
         confidenceLevels: course.confidenceLevels,
         currentLessonId: course.currentLessonId,
         learningPath: course.learningPath,
+        certificateIssuedAt: course.certificateIssuedAt || null,
+        certificateName: course.certificateName || '',
       };
       const { error } = await supabase
         .from('progress')
@@ -313,5 +317,11 @@
   window.authSync = {
     syncToServer: syncProgressToServer,
     isEnabled: () => authEnabled && !!currentUser,
+    // C5: profile display name (or email) to prefill the certificate name field.
+    getUserName: () => {
+      if (!currentUser) return '';
+      const meta = currentUser.user_metadata || {};
+      return meta.full_name || meta.name || currentUser.email || '';
+    },
   };
 })();

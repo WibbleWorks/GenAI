@@ -172,6 +172,32 @@ function validateWithDefs(lessonObj, label) {
     return validate(lessonObj, rootWithDefs, label);
 }
 
+// Per-type quiz semantics (the lightweight schema validator has no oneOf/if-then).
+function validateQuizSemantics(id, lesson) {
+    const errs = [];
+    const qs = (lesson && lesson.quiz && lesson.quiz.questions) || [];
+    qs.forEach((q, i) => {
+        const p = `${id}.quiz.questions[${i}](${q && q.id})`;
+        const type = (q && q.type) || 'multiple-choice';
+        if (type === 'multiple-choice' || type === 'mcq-code') {
+            if (!Array.isArray(q.options) || q.options.length !== 4) errs.push(`${p}: ${type} needs exactly 4 options`);
+            else if (q.options.filter(o => o && o.isCorrect).length !== 1) errs.push(`${p}: exactly one option must be correct`);
+            if (type === 'mcq-code' && (typeof q.code !== 'string' || !q.code.trim())) errs.push(`${p}: mcq-code needs a non-empty code snippet`);
+        } else if (type === 'code-completion') {
+            const blanks = typeof q.code === 'string' ? (q.code.match(/___/g) || []).length : 0;
+            if (blanks !== 1) errs.push(`${p}: code-completion needs code containing exactly one ___ blank (found ${blanks})`);
+            if (!Array.isArray(q.answers) || q.answers.length === 0 || q.answers.some(a => typeof a !== 'string' || !a.trim())) errs.push(`${p}: code-completion needs non-empty answers[]`);
+        } else if (type === 'ordering') {
+            if (!Array.isArray(q.items) || q.items.length !== 4 || q.items.some(x => typeof x !== 'string' || !x.trim())) errs.push(`${p}: ordering needs exactly 4 string items`);
+            else if (new Set(q.items).size !== 4) errs.push(`${p}: ordering items must be distinct`);
+            const co = q.correctOrder;
+            const perm = Array.isArray(co) && co.length === 4 && [...co].sort((a, b) => a - b).join(',') === '0,1,2,3';
+            if (!perm) errs.push(`${p}: ordering correctOrder must be a permutation of 0..3`);
+        }
+    });
+    return errs;
+}
+
 // --- Run validation over every lesson ---
 const levelOrder = ['beginner', 'intermediate', 'advanced', 'expert', 'research'];
 let pass = 0, fail = 0;
@@ -182,6 +208,7 @@ for (const lvl of levelOrder) {
     if (!level || !level.lessons) continue;
     for (const [id, lesson] of Object.entries(level.lessons)) {
         const errs = validateWithDefs(lesson, id);
+        errs.push(...validateQuizSemantics(id, lesson));
         if (errs.length === 0) { pass++; console.log(`  ok:  ${id}`); }
         else {
             fail++;

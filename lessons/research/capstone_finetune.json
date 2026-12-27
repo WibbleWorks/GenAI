@@ -171,6 +171,7 @@
       "trainNN"
     ]
   },
+  "lastVerified": "2026-12",
   "tracks": {
     "builder": "required",
     "researcher": "recommended",

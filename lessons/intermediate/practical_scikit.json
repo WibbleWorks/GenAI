@@ -171,6 +171,7 @@
       "previousStep"
     ]
   },
+  "lastVerified": "2026-12",
   "labChecks": [
     {
       "id": "sklearn_stratified_split",

@@ -106,29 +106,30 @@
       },
       {
         "id": "q4",
-        "type": "multiple-choice",
-        "question": "In LangChain 1.x, what's the recommended way to build an agent?",
+        "type": "mcq-code",
+        "question": "Spot the bug in this pre-1.0 LangChain agent code:",
+        "code": "from langchain.agents import AgentExecutor, create_tool_calling_agent\n\nagent = AgentExecutor(\n    agent=create_tool_calling_agent(llm, tools, prompt),\n    tools=tools,\n)\nresult = agent.invoke({\"input\": \"What's the weather in Paris?\"})  # <-- spot the bug",
         "options": [
           {
-            "text": "create_agent(model, tools, system_prompt=...) - runs on LangGraph; middleware for limits, checkpointer for memory",
+            "text": "AgentExecutor + create_tool_calling_agent were removed from langchain.agents in 1.x - build with create_agent(model=..., tools=[...]) instead",
             "isCorrect": true
           },
           {
-            "text": "create_tool_calling_agent + AgentExecutor - pre-1.0, now maintenance-only in langchain-classic",
+            "text": "It works as-is; you only need to add temperature=0",
             "isCorrect": false
           },
           {
-            "text": "initialize_agent(tools, llm, AgentType.ZERO_SHOT_REACT_DESCRIPTION) - long deprecated",
+            "text": "AgentExecutor is fine - the bug is passing tools twice",
             "isCorrect": false
           },
           {
-            "text": "Subclass nn.Module",
+            "text": "create_tool_calling_agent needs a longer system prompt",
             "isCorrect": false
           }
         ],
-        "explanation": "LangChain 1.0 (Oct 2025) made create_agent the standard: plain-function tools, middleware for limits, checkpointer for memory. The AgentExecutor path moved to langchain-classic (maintenance only); initialize_agent and load_tools are pre-0.2 and deprecated.",
+        "explanation": "LangChain 1.x replaced AgentExecutor / create_tool_calling_agent with create_agent (built on LangGraph), with middleware for limits and a checkpointer for memory. The old APIs survive only in langchain-classic for legacy code.",
         "difficulty": 2,
-        "concept": "Agents"
+        "concept": "AI Agents"
       },
       {
         "id": "q5",
@@ -167,6 +168,7 @@
       "runAgent"
     ]
   },
+  "lastVerified": "2026-12",
   "tracks": {
     "builder": "required",
     "researcher": "required",

@@ -24,7 +24,7 @@ jobs:
       - name: node --check on all source
         run: |
           set -e
-          for f in ai-animations.js quiz-system.js course-data.js practical-examples.js main.js loader.js; do
+          for f in freshness.js usefulness.js certificate.js ai-animations.js quiz-system.js course-data.js practical-examples.js main.js loader.js; do
             node --check "$f" && echo "OK: $f"
           done
 
@@ -64,6 +64,12 @@ jobs:
         run: node scripts/test-loader.mjs
       - name: lesson schema incl. quantum-course
         run: node scripts/validate-lessons.mjs
+      - name: freshness classifier + bot fixture tests
+        run: node scripts/test-freshness.mjs
+      - name: quiz type scoring tests (C2)
+        run: node scripts/test-quiz-types.mjs
+      - name: certificate + usefulness helper tests (C5/C9)
+        run: node scripts/test-p2-ui.mjs
 
   codeblocks:
     name: Code execution smoke (pyodide asserts + static checks)

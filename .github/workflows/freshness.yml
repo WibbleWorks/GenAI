@@ -1,0 +1,74 @@
+name: Freshness audit
+
+# PLAN 2026-12 C1 / D3: freshness engineering.
+#   - Weekly (Mondays 09:15 UTC) + manual: classify every lesson by its
+#     `lastVerified` month and open/update one issue per critical lesson
+#     (using the stale-code issue conventions). Resolved lessons close their
+#     issue automatically.
+#   - On PRs that touch lesson JSON: post ONE advisory comment if any touched
+#     lesson is stale/critical. Advisory only - it never blocks merge.
+
+on:
+  schedule:
+    - cron: '15 9 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lessons/**'
+      - 'scripts/check-freshness.mjs'
+      - 'scripts/freshness-bot.mjs'
+      - 'freshness.js'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Weekly staleness audit
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Unit-test the classifier + bot logic
+        run: node scripts/test-freshness.mjs
+      - name: Classify lessons (fresh / stale / critical)
+        run: node scripts/check-freshness.mjs --json > freshness-report.json
+      - name: Report summary
+        run: node scripts/check-freshness.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Open/update issues for critical lessons (stale-code template)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/freshness-bot.mjs --report freshness-report.json
+      - name: Upload freshness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: freshness-report
+          path: freshness-report.json
+
+  pr-advisory:
+    name: Freshness advisory (non-blocking)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Post advisory comment if this PR touches stale lessons
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          node scripts/check-freshness.mjs --json > freshness-report.json
+          gh pr view "$PR_NUMBER" --json files --jq '.files[].path' > changed-files.txt
+          node scripts/freshness-bot.mjs --report freshness-report.json --pr "$PR_NUMBER" --changed-files changed-files.txt

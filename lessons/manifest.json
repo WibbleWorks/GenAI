@@ -6,161 +6,161 @@
       "level": "beginner",
       "number": 1,
       "path": "lessons/beginner/ai_introduction.json",
-      "hash": "7c424f823e310391"
+      "hash": "9d2b241f1c23e587"
     },
     {
       "id": "ml_introduction",
       "level": "beginner",
       "number": 2,
       "path": "lessons/beginner/ml_introduction.json",
-      "hash": "f60dcabd39226609"
+      "hash": "437150833812ea0e"
     },
     {
       "id": "neural_networks_intro",
       "level": "beginner",
       "number": 3,
       "path": "lessons/beginner/neural_networks_intro.json",
-      "hash": "3905235ace0dd640"
+      "hash": "e1edb2479a52aa17"
     },
     {
       "id": "ai_ethics",
       "level": "beginner",
       "number": 4,
       "path": "lessons/beginner/ai_ethics.json",
-      "hash": "77a4f38a98357f6b"
+      "hash": "b1e735867798839c"
     },
     {
       "id": "math_refresher",
       "level": "beginner",
       "number": 5,
       "path": "lessons/beginner/math_refresher.json",
-      "hash": "f8f6febd7847fec5"
+      "hash": "0a89687b54ec818e"
     },
     {
       "id": "practical_scikit",
       "level": "intermediate",
       "number": 6,
       "path": "lessons/intermediate/practical_scikit.json",
-      "hash": "019e69a8abd83643"
+      "hash": "1aa0428cf3b8ef5a"
     },
     {
       "id": "mlops_basics",
       "level": "intermediate",
       "number": 7,
       "path": "lessons/intermediate/mlops_basics.json",
-      "hash": "0f57f94b2c7dcf0b"
+      "hash": "082ee57d2377d726"
     },
     {
       "id": "practical_tensorflow",
       "level": "advanced",
       "number": 8,
       "path": "lessons/advanced/practical_tensorflow.json",
-      "hash": "b1ea721c2a4da44a"
+      "hash": "c12127816dda4cc3"
     },
     {
       "id": "practical_transformers",
       "level": "advanced",
       "number": 9,
       "path": "lessons/advanced/practical_transformers.json",
-      "hash": "677ed40179188d33"
+      "hash": "0148ed70448e5a1b"
     },
     {
       "id": "embeddings",
       "level": "advanced",
       "number": 10,
       "path": "lessons/advanced/embeddings.json",
-      "hash": "f30737dc3a91b22a"
+      "hash": "b62169b2af6350c0"
     },
     {
       "id": "transfer_learning",
       "level": "advanced",
       "number": 11,
       "path": "lessons/advanced/transfer_learning.json",
-      "hash": "40d043ac798d089a"
+      "hash": "7543c806604cf8ff"
     },
     {
       "id": "prompt_engineering",
       "level": "expert",
       "number": 12,
       "path": "lessons/expert/prompt_engineering.json",
-      "hash": "49971aee7ea3098b"
+      "hash": "ef4369bab67a0887"
     },
     {
       "id": "reasoning_models",
       "level": "expert",
       "number": 13,
       "path": "lessons/expert/reasoning_models.json",
-      "hash": "37a0397564977d74"
+      "hash": "5e8c5b773e466785"
     },
     {
       "id": "rag_vector_databases",
       "level": "expert",
       "number": 14,
       "path": "lessons/expert/rag_vector_databases.json",
-      "hash": "0f0c983d3ad176a1"
+      "hash": "dc58a4ba680805e0"
     },
     {
       "id": "fine_tuning_peft",
       "level": "expert",
       "number": 15,
       "path": "lessons/expert/fine_tuning_peft.json",
-      "hash": "94496b51b7dcab5b"
+      "hash": "f6bb0c340095a385"
     },
     {
       "id": "llm_evaluation",
       "level": "expert",
       "number": 16,
       "path": "lessons/expert/llm_evaluation.json",
-      "hash": "8e63fc6ddc5cd28f"
+      "hash": "eaea1bdf7837e626"
     },
     {
       "id": "practical_langchain",
       "level": "expert",
       "number": 17,
       "path": "lessons/expert/practical_langchain.json",
-      "hash": "79ed2efcfbba858c"
+      "hash": "4ce71cb14538f172"
     },
     {
       "id": "frontier_map",
       "level": "expert",
       "number": 18,
       "path": "lessons/expert/frontier_map.json",
-      "hash": "2372a024747a3397"
+      "hash": "49f884dc58997f19"
     },
     {
       "id": "practical_agents",
       "level": "research",
       "number": 19,
       "path": "lessons/research/practical_agents.json",
-      "hash": "5fa10b45144baee7"
+      "hash": "ec7c3f36d21ce7cd"
     },
     {
       "id": "mcp_tool_integration",
       "level": "research",
       "number": 20,
       "path": "lessons/research/mcp_tool_integration.json",
-      "hash": "608af37814bbbf26"
+      "hash": "bdb5f9f51e1cc8aa"
     },
     {
       "id": "capstone_rag_chatbot",
       "level": "research",
       "number": 21,
       "path": "lessons/research/capstone_rag_chatbot.json",
-      "hash": "691f3acbce5d1c54"
+      "hash": "45bc377ca49692db"
     },
     {
       "id": "capstone_finetune",
       "level": "research",
       "number": 22,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "b9ad1a7e4e861a24"
+      "hash": "9447885681b9d0d9"
     },
     {
       "id": "capstone_agent",
       "level": "research",
       "number": 23,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "68420694569ee3de"
+      "hash": "320dd33777403730"
     }
   ]
 }

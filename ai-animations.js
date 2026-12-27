@@ -141,15 +141,15 @@ class AIAnimations {
 
     getControlsForAnimation(type) {
         const baseControls = `
-            <button class="btn-small" onclick="animations.stopAnimation()" aria-label="Stop animation">⏹ Stop</button>
-            <button class="btn-small" onclick="animations.resetAnimation()" aria-label="Reset animation">🔄 Reset</button>
+            <button class="btn-small" onclick="animations.stopAnimation()">⏹ Stop</button>
+            <button class="btn-small" onclick="animations.resetAnimation()">🔄 Reset</button>
         `;
 
         switch(type) {
             case 'ai-timeline':
                 return baseControls + `
-                    <button class="btn-small" onclick="animations.playTimeline()" aria-label="Play timeline">▶ Play</button>
-                    <button class="btn-small" onclick="animations.pauseTimeline()" aria-label="Pause timeline">⏸ Pause</button>
+                    <button class="btn-small" onclick="animations.playTimeline()">▶ Play</button>
+                    <button class="btn-small" onclick="animations.pauseTimeline()">⏸ Pause</button>
                     <select id="eraSelector" onchange="animations.jumpToEra(this.value)" aria-label="Jump to era">
                         <option value="0">1950s</option>
                         <option value="1">1960s</option>
@@ -164,21 +164,21 @@ class AIAnimations {
 
             case 'ml-workflow':
                 return baseControls + `
-                    <button class="btn-small" onclick="animations.prevStep()" aria-label="Previous step">← Prev</button>
-                    <button class="btn-small" onclick="animations.nextStep()" aria-label="Next step">Next →</button>
+                    <button class="btn-small" onclick="animations.prevStep()">← Prev</button>
+                    <button class="btn-small" onclick="animations.nextStep()">Next →</button>
                     <span id="stepCounter">Step 1</span>
                 `;
 
             case 'nn-visualizer':
             case 'nn-trainer':
                 return baseControls + `
-                    <button class="btn-small" onclick="animations.addLayer()" aria-label="Add layer">+ Layer</button>
+                    <button class="btn-small" onclick="animations.addLayer()">+ Layer</button>
                     <select id="activationSelector" onchange="animations.changeActivation(this.value)" aria-label="Change activation">
                         <option value="relu">ReLU</option>
                         <option value="sigmoid">Sigmoid</option>
                         <option value="tanh">Tanh</option>
                     </select>
-                    <button class="btn-small" onclick="animations.trainNetwork()" aria-label="Train network">🚀 Train</button>
+                    <button class="btn-small" onclick="animations.trainNetwork()">🚀 Train</button>
                 `;
 
             case 'classification-boundary':
@@ -188,8 +188,8 @@ class AIAnimations {
                         <option value="knn">K-NN</option>
                         <option value="svm">SVM</option>
                     </select>
-                    <button class="btn-small" onclick="animations.addPoint()" aria-label="Add point">+ Point</button>
-                    <button class="btn-small" onclick="animations.showBoundary()" aria-label="Show decision boundary">Show Boundary</button>
+                    <button class="btn-small" onclick="animations.addPoint()">+ Point</button>
+                    <button class="btn-small" onclick="animations.showBoundary()">Show Boundary</button>
                 `;
 
             case 'clustering-visualizer':
@@ -198,8 +198,8 @@ class AIAnimations {
                         <option value="kmeans">K-Means</option>
                         <option value="dbscan">DBSCAN</option>
                     </select>
-                    <button class="btn-small" onclick="animations.addClusterPoint()" aria-label="Add point">+ Point</button>
-                    <button class="btn-small" onclick="animations.runClustering()" aria-label="Run clustering">Run Clustering</button>
+                    <button class="btn-small" onclick="animations.addClusterPoint()">+ Point</button>
+                    <button class="btn-small" onclick="animations.runClustering()">Run Clustering</button>
                 `;
 
             case 'transformer-visualizer':
@@ -208,14 +208,14 @@ class AIAnimations {
                     <input type="range" id="layerSlider" min="1" max="12" value="6" oninput="animations.updateTransformerLayers(this.value)" aria-label="Number of layers">
                     <label for="headSlider" style="font-size:0.75rem;">Heads: <span id="headVal">8</span></label>
                     <input type="range" id="headSlider" min="1" max="16" value="8" oninput="animations.updateAttentionHeads(this.value)" aria-label="Number of attention heads">
-                    <button class="btn-small" onclick="animations.toggleAttention()" aria-label="Toggle attention visualization">Show Attention</button>
+                    <button class="btn-small" onclick="animations.toggleAttention()">Show Attention</button>
                 `;
 
             case 'llm-inference':
                 return baseControls + `
                     <input type="text" id="promptInput" placeholder="Enter prompt..." value="The future of AI is" oninput="animations.updatePrompt(this.value)" aria-label="LLM prompt">
-                    <button class="btn-small" onclick="animations.generateToken()" aria-label="Generate next token">Generate Token</button>
-                    <button class="btn-small" onclick="animations.showProbabilities()" aria-label="Show token probabilities">Show Probs</button>
+                    <button class="btn-small" onclick="animations.generateToken()">Generate Token</button>
+                    <button class="btn-small" onclick="animations.showProbabilities()">Show Probs</button>
                 `;
 
             case 'agent-simulator':
@@ -225,7 +225,7 @@ class AIAnimations {
                         <option value="memory">Memory Agent</option>
                         <option value="planning">Planning Agent</option>
                     </select>
-                    <button class="btn-small" onclick="animations.runAgent()" aria-label="Run agent step">Run Agent</button>
+                    <button class="btn-small" onclick="animations.runAgent()">Run Agent</button>
                 `;
 
             case 'mcp-flow':
@@ -235,7 +235,7 @@ class AIAnimations {
                         <option value="call">tools/call</option>
                         <option value="inject">poisoned tool result</option>
                     </select>
-                    <button class="btn-small" onclick="animations.nextMcpStep()" aria-label="Next MCP step">Next →</button>
+                    <button class="btn-small" onclick="animations.nextMcpStep()">Next →</button>
                 `;
 
             // T3.2 - Gradient descent playground: LR / momentum / optimizer
@@ -251,24 +251,24 @@ class AIAnimations {
                         <option value="momentum" selected>Momentum</option>
                         <option value="adam">Adam</option>
                     </select>
-                    <button class="btn-small" onclick="animations.stepGd()" aria-label="Take one gradient step">▶ Step</button>
-                    <button class="btn-small" onclick="animations.toggleAutoGd()" aria-label="Auto-run gradient descent" id="gdAutoBtn">⏩ Auto</button>
-                    <button class="btn-small" onclick="animations.resetGd()" aria-label="Reset position">↺ Reset</button>
+                    <button class="btn-small" onclick="animations.stepGd()">▶ Step</button>
+                    <button class="btn-small" onclick="animations.toggleAutoGd()" id="gdAutoBtn">⏩ Auto</button>
+                    <button class="btn-small" onclick="animations.resetGd()">↺ Reset</button>
                 `;
 
             // T3.3 - Build-a-transformer: step display of the transformer pipeline.
             case 'build-transformer':
                 return baseControls + `
-                    <button class="btn-small" onclick="animations.nextTransformerStep()" aria-label="Next pipeline phase">Phase →</button>
-                    <button class="btn-small" onclick="animations.prevTransformerStep()" aria-label="Previous phase">← Phase</button>
+                    <button class="btn-small" onclick="animations.nextTransformerStep()">Phase →</button>
+                    <button class="btn-small" onclick="animations.prevTransformerStep()">← Phase</button>
                     <span id="buildTransformerPhase">Phase 1 of 5: Token Embedding</span>
                 `;
 
             // T3.4 - Bias dashboard: per-slice metric visualization.
             case 'bias-dashboard':
                 return baseControls + `
-                    <button class="btn-small" onclick="animations.generateBiasData()" aria-label="Generate fresh synthetic data">🎲 Generate</button>
-                    <button class="btn-small" onclick="animations.adjustBiasThresholds()" aria-label="Adjust alert thresholds">⚙ Thresholds</button>
+                    <button class="btn-small" onclick="animations.generateBiasData()">🎲 Generate</button>
+                    <button class="btn-small" onclick="animations.adjustBiasThresholds()">⚙ Thresholds</button>
                 `;
 
             // T3.6 - 2D loss-landscape contour visualizer. Renders a 2D
@@ -283,8 +283,8 @@ class AIAnimations {
                         <option value="momentum" selected>Momentum</option>
                         <option value="adam">Adam</option>
                     </select>
-                    <button class="btn-small" onclick="animations.stepLl()" aria-label="Take one step">▶ Step</button>
-                    <button class="btn-small" onclick="animations.toggleAutoLl()">⏩ Auto</button>
+                    <button class="btn-small" onclick="animations.stepLl()">▶ Step</button>
+                    <button class="btn-small" id="llAutoBtn" onclick="animations.toggleAutoLl()">⏩ Auto</button>
                     <button class="btn-small" onclick="animations.resetLl()">↺ Reset</button>
                 `;
 
@@ -297,9 +297,25 @@ class AIAnimations {
         // Common listeners handled by onclick in the HTML
     }
 
+    // C9: honour the OS "reduce motion" setting. Loops become a single static
+    // frame (no rAF loop, no interval-driven auto-play).
+    _prefersReducedMotion() {
+        try {
+            return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {
+            return false;
+        }
+    }
+
     // Only run the rAF loop when an animation explicitly requests it
     animate() {
         if (!this.isAnimating || !this.continuous) return;
+        if (this._prefersReducedMotion()) {
+            this.continuous = false;
+            this.drawFrame();
+            return;
+        }
         this.drawFrame();
         this.animationId = requestAnimationFrame(() => this.animate());
     }
@@ -444,6 +460,15 @@ class AIAnimations {
 
     playTimeline() {
         if (this.currentAnimation !== 'ai-timeline') return;
+        if (this._prefersReducedMotion()) {
+            // Reduced motion: jump straight to the final era as a static frame.
+            this.pauseTimeline();
+            this.timelineIndex = 7;
+            this.drawFrame();
+            const sel = document.getElementById('eraSelector');
+            if (sel) sel.value = '7';
+            return;
+        }
         this.timelinePlaying = true;
         // Advance through eras on an interval rather than spinning rAF
         if (this._timelineInterval) clearInterval(this._timelineInterval);
@@ -646,6 +671,15 @@ class AIAnimations {
 
     trainNetwork() {
         if (this.currentAnimation === 'nn-visualizer' || this.currentAnimation === 'nn-trainer') {
+            if (this._prefersReducedMotion()) {
+                // Static "training complete" frame instead of the flashing loop.
+                this.drawFrame();
+                this.ctx.fillStyle = '#10b981';
+                this.ctx.font = 'bold 14px sans-serif';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('✓ Training complete', this.canvas.width / 2, 20);
+                return;
+            }
             // Simulate a brief training animation: flash neurons
             let flash = 0;
             const flashInterval = setInterval(() => {
@@ -970,6 +1004,17 @@ class AIAnimations {
     }
 
     trainNN() {
+        if (this._prefersReducedMotion()) {
+            // Reduced motion: jump to the converged end state without the interval.
+            this.nnTrainerEpoch += 8;
+            this.nnTrainerLoss = 0.05;
+            this.drawFrame();
+            this.ctx.fillStyle = '#10b981';
+            this.ctx.font = 'bold 12px sans-serif';
+            this.ctx.textAlign = 'center';
+            this.ctx.fillText('✓ Training converged', this.canvas.width / 2, this.canvas.height - 5);
+            return;
+        }
         // Simulate training: decrease loss over a few epochs
         let step = 0;
         const trainInterval = setInterval(() => {
@@ -1510,6 +1555,15 @@ class AIAnimations {
     // Auto-run: step on a 300ms interval until close to optimum.
     toggleAutoGd() {
         const st = this.gdState;
+        if (this._prefersReducedMotion()) {
+            // Reduced motion: one static step, never an interval loop.
+            st.auto = false;
+            if (st.autoInterval) { clearInterval(st.autoInterval); st.autoInterval = null; }
+            const btn = document.getElementById('gdAutoBtn');
+            if (btn) btn.textContent = '⏩ Auto';
+            this.stepGd();
+            return;
+        }
         st.auto = !st.auto;
         if (st.auto) {
             const btn = document.getElementById('gdAutoBtn');
@@ -1956,8 +2010,16 @@ class AIAnimations {
 
     toggleAutoLl() {
         const st = this.llState;
+        const btn = document.getElementById('llAutoBtn') || (typeof event !== 'undefined' ? event.target : null);
+        if (this._prefersReducedMotion()) {
+            // Reduced motion: one static step, never an interval loop.
+            st.auto = false;
+            if (st.autoInterval) { clearInterval(st.autoInterval); st.autoInterval = null; }
+            if (btn) btn.textContent = '⏩ Auto';
+            this.stepLl();
+            return;
+        }
         st.auto = !st.auto;
-        const btn = event?.target;
         if (st.auto) {
             if (btn) btn.textContent = '⏸ Stop';
             if (st.autoInterval) clearInterval(st.autoInterval);

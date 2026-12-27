@@ -156,6 +156,19 @@
         "explanation": "Weekly catches silent regressions (e.g., from upstream provider changes). Run on every model change before cutover to prevent shipping a regression.",
         "difficulty": 1,
         "concept": "Drift"
+      },
+      {
+        "id": "q6",
+        "type": "code-completion",
+        "question": "Complete the pairwise LLM-as-judge call so both response orders are scored (a position-bias check).",
+        "code": "# Score A vs B, then B vs A. If the verdicts disagree, treat the pair as a tie.\nfirst  = judge(question, answer_a, answer_b)\nsecond = judge(question, ___)\nverdict = first if first == second else \"tie\"",
+        "answers": [
+          "answer_b, answer_a",
+          "answer_b,answer_a"
+        ],
+        "explanation": "LLM judges show position bias (favoring the first or second option). Running both A/B and B/A and trusting only consistent verdicts cancels most of it.",
+        "difficulty": 2,
+        "concept": "LLM-as-judge"
       }
     ]
   },
@@ -168,6 +181,7 @@
       "previousStep"
     ]
   },
+  "lastVerified": "2026-12",
   "labChecks": [
     {
       "id": "faithfulness_scoring",

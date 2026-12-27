@@ -54,28 +54,29 @@
       },
       {
         "id": "q2",
-        "type": "multiple-choice",
-        "question": "What is the purpose of the overlap in chunking?",
+        "type": "mcq-code",
+        "question": "Spot the bug in this chunking loop:",
+        "code": "chunk_size, overlap = 500, 50\nchunks = []\ni = 0\nwhile i < len(text):\n    chunks.append(text[i : i + chunk_size])\n    i += overlap   # <-- spot the bug",
         "options": [
           {
-            "text": "To avoid cutting ideas in half at chunk boundaries",
+            "text": "i advances by overlap (50) instead of chunk_size - overlap (450), so the loop emits ~10x too many near-duplicate chunks",
             "isCorrect": true
           },
           {
-            "text": "To reduce the total number of chunks",
+            "text": "Nothing is wrong - advancing by overlap is the standard stride",
             "isCorrect": false
           },
           {
-            "text": "To make embeddings smaller",
+            "text": "text[i : i + chunk_size] should use split() instead of slicing",
             "isCorrect": false
           },
           {
-            "text": "To improve cosine similarity mathematically",
+            "text": "overlap must always be bigger than chunk_size",
             "isCorrect": false
           }
         ],
-        "explanation": "A small overlap (50-100 tokens) guards against severing a sentence or argument at a chunk boundary, which would lose context for retrieval.",
-        "difficulty": 1,
+        "explanation": "The stride between consecutive chunk starts must be chunk_size - overlap (450 here); otherwise each iteration moves only 50 characters and re-emits almost the same chunk. Overlap exists to avoid cutting ideas at chunk boundaries.",
+        "difficulty": 2,
         "concept": "Chunking"
       },
       {
@@ -167,6 +168,7 @@
       "previousStep"
     ]
   },
+  "lastVerified": "2026-12",
   "labChecks": [
     {
       "id": "chunk_overlap",
