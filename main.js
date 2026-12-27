@@ -18,6 +18,8 @@ class AICourse {
         this.certificateIssuedAt = null;
         this.certificateName = '';
         this.usefulness = this.loadUsefulness();
+        // C3: spaced-repetition queue (additive progress field, SM-2-lite)
+        this.reviewQueue = {};
         this.startTime = Date.now();
         
         // DOM elements
@@ -82,6 +84,7 @@ class AICourse {
 
         // Build navigation
         this.buildNavigation();
+        this.renderReviewSurface();
 
         // Resume the last-viewed lesson if we have one, else fall back to first lesson
         const resumeLessonId = this.currentLessonId && this.findLesson(this.currentLessonId)
@@ -105,6 +108,11 @@ class AICourse {
         const loadingScreen = document.getElementById('loadingScreen');
         if (loadingScreen) {
             loadingScreen.style.display = 'none';
+        }
+
+        // C4: register the service worker and show the offline-ready indicator.
+        if (window.PWA && window.PWA.register) {
+            window.PWA.register((state) => this.updateOfflineStatus(state));
         }
 
         // Set up interval to track time
@@ -504,6 +512,8 @@ class AICourse {
                 this.capstonesSubmitted = progress.capstonesSubmitted || {};
                 this.certificateIssuedAt = progress.certificateIssuedAt || null;
                 this.certificateName = progress.certificateName || '';
+                this.reviewQueue = (window.ReviewQueue && window.ReviewQueue.parse)
+                    ? window.ReviewQueue.parse(progress.reviewQueue) : (progress.reviewQueue || {});
                 // Absent key = save written before the P2 gate existed (grandfather path).
                 this._loadedWithoutCapstoneKey = !('capstonesSubmitted' in progress);
                 // P5: schema version + id aliases. v1 saves predate the field.
@@ -535,7 +545,8 @@ class AICourse {
                 labChecksPassed: this.labChecksPassed,
                 capstonesSubmitted: this.capstonesSubmitted,
                 certificateIssuedAt: this.certificateIssuedAt,
-                certificateName: this.certificateName
+                certificateName: this.certificateName,
+                reviewQueue: this.reviewQueue
             };
             localStorage.setItem('aiCourseProgress', JSON.stringify(progress));
             // Also push to Supabase if the user is logged in (auth.js)
@@ -641,6 +652,11 @@ class AICourse {
         if (downloadCert) {
             downloadCert.addEventListener('click', () => this.downloadCertificate());
         }
+        // C3: spaced review surface
+        const startReviewBtn = document.getElementById('startReviewBtn');
+        if (startReviewBtn) {
+            startReviewBtn.addEventListener('click', () => this.startReviewSession());
+        }
     }
 
     // Export all progress as a downloadable JSON file.
@@ -649,7 +665,7 @@ class AICourse {
     exportProgress() {
         try {
             const data = {
-                version: '2.5.0',
+                version: '2.6.0',
                 exportedAt: new Date().toISOString(),
                 learningPath: this.learningPath || 'builder',
                 completedLessons: Array.from(this.completedLessons),
@@ -660,6 +676,7 @@ class AICourse {
                 currentLessonId: this.currentLessonId,
                 certificateIssuedAt: this.certificateIssuedAt,
                 certificateName: this.certificateName,
+                reviewQueue: this.reviewQueue,
                 usefulness: (window.Usefulness && window.Usefulness.summary)
                     ? window.Usefulness.summary(this.usefulness || {}) : undefined,
             };
@@ -698,6 +715,8 @@ class AICourse {
             this.currentLessonId = data.currentLessonId || null;
             this.certificateIssuedAt = data.certificateIssuedAt || null;
             this.certificateName = data.certificateName || '';
+            this.reviewQueue = (window.ReviewQueue && window.ReviewQueue.parse)
+                ? window.ReviewQueue.parse(data.reviewQueue) : (data.reviewQueue || {});
 
             if (data.learningPath) {
                 this.setLearningPath(data.learningPath);
@@ -706,6 +725,7 @@ class AICourse {
             this.saveProgress();
             this.buildNavigation();
             this.updateProgress();
+            this.renderReviewSurface();
 
             // Resume the lesson
             const resumeId = this.currentLessonId && this.findLesson(this.currentLessonId)
@@ -840,6 +860,8 @@ class AICourse {
         const nav = this.getAdjacentLessons(lessonId);
         const fresh = this.freshnessInfo(lesson);
         const useful = this._usefulnessFor(lessonId);
+        const dueReviews = (window.ReviewQueue && this.reviewQueue)
+            ? window.ReviewQueue.dueItems(this.reviewQueue, new Date()).length : 0;
 
         // Update lesson content
         const content = `
@@ -873,6 +895,10 @@ class AICourse {
                 ${lesson.animation ?
                     `<button class="btn-secondary" onclick="course.startAnimation('${lessonId}')">
                         🎮 Interactive Lab
+                    </button>` : ''}
+                ${dueReviews > 0 ?
+                    `<button class="btn-secondary" onclick="course.startReviewSession()">
+                        🔁 Review ${dueReviews} due
                     </button>` : ''}
             </div>
 
@@ -985,6 +1011,23 @@ class AICourse {
         };
     }
     
+    // C4: offline-ready indicator (shown once the service worker precache is active).
+    updateOfflineStatus(state) {
+        const el = document.getElementById('offlineStatus');
+        if (!el) return;
+        if (state === 'ready') {
+            el.hidden = false;
+            el.className = 'offline-status ready';
+            el.textContent = '✓ Offline ready';
+        } else if (state === 'offline') {
+            el.hidden = false;
+            el.className = 'offline-status offline';
+            el.textContent = '⚠ Offline mode';
+        } else {
+            el.hidden = true;
+        }
+    }
+
     // C1: freshness classification for a lesson's lastVerified month
     // (green <6 mo, amber 6-12, red >12 / missing). Shared logic in freshness.js.
     freshnessInfo(lesson) {
@@ -1082,6 +1125,97 @@ class AICourse {
             if (status) status.textContent = 'Could not generate certificate: ' + e.message;
             return false;
         }
+    }
+
+    // C3: a missed quiz question enters the spaced-repetition queue (1/3/7 days).
+    recordQuizMisses(lessonId, misses) {
+        if (!window.ReviewQueue || !misses || !misses.length) return;
+        this.reviewQueue = window.ReviewQueue.recordMisses(this.reviewQueue || {}, lessonId, misses, new Date());
+        this.saveProgress();
+        this.renderReviewSurface();
+    }
+
+    // C3: apply spaced-review outcomes (correct advances/graduates; wrong resets).
+    finishReviewSession(results) {
+        if (window.ReviewQueue) {
+            this.reviewQueue = window.ReviewQueue.recordReviewResults(this.reviewQueue || {}, results || [], new Date());
+        }
+        this.saveProgress();
+        this.renderReviewSurface();
+        const ok = (results || []).filter(r => r && r.correct).length;
+        this.logActivity(`Spaced review: ${ok}/${(results || []).length} correct`);
+    }
+
+    // C3: sidebar "Review" surface (due count + queued concepts + start button).
+    renderReviewSurface() {
+        const summaryEl = document.getElementById('reviewSummary');
+        const listEl = document.getElementById('reviewList');
+        const btn = document.getElementById('startReviewBtn');
+        if (!summaryEl || !listEl || !btn) return;
+        const RQ = window.ReviewQueue;
+        const now = new Date();
+        const summary = RQ ? RQ.summary(this.reviewQueue || {}, now)
+            : { total: 0, due: 0, items: [], nextDue: null };
+        if (summary.due > 0) {
+            summaryEl.textContent = `${summary.due} due · ${summary.total} in the review queue`;
+            btn.disabled = false;
+            btn.textContent = `🔁 Start review (${summary.due})`;
+        } else if (summary.total > 0) {
+            const days = summary.nextDue
+                ? Math.max(1, Math.ceil((Date.parse(summary.nextDue) - now.getTime()) / 86400000)) : 1;
+            summaryEl.textContent = `${summary.total} queued · next due in ${days} day${days === 1 ? '' : 's'}`;
+            btn.disabled = true;
+            btn.textContent = '🔁 Nothing due yet';
+        } else {
+            summaryEl.textContent = 'No reviews yet — missed quiz questions enter the queue (1 / 3 / 7 day intervals).';
+            btn.disabled = true;
+            btn.textContent = '🔁 Start review';
+        }
+        listEl.innerHTML = '';
+        summary.items.slice(0, 6).forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'review-item';
+            const lesson = this.findLesson(item.lessonId);
+            const title = lesson ? lesson.title : item.lessonId;
+            li.textContent = `${item.concept || item.questionId} · ${title}`;
+            listEl.appendChild(li);
+        });
+        if (summary.items.length > 6) {
+            const li = document.createElement('li');
+            li.className = 'review-item review-more';
+            li.textContent = `+${summary.items.length - 6} more due`;
+            listEl.appendChild(li);
+        }
+    }
+
+    // C3: build a review quiz from due questions and start it (reviewMode).
+    startReviewSession() {
+        if (!window.ReviewQueue || !this.quiz) return false;
+        const due = window.ReviewQueue.dueItems(this.reviewQueue || {}, new Date());
+        const questions = [];
+        for (const item of due) {
+            const lesson = this.findLesson(item.lessonId);
+            if (!lesson || !lesson.quiz) continue;
+            const q = (lesson.quiz.questions || []).find(x => x.id === item.questionId);
+            if (!q) continue;
+            questions.push(Object.assign({}, q, { reviewKey: item.key }));
+            if (questions.length >= 10) break;
+        }
+        if (!questions.length) {
+            this.renderReviewSurface();
+            return false;
+        }
+        const reviewQuiz = {
+            id: 'spaced_review',
+            title: 'Spaced Review (1 / 3 / 7 days)',
+            passingScore: 60,
+            timeLimit: Math.max(120, questions.length * 60),
+            reviewMode: true,
+            questions
+        };
+        this.logActivity(`Started spaced review (${questions.length} due question${questions.length === 1 ? '' : 's'})`);
+        this.quiz.startQuiz(reviewQuiz);
+        return true;
     }
 
     startQuiz(lessonId) {
@@ -1445,6 +1579,7 @@ class AICourse {
         // C5: Start Over resets the certificate record too (local-only usefulness votes stay).
         this.certificateIssuedAt = null;
         this.certificateName = '';
+        this.reviewQueue = {};
         const certName = document.getElementById('certificateName');
         if (certName) certName.value = '';
         const certStatus = document.getElementById('certificateStatus');

@@ -27,7 +27,7 @@ function ok(msg) { console.log('  ok:  ' + msg); }
 
 // -- 1. Syntax check every source file --------------------------------------
 console.log('\n[1/4] Syntax check');
-const JS_FILES = ['freshness.js', 'usefulness.js', 'certificate.js', 'ai-animations.js', 'quiz-system.js', 'course-data.js', 'practical-examples.js', 'main.js', 'loader.js'];
+const JS_FILES = ['freshness.js', 'usefulness.js', 'certificate.js', 'review-queue.js', 'pwa.js', 'ai-animations.js', 'quiz-system.js', 'course-data.js', 'practical-examples.js', 'main.js', 'loader.js', 'sw.js'];
 for (const f of JS_FILES) {
     try { execSync(`node --check ${f}`, { stdio: 'pipe' }); ok(`${f} passes node --check`); }
     catch (e) { fail(`${f}: ${e.stderr?.toString() || e.message}`); }
@@ -103,7 +103,8 @@ if (!pw) {
             if (window.courseDataReady) { try { await window.courseDataReady; } catch (e) { /* inline fallback */ } }
             const out = { lessons: 0, quizzes: 0, anims: 0, renderErrs: [], quizErrs: [], animErrs: [], pilotContentChars: 0,
                 quizTypeCounts: { 'code-completion': 0, ordering: 0, 'mcq-code': 0 }, quizTypeResults: {},
-                freshnessBadges: 0, usefulnessWidgets: 0, certificate: null, certificatePanelVisible: false, reducedMotion: 'not-run' };
+                freshnessBadges: 0, usefulnessWidgets: 0, certificate: null, certificatePanelVisible: false, reducedMotion: 'not-run',
+                reviewQueueEntries: 0, reviewFlow: null, redteamAnim: 'not-run', pwaWired: false };
             // P5 pilot proof: ai_introduction ships without inline content and must
             // render from lessons/beginner/ai_introduction.json via the loader.
             const pilot = window.course.findLesson('ai_introduction');
@@ -192,6 +193,58 @@ if (!pw) {
             out.freshnessBadges = document.querySelectorAll('.freshness-badge').length;
             out.usefulnessWidgets = document.querySelectorAll('.usefulness').length;
 
+            // C3: missed quizzes filled the review queue; make one due and run a review session
+            try {
+                const rq = window.ReviewQueue;
+                const keys = Object.keys(window.course.reviewQueue || {});
+                out.reviewQueueEntries = keys.length;
+                if (keys.length && rq) {
+                    const key = keys[0];
+                    window.course.reviewQueue[key] = Object.assign({}, window.course.reviewQueue[key], {
+                        dueAt: new Date(Date.now() - 60000).toISOString()
+                    });
+                    window.course.renderReviewSurface();
+                    const summaryBefore = document.getElementById('reviewSummary').textContent;
+                    const btnEnabled = !document.getElementById('startReviewBtn').disabled;
+                    const started = window.course.startReviewSession();
+                    const qzr = window.quiz;
+                    const isReviewQuiz = !!(qzr.currentQuiz && qzr.currentQuiz.reviewMode);
+                    if (isReviewQuiz) {
+                        for (let i = 0; i < qzr.currentQuiz.questions.length; i++) {
+                            const q = qzr._origQuestion(i);
+                            const type = q.type || 'multiple-choice';
+                            if (type === 'ordering') qzr.userAnswers[i] = q.correctOrder.slice();
+                            else if (type === 'code-completion') qzr.userAnswers[i] = q.answers[0];
+                            else { const map = qzr.optionOrder[i]; qzr.userAnswers[i] = map.indexOf(q.options.findIndex(o => o.isCorrect)); }
+                        }
+                        qzr.endQuiz();
+                    }
+                    const after = window.course.reviewQueue[key];
+                    out.reviewFlow = {
+                        summaryBefore, btnEnabled, started, isReviewQuiz,
+                        advanced: !!(after && after.step === 1),
+                        nextDueFuture: !!(after && Date.parse(after.dueAt) > Date.now()),
+                    };
+                    qzr.cancelQuiz();
+                }
+            } catch (e) { out.quizErrs.push('review-flow: ' + e.message); }
+
+            // P3 B4: red-team animation scenarios + step control
+            try {
+                window.animations.startAnimation('redteam-flow', {});
+                window.animations.changeRedteamScenario('mcp');
+                window.animations.nextRedteamStep();
+                window.animations.changeRedteamScenario('wallet');
+                window.animations.nextRedteamStep();
+                window.animations.changeRedteamScenario('exfil');
+                window.animations.nextRedteamStep();
+                window.animations.stopAnimation();
+                out.redteamAnim = 'ok';
+            } catch (e) { out.animErrs.push('redteam-flow: ' + e.message); }
+
+            // C4: PWA registration + offline indicator wired
+            out.pwaWired = !!(window.PWA && typeof window.PWA.register === 'function' && document.getElementById('offlineStatus'));
+
             // C5: certificate model + canvas render produce a PNG
             try {
                 const model = window.Certificate.buildModel({
@@ -261,6 +314,16 @@ if (!pw) {
         } else ok(`certificate PNG rendered (${summary.certificate.pngBytes} data-url chars)`);
         if (!summary.certificatePanelVisible) fail('certificate panel not visible in completion modal at 100%');
         else ok('certificate panel visible in completion modal at 100%');
+        if (summary.reviewQueueEntries < 1) fail('review queue empty after missed quizzes');
+        else ok(`review queue populated after missed questions (${summary.reviewQueueEntries} entries)`);
+        const rf = summary.reviewFlow || {};
+        if (!(rf.btnEnabled && rf.started && rf.isReviewQuiz && rf.advanced && rf.nextDueFuture)) {
+            fail('spaced-review session flow: ' + JSON.stringify(rf));
+        } else ok('spaced-review session: due item shown, review quiz ran, correct answer advanced to 3-day interval');
+        if (summary.redteamAnim !== 'ok') fail(`redteam-flow animation: ${summary.redteamAnim}`);
+        else ok('redteam-flow animation controls exercised (4 scenarios)');
+        if (!summary.pwaWired) fail('PWA wiring missing in page');
+        else ok('PWA registration + offline indicator wired');
         if (summary.reducedMotion !== 'ok') fail(`reduced-motion path: ${summary.reducedMotion}`);
         else ok('reduced-motion static path ran without errors');
     } catch (e) {

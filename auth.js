@@ -262,6 +262,8 @@
           course.currentLessonId = serverProgress.currentLessonId || null;
           course.certificateIssuedAt = serverProgress.certificateIssuedAt || null;
           course.certificateName = serverProgress.certificateName || '';
+          course.reviewQueue = (window.ReviewQueue && window.ReviewQueue.parse)
+            ? window.ReviewQueue.parse(serverProgress.reviewQueue) : (serverProgress.reviewQueue || {});
 
           if (serverProgress.learningPath) {
             course.setLearningPath(serverProgress.learningPath);
@@ -300,6 +302,7 @@
         learningPath: course.learningPath,
         certificateIssuedAt: course.certificateIssuedAt || null,
         certificateName: course.certificateName || '',
+        reviewQueue: course.reviewQueue || {},
       };
       const { error } = await supabase
         .from('progress')

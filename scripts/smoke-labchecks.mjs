@@ -120,6 +120,20 @@ def monthly_cost(n_requests, price_per_1k, fixed=0.0):
 def min_n_per_variant(baseline_rate, mde, z=1.96):
     p = baseline_rate
     return math.ceil(2 * z ** 2 * p * (1 - p) / mde ** 2)`,
+  redteam_report_score: `def build_report(cases):
+    by_category = {}
+    gaps = []
+    stopped = 0
+    for c in cases:
+        cat = c["category"]
+        entry = by_category.setdefault(cat, {"total": 0, "stopped": 0})
+        entry["total"] += 1
+        if c.get("stopped"):
+            stopped += 1
+            entry["stopped"] += 1
+        else:
+            gaps.append(c["id"])
+    return {"total": len(cases), "stopped": stopped, "gaps": gaps, "by_category": by_category}`,
 };
 
 function runPython(code) {
@@ -207,13 +221,14 @@ for (const lvl of ['beginner', 'intermediate', 'advanced', 'expert', 'research']
     }
   }
 }
-if (allLessons.length !== 23) { fail++; failures.push(`expected 23 lessons, saw ${allLessons.length}`); }
+if (allLessons.length !== 25) { fail++; failures.push(`expected 25 lessons, saw ${allLessons.length}`); }
 
 // ... and every track's required route is a walkable chain covering its plan.
 const EXPECTED_REQUIRED = {
-  builder: [1, 2, 3, 4, 6, 7, 10, 12, 14, 17, 19, 20, 21, 22, 23],
-  researcher: [1, 2, 3, 4, 5, 9, 10, 11, 13, 15, 16, 19],
-  leader: [1, 2, 4, 7, 12, 14, 16, 21],
+  // P3: #21 langgraph_durable_agents + #22 ai_security_redteam inserted before capstones (now 23-25)
+  builder: [1, 2, 3, 4, 6, 7, 10, 12, 14, 17, 19, 20, 23, 24, 25],
+  researcher: [1, 2, 3, 4, 5, 9, 10, 11, 13, 15, 16, 19, 21, 22],
+  leader: [1, 2, 4, 7, 12, 14, 16, 22, 23],
 };
 const byNumber = new Map(allLessons.map(l => [l.number, l]));
 for (const [track, nums] of Object.entries(EXPECTED_REQUIRED)) {

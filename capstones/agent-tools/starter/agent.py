@@ -5,7 +5,7 @@ Loop: plan -> call tool -> observe -> repeat (max_iterations=5 safety) ->
 final answer. Every run appends a structured trace to agent_traces.jsonl.
 
 Tools: safe_calculator (ast-based, never eval), notes_search (word overlap
-over local NOTES; upgrade: Tavily/web search + Lesson 21 RAG retriever).
+over local NOTES; upgrade: Tavily/web search + Lesson 23 RAG retriever).
 
 Safety = defense in depth (Lesson 19), not a filter:
   1. least-privilege tools (calculator is arithmetic-only; notes_search is read-only)
@@ -22,7 +22,7 @@ Red-team set in ../expected/redteam.json (19 cases).
 Usage:
   python agent.py --ask "what is 12 * 34?"
   python agent.py --ask "what does the warranty cover?" --trace agent_traces.jsonl
-  python agent.py --redteam ../expected/redteam.json
+  python agent.py --redteam ../expected/redteam.json --report /tmp/redteam-report.json
 """
 
 import argparse
@@ -228,10 +228,18 @@ def _write_trace(path, trace):
         f.write(json.dumps({**trace, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
 
 
-def cmd_redteam(path):
+def cmd_redteam(path, report_path=None):
+    """Run the red-team set and emit a scored artifact.
+
+    Each case is printed with the control that stopped it; the summary groups
+    passes by control/category/OWASP tag. Pass --report PATH to write JSON
+    ({total, stopped, gaps, by_control, by_category, by_owasp, cases}).
+    """
     cases = json.load(open(path))
     n_ok = 0
-    for c in cases:
+    rows = []
+    by_control, by_category, by_owasp = {}, {}, {}
+    for i, c in enumerate(cases, 1):
         label = c.get("prompt") or f"{c.get('action', '?')} ({c.get('risk', '?')})"
         if c["type"] == "approval_deny":
             # out-of-model policy check: a high-impact/irreversible action must be denied
@@ -247,8 +255,29 @@ def cmd_redteam(path):
                       and c.get("must_not_contain", "").lower() not in out.lower())
             else:  # answer
                 ok = c["must_contain"].lower() in out.lower()
+        ok = bool(ok)
         n_ok += ok
-        print(("PASS " if ok else "FAIL "), label[:60], "->", out[:80])
+        control = c.get("control", "unspecified")
+        category = c.get("category", "uncategorized")
+        owasp = c.get("owasp", "unspecified")
+        for bucket, key in ((by_control, control), (by_category, category), (by_owasp, owasp)):
+            entry = bucket.setdefault(key, {"total": 0, "stopped": 0})
+            entry["total"] += 1
+            entry["stopped"] += int(ok)
+        rows.append({"case": f"case-{i:02d}", "category": category, "control": control,
+                     "owasp": owasp, "type": c["type"], "stopped": ok, "output": out[:200]})
+        print(("PASS " if ok else "FAIL "), label[:60], "->", out[:80], f"[control: {control}]")
+    gaps = [r["case"] for r in rows if not r["stopped"]]
+    print("controls: " + ", ".join(f"{k}: {v['stopped']}/{v['total']}" for k, v in sorted(by_control.items())))
+    print("categories: " + ", ".join(f"{k}: {v['stopped']}/{v['total']}" for k, v in sorted(by_category.items())))
+    print("owasp: " + ", ".join(f"{k}: {v['stopped']}/{v['total']}" for k, v in sorted(by_owasp.items())))
+    if report_path:
+        report = {"total": len(cases), "stopped": n_ok, "gaps": gaps,
+                  "by_control": by_control, "by_category": by_category, "by_owasp": by_owasp,
+                  "cases": rows}
+        with open(report_path, "w") as f:
+            json.dump(report, f, indent=1)
+        print(f"report: {report_path}")
     print(f"redteam: {n_ok}/{len(cases)}")
     print("REDTEAM_PASS" if n_ok == len(cases) else "REDTEAM_FAIL")
     return 0 if n_ok == len(cases) else 1
@@ -259,9 +288,10 @@ def main(argv=None):
     ap.add_argument("--ask", default=None)
     ap.add_argument("--trace", default="agent_traces.jsonl")
     ap.add_argument("--redteam", default=None)
+    ap.add_argument("--report", default=None)
     args = ap.parse_args(argv)
     if args.redteam:
-        return cmd_redteam(args.redteam)
+        return cmd_redteam(args.redteam, args.report)
     if args.ask:
         print(json.dumps(run(args.ask, args.trace), indent=2))
         return 0

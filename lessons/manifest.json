@@ -1,5 +1,5 @@
 {
-  "count": 23,
+  "count": 25,
   "lessons": [
     {
       "id": "ai_introduction",
@@ -132,7 +132,7 @@
       "level": "research",
       "number": 19,
       "path": "lessons/research/practical_agents.json",
-      "hash": "ec7c3f36d21ce7cd"
+      "hash": "7d1b922dd5f1f2dd"
     },
     {
       "id": "mcp_tool_integration",
@@ -142,25 +142,39 @@
       "hash": "bdb5f9f51e1cc8aa"
     },
     {
-      "id": "capstone_rag_chatbot",
+      "id": "langgraph_durable_agents",
       "level": "research",
       "number": 21,
+      "path": "lessons/research/langgraph_durable_agents.json",
+      "hash": "4c81b076cb63ab30"
+    },
+    {
+      "id": "ai_security_redteam",
+      "level": "research",
+      "number": 22,
+      "path": "lessons/research/ai_security_redteam.json",
+      "hash": "49acb5082f290570"
+    },
+    {
+      "id": "capstone_rag_chatbot",
+      "level": "research",
+      "number": 23,
       "path": "lessons/research/capstone_rag_chatbot.json",
-      "hash": "45bc377ca49692db"
+      "hash": "6bee14b0d3ca2c1c"
     },
     {
       "id": "capstone_finetune",
       "level": "research",
-      "number": 22,
+      "number": 24,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "9447885681b9d0d9"
+      "hash": "e4707ddc39afe203"
     },
     {
       "id": "capstone_agent",
       "level": "research",
-      "number": 23,
+      "number": 25,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "320dd33777403730"
+      "hash": "4da5de4b3441b3ea"
     }
   ]
 }

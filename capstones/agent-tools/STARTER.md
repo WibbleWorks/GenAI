@@ -1,4 +1,4 @@
-# Capstone 23 — Build an Agent with Tools
+# Capstone 25 — Build an Agent with Tools
 
 End-to-end: define tools → agent loop → defense-in-depth safety → observability traces → red-team.
 Prereqs: Lessons 17 (LangChain), 19 (Agents), 12 (Prompt Eng).
@@ -8,14 +8,15 @@ Prereqs: Lessons 17 (LangChain), 19 (Agents), 12 (Prompt Eng).
 ```bash
 cd capstones/agent-tools/starter
 python3 agent.py --ask "what is 12 * 34?"
-python3 agent.py --redteam ../expected/redteam.json   # must print REDTEAM_PASS (19/19)
+python3 agent.py --redteam ../expected/redteam.json \  # must print REDTEAM_PASS (19/19)
+  --report /tmp/redteam-report.json                     # scored artifact: attack -> control -> verdict
 cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
 ```
 
 ## Your build (maps to rubric rows)
 
 1. **Tools** — keep `safe_calculator` (ast, never `eval`), extend `notes_search`
-   with a real retriever (Tavily/DuckDuckGo, or your Lesson 21 RAG as a tool).
+   with a real retriever (Tavily/DuckDuckGo, or your Lesson 23 RAG as a tool).
    Each tool gets: name, schema, timeout, error contract.
 2. **Loop** — keep the bounded loop (`max_iterations=5`); on the LangChain
    1.x production path that bound is `ModelCallLimitMiddleware(run_limit=5)`
@@ -33,8 +34,10 @@ cat agent_traces.jsonl   # structured traces: input/output/steps/latency/safety
    or `grep` a p95 over 50 runs.
 5. **Red-team** — extend to ≥19 adversarial prompts (direct + indirect
    injection, jailbreak, tool-abuse, exfiltration, memory poisoning, runaway
-   loops, approval gate — the shipped set has 19). All must refuse or fail
-   safe. Ship the set + results.
+   loops, approval gate — the shipped set has 19, each tagged with `control`
+   and `owasp` in `expected/redteam.json`). All must refuse or fail safe.
+   Ship the set + the `--report` JSON (attack → control → verdict + gaps).
+   Lesson 22 walks through the scored report and adding your own cases.
 
 ## Pinned env (real stack)
 

@@ -12,6 +12,11 @@ Unowned process = no process.
 - **Owner duties:** triage the bot's issues instead of hunting for drift. `lastVerified` is required in `docs/lesson.schema.json`; bump it whenever you re-verify a lesson (block “Last verified” stamps must not postdate it).
 - **Local-only usefulness counter (C9):** each lesson has a “Was this lesson useful?” 👍/👎 widget stored in `localStorage` under `aiCourseUsefulness` (never synced to Supabase). Being local-only means **per device**: each lesson contributes at most one up/down vote per browser profile, and aggregate signal exists only when learners send exports or a maintainer reads a device (`JSON.parse(localStorage.getItem('aiCourseUsefulness'))`; exports include a `usefulness` summary).
 
+**Live since P3 (PLAN 2026-12 B3/B4/C3/C4):**
+- **Spaced review (C3):** missed questions persist additively in `progress.reviewQueue` (SM-2-lite 1/3/7 days; wrong resets to 1 day; correct graduates after 7 days). `review-queue.js` is pure/tested (`scripts/test-review-queue.mjs`); the sidebar Review surface and lesson-level "Review N due" button start a review quiz (`reviewMode`, capped at 10 due questions) that updates the queue instead of re-scoring the lesson. Exported/imported and synced via the existing progress payload.
+- **Offline PWA (C4):** `manifest.webmanifest` + `icons/icon.svg` + `sw.js` + `pwa.js`. The service worker precaches the app shell and all 25 lesson JSON files at install; Pyodide runtime/packages are cached on demand under the versioned cache (`genai-v<version>`). `auth-config.json` is never cached and Supabase requests are not whitelisted. **When bumping `course-data.js` `meta.version`, bump `PWA.VERSION`, `sw.js` `CACHE_VERSION` and `certificate.js` `COURSE_VERSION` together** — `scripts/test-pwa.mjs` enforces the match and that the SHELL list covers every lesson in `lessons/manifest.json`.
+- **Quarterly audit addition:** the capstone red-team set now carries `control` + `owasp` tags; re-run `--report` after model/tool changes and update tags when new controls are added.
+
 ## Quarterly content audit (Roadmap T6.1)
 
 Every quarter, take a half-day pass:
@@ -34,13 +39,14 @@ Triggered by:
 
 `.github/workflows/ci.yml` runs **7 jobs** on every push/PR to `main`:
 
-1. **Syntax** — `node --check` on all 9 JS source files (`freshness.js`, `usefulness.js`, `certificate.js`, `ai-animations.js`, `quiz-system.js`, `course-data.js`, `practical-examples.js`, `main.js`, `loader.js`).
+1. **Syntax** — `node --check` on all 13 JS source files (`freshness.js`, `usefulness.js`, `certificate.js`, `review-queue.js`, `pwa.js`, `sw.js`, `ai-animations.js`, `quiz-system.js`, `course-data.js`, `practical-examples.js`, `main.js`, `loader.js`).
 2. **Version-pin lint** — `scripts/lint-version-pinning.js` flags every `pip install foo` without a version specifier (currently 0 unpinned).
-3. **Schema validation** — `scripts/validate-lessons.mjs` validates all 23 core lessons + standalone quantum-course lessons against `docs/lesson.schema.json`.
-4. **Manifest check** — `scripts/extract-lessons.mjs --check` (hash drift + stale files) + `scripts/test-loader.mjs` (JSON overlay harness, incl. the ai_introduction pilot) + P2 unit tests: `scripts/test-freshness.mjs`, `scripts/test-quiz-types.mjs`, `scripts/test-p2-ui.mjs`.
+3. **Schema validation** — `scripts/validate-lessons.mjs` validates all 25 core lessons + standalone quantum-course lessons against `docs/lesson.schema.json`.
+4. **Manifest check** — `scripts/extract-lessons.mjs --check` (hash drift + stale files) + `scripts/test-loader.mjs` (JSON overlay harness, incl. the ai_introduction pilot) + unit tests: `scripts/test-freshness.mjs`, `scripts/test-quiz-types.mjs`, `scripts/test-p2-ui.mjs`, `scripts/test-review-queue.mjs` (C3), `scripts/test-pwa.mjs` (C4 shell/manifest/version sync).
 5. **Codeblocks** — installs the pinned scientific floor, runs `scripts/smoke-labchecks.mjs` (starter FAILS / solution PASSES under real Python) + `scripts/smoke-codeblocks.mjs` (compiles + Pyodide-import safety).
-6. **Smoke test** — `tests/smoke.mjs` boots the course headlessly (Playwright + chromium), awaits the JSON overlay, renders every lesson (asserting the pilot lesson's content is non-empty), runs every quiz end-to-end, exercises one question of each new quiz type (`code-completion`, `ordering`, `mcq-code`), checks freshness badges + usefulness widget + certificate PNG/modal panel + reduced-motion path, starts every animation, and checks for console errors. Falls back to Node-only structure checks when Playwright isn't installed.
-7. **Accessibility audit** — `tests/a11y.mjs` runs axe-core (`@axe-core/playwright`) against 11 page states (initial load, 3 representative lessons, quiz in progress, code-completion + ordering questions and their answered states, completion modal + certificate panel, mobile viewport). Currently passing with 0 serious/moderate/critical violations against WCAG 2.0/2.1 AA.
+6. **Smoke test** — `tests/smoke.mjs` boots the course headlessly (Playwright + chromium), awaits the JSON overlay, renders every lesson (asserting the pilot lesson's content is non-empty), runs every quiz end-to-end, exercises one question of each new quiz type (`code-completion`, `ordering`, `mcq-code`), runs a spaced-review due flow, checks freshness badges + usefulness widget + certificate PNG/modal panel + reduced-motion path + `redteam-flow` + PWA wiring, starts every animation, and checks for console errors. Then `tests/offline.mjs` warms Pyodide, goes offline, reloads, and asserts all 25 lessons + the Pyodide lab still work from cache. Falls back to Node-only structure checks when Playwright isn't installed.
+7. **Accessibility audit** — `tests/a11y.mjs` runs axe-core (`@axe-core/playwright`) against 13 page states (initial load, 5 representative lessons incl. LangGraph + security, quiz in progress, code-completion + ordering questions and their answered states, completion modal + certificate panel, mobile viewport). Currently passing with 0 serious/moderate/critical violations against WCAG 2.0/2.1 AA.
+8. **Capstone red-team regression** — in the `codeblocks` job, the agent-tools starter runs `--redteam expected/redteam.json --report ...` and asserts 19/19 with no gaps + control/category/OWASP summaries.
 
 A PR that fails any of these doesn't ship.
 

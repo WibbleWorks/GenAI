@@ -24,7 +24,7 @@ jobs:
       - name: node --check on all source
         run: |
           set -e
-          for f in freshness.js usefulness.js certificate.js ai-animations.js quiz-system.js course-data.js practical-examples.js main.js loader.js; do
+          for f in freshness.js usefulness.js certificate.js review-queue.js pwa.js ai-animations.js quiz-system.js course-data.js practical-examples.js main.js loader.js sw.js; do
             node --check "$f" && echo "OK: $f"
           done
 
@@ -70,6 +70,10 @@ jobs:
         run: node scripts/test-quiz-types.mjs
       - name: certificate + usefulness helper tests (C5/C9)
         run: node scripts/test-p2-ui.mjs
+      - name: spaced-repetition queue tests (C3)
+        run: node scripts/test-review-queue.mjs
+      - name: PWA manifest / service-worker shell tests (C4)
+        run: node scripts/test-pwa.mjs
 
   codeblocks:
     name: Code execution smoke (pyodide asserts + static checks)
@@ -96,6 +100,10 @@ jobs:
         run: python3 examples/mcp/client_smoke.py
       - name: "MCP SDK v2 interop smoke (official Client <-> stdlib server)"
         run: python3 examples/mcp/sdk_interop_smoke.py
+      - name: "Capstone agent red-team regression (19/19 + scored report)"
+        run: |
+          python3 capstones/agent-tools/starter/agent.py --redteam capstones/agent-tools/expected/redteam.json --report /tmp/redteam-report.json
+          python3 -c "import json; r=json.load(open('/tmp/redteam-report.json')); assert r['total']==19 and r['stopped']==19 and r['gaps']==[] and r['by_control'] and r['by_category'] and r['by_owasp']; print('REDTEAM REPORT OK', r['total'], 'cases,', len(r['by_control']), 'controls')"
 
   smoke:
     name: Browser smoke test
@@ -112,6 +120,10 @@ jobs:
           python3 -m http.server 8765 >/tmp/serve.log 2>&1 &
           sleep 1
           node tests/smoke.mjs
+      - name: PWA offline reload + cached Pyodide lab test
+        env:
+          SMOKE_URL: http://localhost:8765/index.html
+        run: node tests/offline.mjs
 
   a11y:
     name: Accessibility audit (axe-core)

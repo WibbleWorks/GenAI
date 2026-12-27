@@ -1,12 +1,12 @@
 # Generative AI & Machine Learning Course
 
-An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 23 lessons; 122 quiz questions (5–8 per lesson; multiple-choice, mcq-code spot-the-bug, code-completion and ordering types); 3 capstone projects with rubrics; per-lesson freshness badges and a downloadable completion certificate. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
+An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 25 lessons; 136 quiz questions (5–8 per lesson; multiple-choice, mcq-code spot-the-bug, code-completion and ordering types); 3 capstone projects with rubrics; spaced review, offline PWA support, per-lesson freshness badges and a downloadable completion certificate. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
 
-> **Status:** 23 lessons across 5 levels, 122 quiz questions (5–8 per lesson, all shuffled with review mode, four question types), 3 end-to-end capstone projects with rubrics, 14 interactive animations (incl. the MCP message-flow trace), weekly freshness bot + UI badges, downloadable completion certificate. See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
+> **Status:** 25 lessons across 5 levels, 136 quiz questions (5–8 per lesson, all shuffled with review mode, four question types), 3 end-to-end capstone projects with rubrics, 15 interactive animations (incl. the MCP message-flow trace and red-team trace), spaced-repetition review, offline PWA support (incl. cached Pyodide lab), weekly freshness bot + UI badges, downloadable completion certificate. See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
 
 ## Course Overview
 
-The course is organized as a 5-level ladder. Each lesson has written content, an interactive animation/visualizer, and a knowledge-check quiz. Lessons are sequentially numbered 1-23.
+The course is organized as a 5-level ladder. Each lesson has written content, an interactive animation/visualizer, and a knowledge-check quiz. Lessons are sequentially numbered 1-25.
 
 ### Learning Path
 
@@ -39,15 +39,19 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 **Level 5: Research Topics**
 19. Building AI Agents
 20. MCP: Connecting Agents to the Real World
-21. Capstone: Mini RAG Chatbot (with rubric)
-22. Capstone: Fine-tune a Small Model (with rubric)
-23. Capstone: Build an Agent with Tools (with rubric)
+21. LangGraph: Durable Agents (StateGraph, checkpoints, interrupts, supervisors)
+22. AI Security & Red-Teaming (OWASP LLM/Agentic Top 10 2026, scored red-team)
+23. Capstone: Mini RAG Chatbot (with rubric)
+24. Capstone: Fine-tune a Small Model (with rubric)
+25. Capstone: Build an Agent with Tools (with rubric)
 
 ## Features
 
 ### Interactive Learning
 - **Adaptive Quizzes**: 5–8 questions per lesson, **60% pass threshold** (for 5-question quizzes the score ladder is 0/20/40/60/80/100 — all achievable; 6- and 8-question quizzes use their own even steps), four question types (multiple-choice, `mcq-code` spot-the-bug, `code-completion` with a normalized blank, `ordering` with keyboard-accessible Up/Down buttons and `aria-live` announcements). Every type scores 0/1 per question; question and option order shuffled per attempt to prevent memorization (Roadmap T5.7).
 - **End-of-quiz Review mode** (Roadmap T5.8): see every question, your pick, the correct answer, and the explanation per question.
+- **Spaced review (C3)**: missed quiz questions enter a queue with SM-2-lite intervals (1 / 3 / 7 days); the sidebar **Review** surface shows what is due and starts a review quiz from those exact questions (persisted in progress/export/import/Supabase).
+- **Offline PWA (C4)**: installable manifest + service worker precache the app shell and all 25 lesson JSON files; Pyodide runtime/packages are cached on demand under a versioned cache. An **“Offline ready”** indicator shows when the cache is active; reloading offline still renders the course and runs the Pyodide lab.
 - **Confidence Tracking**: monitors learning progress and confidence levels; mastered = confidence >= 80.
 - **Resume**: the course remembers the last lesson you viewed and reopens it on reload.
 - **Freshness badges (C1)**: every lesson shows a “✓ verified YYYY-MM” chip in the sidebar and lesson header — green under 6 months, amber 6–12 months, red after 12 (or when unverified). A weekly GitHub Actions bot opens/updates issues for critical lessons and posts non-blocking advisories on PRs that touch stale lessons.
@@ -56,7 +60,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Interactive Labs & Animations
 - **Interactive AI Lab**: a code editor that runs **real Python in your browser via Pyodide** (numpy, pandas, scikit-learn, scipy supported). For TensorFlow, PyTorch, Transformers, quantum SDKs, and LangChain, falls back to a clearly labeled simulated preview with an "Open in Colab" link.
-- **Animations**: 14 types — AI timeline, ML workflow, NN visualizer, classification boundary, clustering, NN trainer, transformer visualizer, LLM inference, agent simulator, **gradient descent playground** (LR/momentum/optimizer sliders), **build-a-transformer step-through**, **bias dashboard** (per-slice metrics), **2D loss-landscape contour**, and **MCP message flow** (agent ↔ client ↔ server trace). All implemented with controls.
+- **Animations**: 15 types — AI timeline, ML workflow, NN visualizer, classification boundary, clustering, NN trainer, transformer visualizer, LLM inference, agent simulator, **gradient descent playground** (LR/momentum/optimizer sliders), **build-a-transformer step-through**, **bias dashboard** (per-slice metrics), **2D loss-landscape contour**, **MCP message flow** (agent ↔ client ↔ server trace), and **red-team trace** (attack → control → verdict across four scenarios). All implemented with controls.
 - **Mobile-friendly**: quiz and animations remain reachable on tablet and mobile via a slide-in nav drawer (Roadmap P15/P16 fix).
 - **Reduced motion (C9)**: `prefers-reduced-motion` turns animation loops and auto-play into single static frames (timeline jumps to the final era, auto-gradient steps once, CSS transitions disabled).
 
@@ -65,6 +69,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 
 ### Practical Examples
 - **Version-pinned code samples**: every `pip install` is enforced by `scripts/lint-version-pinning.js`; each block has a "Last verified: YYYY-MM" stamp.
+- **AI security & red-teaming (Lesson 22)**: OWASP Top 10 for LLM Applications 2026 + OWASP Agentic Top 10 2026 deep dives and a scored red-team artifact for the capstone agent (`expected/redteam.json` tags each case with `control` + `owasp`; `--report` writes JSON).
 - **Modern APIs**: LangChain >=1.0 (`create_agent`, LCEL, `langchain_openai`, `invoke`), MCP Python SDK v2 (`MCPServer`, `mcp.Client`; 2026-07-28 stateless protocol) + `langchain.mcp` `MCPAdapter` (beta, `langchain[mcp]>=1.4.0`), Qiskit >=1.1 (`qiskit_aer`, `FidelityQuantumKernel`), HuggingFace `max_new_tokens`, Pyodide 0.26.2 runtime.
 - **Cloud guides surfaced**: Colab, SageMaker, Vertex AI, Azure ML, IBM Quantum, Amazon Braket, Google Quantum, Azure Quantum (was dead code in Phase 1; rendered into lessons in Phase 8).
 
@@ -101,7 +106,11 @@ GenAI/
 ├── freshness.js            # Shared “last verified” classifier (UI badges + bot)
 ├── certificate.js          # Client-side canvas completion certificate (PNG)
 ├── usefulness.js           # Local-only per-lesson usefulness counter
-├── ai-animations.js        # 14 animation types
+├── review-queue.js         # Spaced-repetition queue (SM-2-lite: 1/3/7 days)
+├── pwa.js                  # Service-worker registration + offline status
+├── sw.js                   # Service worker: app shell + lessons + Pyodide runtime cache
+├── manifest.webmanifest    # PWA manifest (+ icons/icon.svg)
+├── ai-animations.js        # 15 animation types
 ├── quiz-system.js          # Adaptive quiz: 4 question types, shuffle + review mode
 ├── course-data.js          # Foundations lessons (1-5)
 ├── practical-examples.js   # Applied lessons (6-23) with labs, cloud guides, capstones
@@ -112,8 +121,8 @@ GenAI/
 ├── README.md               # This file
 ├── docs/                   # Architecture, review, roadmap, schema, sustainability process
 ├── lessons/                # Proof-of-concept JSON lessons (one per lesson)
-├── scripts/                # CI: lint-version-pinning, validate-lessons, extract-lessons, check-freshness, freshness-bot, tests
-├── tests/                  # Browser smoke + axe-core accessibility
+├── scripts/                # CI: lint-version-pinning, validate-lessons, extract-lessons, check-freshness, freshness-bot, unit tests
+├── tests/                  # Browser smoke + axe-core accessibility + offline reload test
 └── .github/workflows/      # CI pipeline (syntax + version-pin + schema + smoke + a11y) + freshness.yml (weekly audit + PR advisory)
 ```
 
