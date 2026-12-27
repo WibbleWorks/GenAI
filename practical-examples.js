@@ -6173,8 +6173,8 @@ print(f"\\nRed-team pass rate: {pass_rate*100:.0f}%")
     COURSE_DATA.levels.beginner.description = "AI & ML foundations, responsible AI, and an optional math refresher";
     COURSE_DATA.levels.intermediate.description = "Classic ML with scikit-learn and MLOps basics";
     COURSE_DATA.levels.advanced.description = "Deep learning, transformers, embeddings, and transfer learning";
-    COURSE_DATA.levels.expert.description = "Prompt engineering, RAG, fine-tuning, evaluation, LangChain, and the quantum-AI frontier";
-    COURSE_DATA.levels.research.description = "AI agents, multi-agent systems, three capstones (RAG, fine-tune, agent)";
+    COURSE_DATA.levels.expert.description = "Prompt engineering, reasoning models, RAG, fine-tuning, evaluation, LangChain, and the production-vs-research frontier";
+    COURSE_DATA.levels.research.description = "AI agents, MCP tool integration, and three capstones (RAG, fine-tune, agent)";
     
     // =========================================================================
     // LOG SUCCESS
