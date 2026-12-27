@@ -1,18 +1,32 @@
 #!/usr/bin/env python3
-"""Minimal MCP-style stdio server - stdlib only, runnable everywhere.
+"""Minimal modern MCP-style stdio server - stdlib only, runnable everywhere.
 
-Implements the subset of the Model Context Protocol (JSON-RPC 2.0 over
-newline-delimited stdin/stdout) that Lesson 20 (MCP) teaches:
-  initialize      -> protocolVersion, capabilities, serverInfo
-  tools/list      -> tools with name/description/inputSchema (JSON Schema)
-  tools/call      -> run a tool, return content=[{type: "text", text: ...}]
-  resources/list, prompts/list, ping -> protocol shapes
-Notifications (no id, e.g. notifications/initialized) get no response.
+Implements the stateless wire shape introduced by the MCP specification
+revision 2026-07-28 (JSON-RPC 2.0 over newline-delimited stdin/stdout):
+
+  * there is NO initialize / notifications/initialized handshake any more
+  * every request is self-describing: params._meta carries
+      io.modelcontextprotocol/protocolVersion      (required)
+      io.modelcontextprotocol/clientCapabilities   (required)
+      io.modelcontextprotocol/clientInfo            (SHOULD; optional here)
+    and every result carries
+      _meta["io.modelcontextprotocol/serverInfo"]
+  * a version the server does not support returns the JSON-RPC error
+    -32022 UnsupportedProtocolVersionError with data.supported = [...]
+  * servers MUST implement `server/discover` (supportedVersions,
+    capabilities, instructions) - clients MAY call it first, or not
+
+  Legacy protocol revisions (2025-11-25 and earlier) used an `initialize`
+  handshake and Mcp-Session-Id; SDK v2 still negotiates those for
+  dual-era servers. This example implements the modern era only.
+
+Methods: server/discover, tools/list, tools/call, resources/list,
+prompts/list. (ping and the initialize handshake were retired in 2026-07-28.)
 
 This mirrors the wire shape of the official MCP Python SDK (v2: MCPServer)
 without needing a dependency. In production use the SDK:
 
-    from mcp.server.mcpserver import MCPServer   # SDK v2 (earlier: FastMCP)
+    from mcp.server.mcpserver import MCPServer   # SDK v2
 
     mcp = MCPServer("notes")
 
@@ -22,11 +36,12 @@ without needing a dependency. In production use the SDK:
     mcp.run()   # stdio transport by default
 
 Security model (least privilege):
-  - the server validates its own inputs (ast allow-list; never eval; read-only notes)
+  - the server validates its own inputs (ast allow-list; never eval; bounded
+    exponent/magnitude; read-only notes)
   - no shell / filesystem / network tools are exposed
-  - tool RESULTS are untrusted data in the agent's context: a server can return
-    injected instructions (indirect prompt injection), so clients must treat
-    output as data and gate consequential actions outside the model
+  - tool RESULTS are untrusted data in the agent's context: a server can
+    return injected instructions (indirect prompt injection), so clients
+    must treat output as data and gate consequential actions outside the model
   - stdout is the protocol channel: NEVER print logs there (use stderr)
 
 Run: python3 mcp_server.py
@@ -38,12 +53,18 @@ import operator
 import sys
 
 PROTOCOL_VERSION = "2026-07-28"
+SERVER_INFO = {"name": "course-notes-mcp", "version": "1.0.0"}
+
+META_VERSION = "io.modelcontextprotocol/protocolVersion"
+META_CAPS = "io.modelcontextprotocol/clientCapabilities"
+META_SERVER = "io.modelcontextprotocol/serverInfo"
 
 OPS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
+    ast.Mod: operator.mod,
     ast.Pow: operator.pow,
     ast.USub: operator.neg,
 }
@@ -64,10 +85,17 @@ def safe_calculate(expression):
             return _eval(node.body)
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return node.value
-        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
-            return OPS[type(node.op)](_eval(node.left), _eval(node.right))
         if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
             return OPS[type(node.op)](_eval(node.operand))
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            left = _eval(node.left)
+            right = _eval(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right) > 64:
+                raise ValueError("exponent too large")
+            value = OPS[type(node.op)](left, right)
+            if abs(value) > 10 ** 12:
+                raise ValueError("result too large")
+            return value
         raise ValueError("unsupported expression")
 
     return _eval(tree)
@@ -107,48 +135,72 @@ TOOLS = [
 TOOL_FUNCS = {"safe_calculate": safe_calculate, "get_note": get_note}
 
 
+def _result(payload, cacheable=False):
+    """Common 2026-07-28 result envelope: resultType required; serverInfo meta."""
+    out = {**payload, "resultType": "complete", "_meta": {META_SERVER: SERVER_INFO}}
+    if cacheable:
+        out["ttlMs"] = 0
+        out["cacheScope"] = "private"
+    return out
+
+
 def _text_result(text, is_error=False):
-    return {"content": [{"type": "text", "text": str(text)}], "isError": bool(is_error)}
+    return _result({"content": [{"type": "text", "text": str(text)}], "isError": bool(is_error)})
+
+
+def _error(mid, code, message, data=None):
+    err = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": mid, "error": err}
 
 
 def handle(msg):
-    """Handle one JSON-RPC message; return a response dict or None for notifications."""
-    method = msg.get("method")
+    """Handle one JSON-RPC request; returns a response dict or None."""
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
+        return _error(msg.get("id") if isinstance(msg, dict) else None,
+                      -32600, "Invalid Request")
     mid = msg.get("id")
+    method = msg["method"]
     params = msg.get("params") or {}
+    if mid is None:
+        return None  # notification - no response
+    if not isinstance(params, dict):
+        return _error(mid, -32602, "params must be an object")
 
-    if method == "initialize":
-        result = {
-            "protocolVersion": PROTOCOL_VERSION,
+    meta = params.get("_meta")
+    if not isinstance(meta, dict) or META_VERSION not in meta or META_CAPS not in meta:
+        return _error(mid, -32602,
+                      "Invalid params: every request needs params._meta with "
+                      "protocolVersion and clientCapabilities (stateless era, 2026-07-28)")
+    requested = meta[META_VERSION]
+    if requested != PROTOCOL_VERSION:
+        return _error(mid, -32022, "Unsupported protocol version",
+                      {"supported": [PROTOCOL_VERSION], "requested": requested})
+
+    if method == "server/discover":
+        return {"jsonrpc": "2.0", "id": mid, "result": _result({
+            "supportedVersions": [PROTOCOL_VERSION],
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "course-notes-mcp", "version": "1.0.0"},
-        }
-    elif method == "tools/list":
-        result = {"tools": TOOLS}
-    elif method == "tools/call":
+            "instructions": "Read-only course notes + an arithmetic-only calculator.",
+        }, cacheable=True)}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": mid, "result": _result({"tools": TOOLS}, cacheable=True)}
+    if method == "tools/call":
         name = params.get("name")
         arguments = params.get("arguments") or {}
         fn = TOOL_FUNCS.get(name)
         if fn is None:
-            return {"jsonrpc": "2.0", "id": mid,
-                    "error": {"code": -32602, "message": f"unknown tool: {name}"}}
+            return _error(mid, -32602, f"unknown tool: {name}")
         try:
             result = _text_result(fn(**arguments))
         except Exception as exc:  # noqa: BLE001 - tool failures are protocol results
             result = _text_result(f"Error: {exc}", is_error=True)
-    elif method in ("resources/list", "prompts/list"):
-        result = {"resources": []} if method == "resources/list" else {"prompts": []}
-    elif method == "ping":
-        result = {}
-    else:
-        if mid is None:
-            return None  # notification we don't handle
-        return {"jsonrpc": "2.0", "id": mid,
-                "error": {"code": -32601, "message": f"method not found: {method}"}}
-
-    if mid is None:
-        return None  # notifications (e.g. notifications/initialized) get no reply
-    return {"jsonrpc": "2.0", "id": mid, "result": result}
+        return {"jsonrpc": "2.0", "id": mid, "result": result}
+    if method in ("resources/list", "prompts/list"):
+        key = "resources" if method == "resources/list" else "prompts"
+        return {"jsonrpc": "2.0", "id": mid, "result": _result({key: []}, cacheable=True)}
+    return _error(mid, -32601, f"method not found: {method}")
 
 
 def main():
@@ -159,9 +211,7 @@ def main():
         try:
             msg = json.loads(line)
         except json.JSONDecodeError as exc:
-            print(json.dumps({"jsonrpc": "2.0", "id": None,
-                              "error": {"code": -32700, "message": f"parse error: {exc}"}}),
-                  flush=True)
+            print(json.dumps(_error(None, -32700, f"parse error: {exc}")), flush=True)
             continue
         response = handle(msg)
         if response is not None:

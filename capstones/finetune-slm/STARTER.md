@@ -1,4 +1,4 @@
-# Capstone 20 — Fine-tune a Small Model
+# Capstone 22 — Fine-tune a Small Model
 
 End-to-end: data prep → QLoRA training → merge adapter → base-vs-tuned eval → model card.
 Prereqs: Lessons 14 (Fine-tuning & PEFT), 15 (LLM Evaluation).
@@ -21,10 +21,10 @@ python3 eval.py --golden ../expected/golden_eval.json \
    prep on it: dedup + split + report. Keep the golden set disjoint.
 2. **Train (Colab GPU)** — `python3 train.py --show-config` prints the QLoRA
    recipe (rank 8, LR 2e-4, 2 epochs, 4-bit). Run the printed cell in Colab,
-   save `./capstone-adapter`, merge to `./capstone-merged` (Lesson 14).
+   save `./capstone-adapter`, merge to `./capstone-merged` (Lesson 16).
 3. **Eval** — generate preds for base and merged models on YOUR held-out set,
    score with `eval.py`. Report exact-match + keyword-hit + an LLM-as-judge
-   sample (Lesson 15). Watch for catastrophic forgetting: hold out 10–20%
+   sample (Lesson 16). Watch for catastrophic forgetting: hold out 10–20%
    general data and check it too.
 4. **Model card** — intended use, data provenance, base vs tuned numbers,
    limitations. See `expected/sample_model_card.md`.
@@ -33,7 +33,7 @@ python3 eval.py --golden ../expected/golden_eval.json \
 ## Pinned env (training)
 
 ```bash
-pip install "transformers>=4.44" "peft>=0.12" "trl>=0.9" "bitsandbytes>=0.43" "datasets>=2.20"
+pip install "transformers>=4.51" "peft>=0.12" "trl>=0.9" "bitsandbytes>=0.43" "datasets>=2.20"
 ```
 
 ## Submit

@@ -29,7 +29,7 @@ Triggered by:
 
 1. **Syntax** — `node --check` on all 6 JS source files (incl. `loader.js`).
 2. **Version-pin lint** — `scripts/lint-version-pinning.js` flags every `pip install foo` without a version specifier (currently 0 unpinned).
-3. **Schema validation** — `scripts/validate-lessons.mjs` validates all 21 core lessons + standalone quantum-course lessons against `docs/lesson.schema.json`.
+3. **Schema validation** — `scripts/validate-lessons.mjs` validates all 23 core lessons + standalone quantum-course lessons against `docs/lesson.schema.json`.
 4. **Manifest check** — `scripts/extract-lessons.mjs --check` (hash drift + stale files) + `scripts/test-loader.mjs` (JSON overlay harness, incl. the ai_introduction pilot).
 5. **Codeblocks** — installs the pinned scientific floor, runs `scripts/smoke-labchecks.mjs` (starter FAILS / solution PASSES under real Python) + `scripts/smoke-codeblocks.mjs` (compiles + Pyodide-import safety).
 6. **Smoke test** — `tests/smoke.mjs` boots the course headlessly (Playwright + chromium), awaits the JSON overlay, renders every lesson (asserting the pilot lesson's content is non-empty), runs every quiz end-to-end, starts every animation, and checks for console errors. Falls back to Node-only structure checks when Playwright isn't installed.
@@ -67,7 +67,7 @@ A stub for the future workflow step is in `.github/workflows/ci.yml`. Until the 
 
 ## Content model & JSON schema (Roadmap T6.7)
 
-See `docs/CONTENT_MODEL.md` and `docs/lesson.schema.json`. The schema documents the lesson shape so future tooling (CMS, linter, JSON-backed lessons) can validate edits before they ship. It is **enforced in CI** via `scripts/validate-lessons.mjs` (the `schema-validate` job). All 21 lessons currently pass.
+See `docs/CONTENT_MODEL.md` and `docs/lesson.schema.json`. The schema documents the lesson shape so future tooling (CMS, linter, JSON-backed lessons) can validate edits before they ship. It is **enforced in CI** via `scripts/validate-lessons.mjs` (the `schema-validate` job). All 23 lessons currently pass.
 
 To extract lessons to standalone JSON files for a future JSON-backed loader:
 ```bash

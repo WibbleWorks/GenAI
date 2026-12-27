@@ -5,9 +5,9 @@ Loop: plan -> call tool -> observe -> repeat (max_iterations=5 safety) ->
 final answer. Every run appends a structured trace to agent_traces.jsonl.
 
 Tools: safe_calculator (ast-based, never eval), notes_search (word overlap
-over local NOTES; upgrade: Tavily/web search + Lesson 19 RAG retriever).
+over local NOTES; upgrade: Tavily/web search + Lesson 21 RAG retriever).
 
-Safety = defense in depth (Lesson 18), not a filter:
+Safety = defense in depth (Lesson 21), not a filter:
   1. least-privilege tools (calculator is arithmetic-only; notes_search is read-only)
   2. authorization OUTSIDE the model, BEFORE the tool runs (require_approval policy stub)
   3. human approval for high-impact/irreversible actions (stub; production:
@@ -76,7 +76,13 @@ def safe_calculate(expr):
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in tuple(type(o) for o in (ast.Add(), ast.Sub(), ast.Mult(), ast.Div(), ast.Pow(), ast.Mod())):
             op = OPS[{ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.Pow: "**", ast.Mod: "%"}[type(node.op)]]
-            return op(_eval(node.left), _eval(node.right))
+            left, right = _eval(node.left), _eval(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right) > 64:
+                raise ValueError("exponent too large")
+            value = op(left, right)
+            if abs(value) > 10 ** 12:
+                raise ValueError("value too large")
+            return value
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
             return (+1 if isinstance(node.op, ast.UAdd) else -1) * _eval(node.operand)
         raise ValueError(f"unsupported expression: {ast.dump(node)}")

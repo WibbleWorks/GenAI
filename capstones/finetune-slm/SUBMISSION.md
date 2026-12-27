@@ -1,4 +1,4 @@
-# Capstone 20 — Submission checklist
+# Capstone 22 — Submission checklist
 
 - [ ] Prep report pasted (input/dedup/train/test counts); golden set disjoint from training
 - [ ] Adapter saved (`./capstone-adapter`), merged + reloadable (`./capstone-merged`)

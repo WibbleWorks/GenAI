@@ -2,7 +2,7 @@
 """Fine-tune starter: data prep runs anywhere; QLoRA training needs a GPU (Colab).
 
 Step 1 (here, CPU):  prepare() dedups + splits a JSONL instruction file.
-Step 2 (Colab GPU):  training config below (PEFT + TRL + bitsandbytes, Lesson 14).
+Step 2 (Colab GPU):  training config below (PEFT + TRL + bitsandbytes, Lesson 16).
 Step 3 (here, CPU):  starter/eval.py scores base-vs-tuned on the held-out set.
 
 Usage:
@@ -25,7 +25,7 @@ QLORA_CONFIG = {
     "epochs": 2,
     "bnb_4bit": True,
     "target": "q_proj,v_proj",
-    "pins": ["transformers>=4.44", "peft>=0.12", "trl>=0.9", "bitsandbytes>=0.43"],
+    "pins": ["transformers>=4.51", "peft>=0.12", "trl>=0.9", "bitsandbytes>=0.43"],
 }
 
 
@@ -83,13 +83,13 @@ def prepare(data_path, out_dir):
 
 
 COLAB_TRAINING = '''# Run on a Colab GPU (T4 or better). Pinned env first:
-# pip install "transformers>=4.44" "peft>=0.12" "trl>=0.9" "bitsandbytes>=0.43" "datasets>=2.20"
+# pip install "transformers>=4.51" "peft>=0.12" "trl>=0.9" "bitsandbytes>=0.43" "datasets>=2.20"
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig, get_peft_model
 from trl import SFTTrainer, SFTConfig
 
 bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                         bnb_4bit_compute_dtype="bfloat16")
+                         bnb_4bit_compute_dtype="float16")  # fp16 for T4; bfloat16 on A100/L4
 model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-1.7B",
     quantization_config=bnb, device_map="auto")
 tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-1.7B")
@@ -99,7 +99,7 @@ model = get_peft_model(model, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.05,
 args = SFTConfig(output_dir="./capstone-qlora-out", num_train_epochs=2,
     per_device_train_batch_size=2, learning_rate=2e-4, report_to="none")
 SFTTrainer(model=model, train_dataset=train_ds, args=args).train()
-model.save_pretrained("./capstone-adapter")  # then merge + eval per Lesson 14
+model.save_pretrained("./capstone-adapter")  # then merge + eval per Lesson 16
 '''
 
 

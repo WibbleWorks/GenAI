@@ -4,7 +4,7 @@
 Pipeline: ingest -> chunk (overlap) -> retrieve (word-overlap) -> MMR-ish
 diversity rerank -> answer with citations -> serve POST /ask -> eval.
 
-Upgrade path (Lesson 13): swap retrieve() for sentence-transformers +
+Upgrade path (Lesson 14): swap retrieve() for sentence-transformers +
 Chroma/FAISS and generation for an LLM call. The interfaces stay the same.
 
 Usage:
@@ -67,7 +67,7 @@ def tokenize(text):
 
 
 def chunk_text(text, size=120, overlap=30):
-    """Sliding-window chunks (see Lesson 13 check: chunk_overlap)."""
+    """Sliding-window chunks (see Lesson 14 check: chunk_overlap)."""
     assert 0 <= overlap < size
     chunks, i = [], 0
     while i < len(text):

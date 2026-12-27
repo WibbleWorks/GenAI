@@ -41,7 +41,7 @@
       "level": "intermediate",
       "number": 6,
       "path": "lessons/intermediate/practical_scikit.json",
-      "hash": "18f3fcaaceca5eae"
+      "hash": "019e69a8abd83643"
     },
     {
       "id": "mlops_basics",
@@ -62,7 +62,7 @@
       "level": "advanced",
       "number": 9,
       "path": "lessons/advanced/practical_transformers.json",
-      "hash": "79dce38e215d8490"
+      "hash": "677ed40179188d33"
     },
     {
       "id": "embeddings",
@@ -90,7 +90,7 @@
       "level": "expert",
       "number": 13,
       "path": "lessons/expert/reasoning_models.json",
-      "hash": "73006dacc44fe850"
+      "hash": "5d187b267f509663"
     },
     {
       "id": "rag_vector_databases",
@@ -104,14 +104,14 @@
       "level": "expert",
       "number": 15,
       "path": "lessons/expert/fine_tuning_peft.json",
-      "hash": "57177e6e2720fbdd"
+      "hash": "94496b51b7dcab5b"
     },
     {
       "id": "llm_evaluation",
       "level": "expert",
       "number": 16,
       "path": "lessons/expert/llm_evaluation.json",
-      "hash": "702fd37a2c262989"
+      "hash": "8e63fc6ddc5cd28f"
     },
     {
       "id": "practical_langchain",
@@ -139,7 +139,7 @@
       "level": "research",
       "number": 20,
       "path": "lessons/research/mcp_tool_integration.json",
-      "hash": "bc113c63bdcbbc43"
+      "hash": "e38c5a7f703cdbda"
     },
     {
       "id": "capstone_rag_chatbot",
@@ -153,14 +153,14 @@
       "level": "research",
       "number": 22,
       "path": "lessons/research/capstone_finetune.json",
-      "hash": "ed2768050a52a8f0"
+      "hash": "b9ad1a7e4e861a24"
     },
     {
       "id": "capstone_agent",
       "level": "research",
       "number": 23,
       "path": "lessons/research/capstone_agent.json",
-      "hash": "16a07163050b7c24"
+      "hash": "68420694569ee3de"
     }
   ]
 }

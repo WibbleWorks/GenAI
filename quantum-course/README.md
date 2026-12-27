@@ -2,7 +2,7 @@
 
 **Positioning:** theoretical / contested. Research-track material — not a
 hiring path. Prerequisites: Lessons 3 (NN Intro), 5 (Math Refresher) of the
-core course. Core Lesson 17 is now the Frontier Map, which points here.
+core course. Core Lesson 18 is now the Frontier Map, which points here.
 
 ## Lessons
 

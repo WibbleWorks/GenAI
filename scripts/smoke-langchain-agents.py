@@ -180,7 +180,7 @@ def main():
 
     print("== soft probes (partner packages, reported for the audit) ==")
 
-    check("langchain_chroma.Chroma importable (Lesson 13 / capstone 19)",
+    check("langchain_chroma.Chroma importable (Lesson 14 / capstone 21)",
           lambda: __import__("langchain_chroma", fromlist=["Chroma"]).Chroma, hard=False)
     check("langchain_huggingface.HuggingFaceEmbeddings importable (capstone 19)",
           lambda: __import__("langchain_huggingface", fromlist=["HuggingFaceEmbeddings"]).HuggingFaceEmbeddings,
@@ -216,6 +216,14 @@ def main():
     check("mcp ClientSession + stdio_client importable",
           lambda: (__import__("mcp", fromlist=["ClientSession"]).ClientSession,
                    __import__("mcp.client.stdio", fromlist=["stdio_client"]).stdio_client), hard=False)
+    def _probe_langchain_mcp():
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            from langchain.mcp import MCPAdapter
+        return MCPAdapter
+
+    check("langchain.mcp.MCPAdapter importable (beta; Lesson 20 path)", _probe_langchain_mcp, hard=False)
 
     print()
     if STRICT and NOTES:

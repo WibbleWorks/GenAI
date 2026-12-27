@@ -84,10 +84,12 @@ jobs:
         run: node scripts/smoke-codeblocks.mjs
       - name: "langchain/langgraph 1.x agent smoke (A1: pinned floors, no keys/network)"
         run: |
-          pip install "langchain>=1.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0" "langchain-chroma>=1.0" "langchain-text-splitters>=1.0" "langchain-huggingface>=1.0" "langchain-tavily>=0.2" "transformers>=4.44,<6" "mcp>=2,<3"
+          pip install "langchain[mcp]>=1.4.0,<2" "langgraph>=1.0,<2" "langchain-openai>=1.0" "langchain-chroma>=1.0" "langchain-text-splitters>=1.0" "langchain-huggingface>=1.0" "langchain-tavily>=0.2" "transformers>=4.51,<6" "mcp>=2,<3"
           python3 scripts/smoke-langchain-agents.py --strict-partners
       - name: "MCP stdio smoke (stdlib server + client handshake)"
         run: python3 examples/mcp/client_smoke.py
+      - name: "MCP SDK v2 interop smoke (official Client <-> stdlib server)"
+        run: python3 examples/mcp/sdk_interop_smoke.py
 
   smoke:
     name: Browser smoke test

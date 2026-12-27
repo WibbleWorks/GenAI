@@ -1,4 +1,4 @@
-# Capstone 20 — Exemplar walkthrough
+# Capstone 22 — Exemplar walkthrough
 
 ## Reference run (reproduce this)
 

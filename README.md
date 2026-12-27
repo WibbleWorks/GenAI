@@ -1,8 +1,8 @@
 # Generative AI & Machine Learning Course
 
-An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 23 lessons; 115 quiz questions (5 per lesson); 3 capstone projects with rubrics. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
+An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 23 lessons; 116 quiz questions (5 per lesson; 6 in the MCP lesson); 3 capstone projects with rubrics. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
 
-> **Status:** 23 lessons across 5 levels, 115 quiz questions (5 per lesson, all shuffled with review mode), 3 end-to-end capstone projects with rubrics, 14 interactive animations (incl. the MCP message-flow trace). See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
+> **Status:** 23 lessons across 5 levels, 116 quiz questions (5-6 per lesson, all shuffled with review mode), 3 end-to-end capstone projects with rubrics, 14 interactive animations (incl. the MCP message-flow trace). See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
 
 ## Course Overview
 
@@ -70,7 +70,7 @@ The course is organized as a 5-level ladder. Each lesson has written content, an
 - **scikit-learn** >= 1.5 - Classic machine learning algorithms
 - **TensorFlow** >= 2.16 - Deep learning with Keras
 - **PyTorch** - Meta's deep learning framework
-- **HuggingFace Transformers** >= 4.44 - NLP and multimodal models
+- **HuggingFace Transformers** >= 4.51 - NLP and multimodal models
 - **LangChain** >= 1.0 - LLM application framework (LCEL, `create_agent`)
 - **MCP** - Model Context Protocol Python SDK v2 (`MCPServer`) + `langchain-mcp-adapters`; stdlib server/client example in `examples/mcp/`
 

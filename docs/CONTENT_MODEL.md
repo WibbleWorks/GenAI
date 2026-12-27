@@ -103,7 +103,7 @@ If you reference an animation `type` outside this list, the renderer falls back 
 
 ## Optional extensions (P0 scaffold, PLAN P1/P3/P4)
 
-These are optional today so existing 21 lessons still validate. P1-P5 fill them in:
+These are optional today so existing 23 lessons still validate. P1-P5 fill them in:
 
 - `labChecks[]` (max 5): `{id, kind: pyodide-assert|colab-assert|mcq-code, prompt, starterCode?, assertCode?, points 1-5, track?: [builder|researcher|leader]}`. Pyodide kinds run in `AILab`; colab kinds are import-checked in CI.
 - `Question.type`: `multiple-choice` (recall) or `mcq-code` (code-reading, same scoring, separate analytics).

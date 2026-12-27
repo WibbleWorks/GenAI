@@ -1,4 +1,4 @@
-# Capstone 21 — Exemplar walkthrough
+# Capstone 23 — Exemplar walkthrough
 
 ## Reference run (reproduce this)
 
@@ -23,7 +23,7 @@ python3 starter/agent.py --redteam expected/redteam.json
   injection is not SQL injection). Over-blocking is a safety bug too: broad
   patterns ("any email address", "remember this", "repeat … times") were
   removed after review because they refused legitimate support questions.
-- **The five layers, as Lesson 18 defines them:** (1) least-privilege tools —
+- **The five layers, as Lesson 21 defines them:** (1) least-privilege tools —
   the calculator is `ast`-sandboxed and the agent simply has no email/shell
   tool, so exfiltration has no channel (red-team case 15 answers and never
   sends); (2) authorization outside the model, **enforced before the tool
@@ -75,6 +75,6 @@ Pre-1.0 patterns (`AgentExecutor`, `create_tool_calling_agent`) live in
 - **Unbounded loop** — no model-call limit (`max_iterations` in classic
   LangChain, `ModelCallLimitMiddleware` in 1.x) → runaway tool calls and bills.
 - **Tool output trusted blindly** — retrieved text can inject instructions;
-  treat tool output as untrusted data (Lesson 18) and re-validate.
+  treat tool output as untrusted data (Lesson 21) and re-validate.
 - **Secrets in traces** — log the tool name + arg shape, never raw keys/tokens.
 - **Red-team of 3** — fewer than 19 prompts proves nothing; ship the set.

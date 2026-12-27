@@ -122,7 +122,7 @@ Ids stable; numbers re-sequence at insert points; manifest regenerated; README t
 
 Context engineering (B5): **expand `prompt_engineering`** with new sections (no new lesson) unless the result exceeds ~45 min, in which case split out `context_engineering` after `reasoning_models`. Decide at write time.
 
-> **Execution note — P1 (2026-12-27):** (a) `mcp_tool_integration` is filed in the **research** level (right after `practical_agents`) instead of the plan's "expert" label — sidebar/flat order iterates levels then insertion order, so filing #20 under expert would place it before #19 and break monotonic numbering; (b) A4 model choice: `Qwen/Qwen3-1.7B` (Apache 2.0, verified on Hugging Face; fits a Colab T4 with 4-bit QLoRA) replaces opt-1.3b / Llama-3-8B in the fine-tuning lesson + capstone 22; (c) the MCP Python SDK is v2 (`MCPServer`, formerly FastMCP) and `langchain-mcp-adapters` 0.3.x requires `mcp<2` — the lesson pins that combination; (d) the stdlib MCP server + client live in `examples/mcp/` with a CI smoke step, and the CI codeblocks job now installs `mcp>=2,<3` with strict probes; (e) numbers 1-23 and all in-lesson cross references were updated, including fixing pre-existing off-by-one cross-references.
+> **Execution note — P1 (2026-12-27):** (a) `mcp_tool_integration` is filed in the **research** level (right after `practical_agents`) instead of the plan's "expert" label — sidebar/flat order iterates levels then insertion order, so filing #20 under expert would place it before #19 and break monotonic numbering; (b) A4 model choice: `Qwen/Qwen3-1.7B` (Apache 2.0, verified on Hugging Face) replaces opt-1.3b / Llama-3-8B in the fine-tuning lesson + capstone 22, with `transformers>=4.51` (Qwen3 requires >=4.51) and fp16 QLoRA settings for Colab T4; (c) the MCP Python SDK is v2 (`MCPServer`, formerly FastMCP); MCP support moved into LangChain as `langchain.mcp` `MCPAdapter` (beta, `langchain[mcp]>=1.4.0`) — the standalone `langchain-mcp-adapters` is archived; (d) the stdlib MCP server + client live in `examples/mcp/` and implement the **stateless 2026-07-28** wire shape (`server/discover`, per-request `_meta`, `resultType: "complete"`, `-32022` version errors, no `initialize`), verified by a CI stdlib smoke AND an official SDK v2 `Client` interop smoke; (e) numbers 1-23 and cross references were updated in lessons, capstone handouts, starter code, quantum README and docs (fixing pre-existing off-by-one refs); (f) MCP quiz has 6 questions (adds an auth question beyond the plan's 5 topics).
 
 ### New-lesson pipeline (every module, non-negotiable)
 
@@ -259,9 +259,9 @@ PR strategy for P0 (small, reviewable): **PR1** = A10 + A3 (docs + ethics table)
 - [x] README fixed (typo, honest-limitations, docs table); CI import-smoke leg green.
 
 **P1:**
-- [ ] 23 lessons, sequential numbers, all gates green; `reasoning_models` + `mcp_tool_integration` shipped with quizzes, labChecks, tracks, animations.
-- [ ] Zero `Last verified` stamps older than 2026-12; quarterly audit run + RELEASE_NOTES entry + named owner.
-- [ ] Frontier Map includes MCP / durable agents / reasoning / routing rows.
+- [x] 23 lessons, sequential numbers, all gates green; `reasoning_models` + `mcp_tool_integration` shipped with quizzes, labChecks, tracks, animations.
+- [x] Zero `Last verified` stamps older than 2026-12; quarterly audit run + RELEASE_NOTES entry + named owner.
+- [x] Frontier Map includes MCP / durable agents / reasoning / routing rows.
 
 **P2:**
 - [ ] `lastVerified` in schema (backfilled); freshness bot live; UI badges render.
