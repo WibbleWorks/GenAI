@@ -1,5 +1,7 @@
 # Generative AI & Machine Learning Course
 
+**Project knowledge wiki:** [`wiki/index.md`](wiki/index.md) — compiled architecture and domain context.
+
 An interactive, browser-based AI/ML course covering foundations, applied ML, deep learning, LLM systems, and a research-topics tier on agents, capstones, and the frontier map. Real Python execution in the browser via Pyodide; 30 lessons; 171 quiz questions (5–8 per lesson; multiple-choice, mcq-code spot-the-bug, code-completion and ordering types); 4 capstone projects with rubrics; spaced review, offline PWA support, per-lesson freshness badges, a downloadable completion certificate, in-app rubric self-grading, .ipynb notebook export and per-block provider variants. Quantum-AI is a standalone track in `quantum-course/` (theoretical/contested, per-claim citations).
 
 > **Status:** 30 lessons across 5 levels, 171 quiz questions (5–8 per lesson, all shuffled with review mode, four question types), 4 end-to-end capstone projects with rubrics, 15 interactive animations (incl. the MCP message-flow trace and red-team trace), spaced-repetition review, offline PWA support (incl. cached Pyodide lab), weekly freshness bot + UI badges, downloadable completion certificate. See `docs/CRITICAL_REVIEW.md`, `docs/REMEDIATION_LOG.md`, `docs/CONTENT_ROADMAP.md`, `docs/CONTENT_MODEL.md`.
